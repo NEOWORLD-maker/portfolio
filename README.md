@@ -1,23 +1,68 @@
-# Portfolio
+<p align="center">
+  <img src="assets/banner.svg" alt="Portfolio — AI projects, Claude Skills and automations" width="100%">
+</p>
 
-Repositorio personal donde iré publicando mis proyectos de inteligencia artificial y automatización.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-A78BFA?style=flat-square" alt="License: MIT"></a>
+  <a href="https://github.com/NEOWORLD-maker/portfolio/actions/workflows/secret-scan.yml"><img src="https://img.shields.io/github/actions/workflow/status/NEOWORLD-maker/portfolio/secret-scan.yml?branch=main&label=security%20scan&style=flat-square" alt="Security scan"></a>
+  <img src="https://img.shields.io/badge/secrets-0-22C55E?style=flat-square" alt="No secrets">
+  <img src="https://img.shields.io/badge/built%20with-Claude-D97757?style=flat-square&logo=anthropic&logoColor=white" alt="Built with Claude">
+</p>
 
-> 🚧 En construcción: todavía no hay proyectos publicados.
+<p align="center">
+  <b>🇬🇧 English</b> · <a href="#-español">🇪🇸 Español</a>
+</p>
 
-## Estructura
+---
 
-```
-portfolio/
-├── proyectos/     # Proyectos completos (apps, agentes, juegos)
-├── skills/        # Skills para Claude
-├── docs/          # Documentación y guías
-├── .github/       # Comprobaciones automáticas (seguridad)
-├── .githooks/     # Comprobaciones locales antes de cada commit
-├── .gitignore     # Archivos que nunca se suben
-├── SECURITY.md    # Política de seguridad
-└── LICENSE        # Licencia MIT
-```
+## ✨ About
 
-## Licencia
+A growing collection of **AI projects, Claude Skills and automations** built to solve real business problems, each one documented with what it does, how to run it and the results it delivers.
 
-Este proyecto se distribuye bajo la licencia [MIT](LICENSE).
+## 🗂️ What's inside
+
+| Folder | Content | Status |
+|---|---|---|
+| 🚀 [`proyectos/`](proyectos/) | Complete projects: AI agents, apps and games | 🚧 Coming soon |
+| 🧩 [`skills/`](skills/) | Reusable Claude Skills for business tasks | 🚧 Coming soon |
+| 📚 [`docs/`](docs/) | Guides and documentation | 🚧 Coming soon |
+
+## 🔐 Security first
+
+This repository is built so that **nothing private can be published by mistake**:
+
+| Layer | What it does |
+|---|---|
+| 🚫 `.gitignore` | Keys, `.env` files, agent memory and personal data never get uploaded |
+| 🛑 Pre-commit check | Blocks any commit that contains keys, passwords, IP addresses, personal paths or emails |
+| 🔎 Automatic scan | Every change is scanned with [Gitleaks](https://github.com/gitleaks/gitleaks), plus a **weekly** review |
+| 🛡️ GitHub protection | Secret scanning and push protection are enabled |
+| 🔄 Dependabot | Weekly security updates for the tools used |
+
+More details in [SECURITY.md](SECURITY.md).
+
+## 📄 License
+
+Released under the [MIT License](LICENSE): free to use, modify and share.
+
+---
+
+## 🇪🇸 Español
+
+Colección en crecimiento de **proyectos de IA, Claude Skills y automatizaciones** creados para resolver problemas reales de negocio. Cada uno incluye qué hace, cómo usarlo y qué resultados consigue.
+
+| Carpeta | Contenido | Estado |
+|---|---|---|
+| 🚀 [`proyectos/`](proyectos/) | Proyectos completos: agentes de IA, apps y juegos | 🚧 Próximamente |
+| 🧩 [`skills/`](skills/) | Claude Skills reutilizables para tareas de empresa | 🚧 Próximamente |
+| 📚 [`docs/`](docs/) | Guías y documentación | 🚧 Próximamente |
+
+**Seguridad:** este repositorio está diseñado para que no se pueda publicar nada privado por error (claves, contraseñas, IP, rutas personales ni correos). Más información en [SECURITY.md](SECURITY.md).
+
+**Licencia:** [MIT](LICENSE). Puedes usarlo, modificarlo y compartirlo libremente.
+
+---
+
+<p align="center">
+  Made by <a href="https://github.com/NEOWORLD-maker">NEOWORLD-maker</a>
+</p>
