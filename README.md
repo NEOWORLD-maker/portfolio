@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-A78BFA?style=flat-square" alt="License: MIT"></a>
   <a href="https://github.com/NEOWORLD-maker/portfolio/actions/workflows/secret-scan.yml"><img src="https://img.shields.io/github/actions/workflow/status/NEOWORLD-maker/portfolio/secret-scan.yml?branch=main&label=security%20scan&style=flat-square" alt="Security scan"></a>
   <img src="https://img.shields.io/badge/secrets-0-22C55E?style=flat-square" alt="No secrets">
-  <img src="https://img.shields.io/badge/built%20with-Claude-D97757?style=flat-square&logo=anthropic&logoColor=white" alt="Built with Claude">
+  <img src="https://img.shields.io/badge/powered%20by-Claude-D97757?style=flat-square&logo=anthropic&logoColor=white" alt="Powered by Claude">
 </p>
 
 <p align="center">
