@@ -1,0 +1,8 @@
+# Revisa cada semana si las herramientas usadas por las comprobaciones
+# automáticas tienen actualizaciones de seguridad y propone el cambio.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

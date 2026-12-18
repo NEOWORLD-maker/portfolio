@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Se ejecuta automáticamente antes de cada commit.
+exec bash "$(git rev-parse --show-toplevel)/.githooks/check-sensitive.sh"

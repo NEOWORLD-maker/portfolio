@@ -1,0 +1,71 @@
+# =====================================================
+#  ARCHIVOS QUE NUNCA SE SUBEN A ESTE REPOSITORIO
+# =====================================================
+
+# --- Claves, contraseñas y configuración privada ---
+.env
+.env.*
+!.env.example
+*.env
+secrets.*
+secret.*
+credentials*
+*credentials*.json
+*token*.json
+config.local.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+id_rsa*
+id_ed25519*
+*.ovpn
+.npmrc
+.pypirc
+.netrc
+
+# --- Datos personales, memoria de agentes e identificadores ---
+memoria*.json
+memory*.json
+*_ids.json
+*.sqlite
+*.sqlite3
+*.db
+*.csv
+*.xlsx
+*.docx
+*.pdf
+BRIEFINGS*/
+data/
+datos/
+private/
+privado/
+
+# --- Configuración local de Claude y editores ---
+.claude/
+CLAUDE.local.md
+.vscode/
+.idea/
+.cursor/
+
+# --- Dependencias y compilados ---
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+
+# --- Registros y temporales ---
+*.log
+logs/
+*.tmp
+*.bak
+
+# --- Archivos del sistema ---
+Thumbs.db
+desktop.ini
+.DS_Store
