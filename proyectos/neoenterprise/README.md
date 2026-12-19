@@ -20,7 +20,9 @@ NeoEnterprise is a web app that turns Claude **or GPT** into a startup consultan
 
 | Feature | How it works |
 |---|---|
-| 🔀 **Two engines, two tabs** | A **Claude \| GPT** switch at the top: each tab has its own conversation and files, with the same consultant behind both. Use one key or both. |
+| 🔀 **Two engines, two tabs** | A **Claude \| GPT** switch at the top: each tab has its own conversations and files, with the same consultant behind both. Use one key or both. |
+| 🗂️ **Conversation history** | Every chat is listed in the sidebar of its tab: reopen it and keep going, even after restarting the app. Saved only on your computer (`conversaciones.json`, git-ignored); delete any chat with one click. |
+| 🧬 **Merge chats** | Pick two conversations (Claude + GPT, or two of the same engine) and the model you choose reads both, keeps the best of each (agreements, contradictions and which option wins, key figures, next steps) and opens a new conversation to continue from there. |
 | 🧠 **Smart model routing** | Each message is classified automatically: complex tasks (business plans, financial models, funding research) go to the powerful model (**Claude Opus** or the flagship GPT); quick questions go to the fast one (**Claude Sonnet** or a lighter GPT) to save cost. The user can also choose manually. |
 | 📄 **Real documents** | Claude uses Anthropic's **docx, xlsx, pptx and pdf Skills**; GPT writes them with OpenAI's **Code Interpreter**. Either way they appear in a side panel, ready to download. |
 | 🔎 **Live web research** | Searches official sources (ENISA, CDTI, Kit Digital, Horizon Europe, EIC…) before answering about grants and funding. |
@@ -41,7 +43,7 @@ flowchart LR
     R -->|GPT tab| G[GPT models<br/>Responses API]
     C --> T[Web search ·<br/>docx · xlsx · pptx · pdf]
     G --> T
-    S <-->|local| M[(memoria.json)]
+    S <-->|local| M[(memoria.json ·<br/>conversaciones.json)]
 ```
 
 | File | Role |
@@ -49,6 +51,7 @@ flowchart LR
 | `server.py` | Flask server: first-run setup, routing, sessions, streaming, uploads/downloads, memory |
 | `agents.py` | **Single source of truth** for the consultant: prompt, models, tools and skills |
 | `gpt_agent.py` | GPT engine: same prompt, OpenAI web search + Code Interpreter, spending cap |
+| `historial.py` | Local conversation history and the merge prompt |
 | `chat.html` | Single-file web interface (setup wizard, model selector, files panel) |
 | `config.py` | Loads, validates and saves the API keys in `.env` |
 | `setup.py` | Optional: create the agents from the terminal instead of the web |
@@ -77,7 +80,7 @@ To customise the consultant, edit `agents.py` and run `python update_agents.py`.
 
 ## 🔒 Privacy and cost
 
-- **Your computer stays untouched.** The agent runs in Anthropic's cloud sandbox, not on your machine. Locally the app only writes `.env`, `neoenterprise_ids.json`, `memoria.json` and temporary downloads. Executables and macro-enabled documents are never offered for download.
+- **Your computer stays untouched.** The agent runs in Anthropic's cloud sandbox, not on your machine. Locally the app only writes `.env`, `neoenterprise_ids.json`, `memoria.json` and `conversaciones.json` (the text of your chats, so you can reopen and merge them; delete chats from the sidebar or delete the file). Executables and macro-enabled documents are never offered for download.
 - **What leaves your computer:** your messages, the files you attach and your saved project memory are sent to the provider of the tab you use (Anthropic or OpenAI), never to both. Claude sessions stay in your Anthropic account until you delete them; OpenAI keeps responses for 30 days by default. The agent also browses the public web to research.
 - **Each key goes only to its own provider** and lives only in your local `.env`.
 - **No internet for generated code:** GPT's Code Interpreter container is created with networking disabled and expires after 20 minutes of inactivity, so code it writes cannot send your files anywhere.
@@ -98,7 +101,9 @@ Designed and directed by me, built with **Claude Code** as my development partne
 **NeoEnterprise** es una aplicación web que convierte a Claude **o a GPT** en un consultor de startups: valida ideas de negocio, investiga mercados, busca financiación pública y **genera documentos reales** (planes de empresa en Word, modelos financieros en Excel, presentaciones para inversores en PowerPoint e informes en PDF).
 
 **Lo más destacado:**
-- 🔀 **Dos chats en pestañas, Claude y GPT:** cada uno con su conversación y sus archivos. Puedes usar una key o las dos.
+- 🔀 **Dos chats en pestañas, Claude y GPT:** cada uno con sus conversaciones y sus archivos. Puedes usar una key o las dos.
+- 🗂️ **Historial:** tus conversaciones aparecen en la barra lateral; ábrelas y sigue donde lo dejaste, aunque reinicies la app. Se guardan solo en tu ordenador (`conversaciones.json`).
+- 🧬 **Fusionar chats:** elige dos conversaciones (una de Claude y otra de GPT, o dos del mismo) y el modelo que elijas las lee, junta lo mejor de cada una y abre una conversación nueva para seguir desde ahí.
 - 🧠 **Enrutado inteligente:** las tareas complejas van al modelo potente y las rápidas al ligero para ahorrar coste.
 - 📄 **Documentos reales** en Word, Excel, PowerPoint y PDF (Skills de Anthropic en Claude, Code Interpreter en GPT).
 - 🔎 **Búsqueda en fuentes oficiales** de ayudas y subvenciones (ENISA, CDTI, Kit Digital, Horizon Europe…).

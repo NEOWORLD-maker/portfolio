@@ -32,6 +32,7 @@ from werkzeug.utils import secure_filename
 import agents
 import config
 import gpt_agent
+import historial
 
 PORT = int(os.environ.get("NEOENTERPRISE_PORT", "5000"))
 ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
@@ -319,11 +320,14 @@ def _budget() -> dict:
 def new_session():
     data = request.get_json(silent=True) or {}
     tier = data.get("model") if data.get("model") in ("opus", "sonnet") else "opus"
+    title = str(data.get("title") or "")[:80]
 
     if data.get("engine") == "gpt":
         if not gpt_ready():
             return _not_ready("gpt")
-        return {"session_id": gpt_agent.new_session(gpt_client(), tier)}
+        sid = gpt_agent.new_session(gpt_client(), tier)
+        historial.create(sid, "gpt", tier, title)
+        return {"session_id": sid}
 
     if not claude_ready():
         return _not_ready("claude")
@@ -350,6 +354,7 @@ def new_session():
     except Exception as exc:
         return _api_error(exc)
 
+    historial.create(session.id, "claude", tier, title)
     return {"session_id": session.id}
 
 
@@ -455,6 +460,14 @@ def _sse(payload: dict) -> str:
     return f"data: {json.dumps(payload, ensure_ascii=False, default=str)}\n\n"
 
 
+def _ensure_gpt_session(session_id: str) -> bool:
+    """Tras reiniciar la app, recupera el chat de GPT desde el historial guardado."""
+    if gpt_agent.has_session(session_id):
+        return True
+    conv = historial.get(session_id)
+    return bool(conv) and gpt_agent.restore_session(session_id, conv.get("gpt_state"))
+
+
 @app.route("/chat", methods=["POST"])
 def chat():
     data = request.get_json(silent=True) or {}
@@ -462,10 +475,25 @@ def chat():
     if not SAFE_ID.match(session_id):
         return {"error": "Sesión no válida"}, 400
     message, files = str(data.get("message", "")), _clean_files(data.get("files"))
+    # display: lo que se ve (y se guarda) como mensaje tuyo; None = mensaje interno.
+    display = data.get("display")
+    display = str(display)[:20000] if isinstance(display, str) else None
+    record = data.get("record", True) is not False
+
+    merge = data.get("merge")
+    if merge is not None:
+        if (not isinstance(merge, list) or len(merge) != 2 or not all(isinstance(m, str) for m in merge)
+                or merge[0] == merge[1] or not all(historial.get(m) for m in merge)):
+            return {"error": "Elige dos conversaciones distintas para fusionar."}, 400
+        message, files = historial.merge_prompt(*merge), []
+        titles = [historial.get(m)["title"] for m in merge]
+        display = f"🔀 Fusionar «{titles[0]}» + «{titles[1]}»"
 
     if gpt_agent.is_gpt_session(session_id):
         if not gpt_ready():
             return _not_ready("gpt")
+        if not _ensure_gpt_session(session_id):
+            return {"error": "Esta conversación de GPT ya no se puede continuar. Abre una nueva."}, 404
         source = lambda: gpt_agent.stream_chat(gpt_client(), session_id, message, files, BUDGET_USD)
     else:
         if not claude_ready():
@@ -487,6 +515,15 @@ def chat():
                 events.put(None)
 
         threading.Thread(target=pull, daemon=True).start()
+        if record and display:
+            historial.add_message(session_id, "user", display, title_from=display)
+        answer = []
+
+        def save_answer():
+            if record:
+                historial.add_message(session_id, "assistant", "".join(answer))
+            if gpt_agent.is_gpt_session(session_id):
+                historial.set_gpt_state(session_id, gpt_agent.export_state(session_id))
 
         while True:
             try:
@@ -495,14 +532,21 @@ def chat():
                 yield ": keepalive\n\n"
                 continue
             if item is None:
+                save_answer()
                 yield _sse({"type": "done"})
                 break
             if isinstance(item, Exception):
+                save_answer()
                 body, _ = _api_error(item)
                 yield _sse({"type": "error", "message": body["error"]})
                 break
+            if item["type"] == "confirm":
+                answer.append("\n\n")   # el texto de después de un permiso va en otro párrafo
+            elif item["type"] == "text":
+                answer.append(item["text"])
             yield _sse(item)
             if item["type"] in ("done", "terminated", "error"):
+                save_answer()
                 break
 
     return Response(
@@ -556,6 +600,27 @@ def save_memoria():
     return {"ok": True}
 
 
+# ── Historial de conversaciones (solo en tu ordenador: conversaciones.json) ──
+
+@app.route("/conversations")
+def list_conversations():
+    return {"conversations": historial.summaries()}
+
+
+@app.route("/conversations/<session_id>", methods=["GET", "DELETE"])
+def conversation(session_id):
+    if not SAFE_ID.match(session_id):
+        return {"error": "Conversación no válida"}, 400
+    if request.method == "DELETE":
+        # Se borra de tu ordenador. En Anthropic/OpenAI se rige por su política de retención.
+        return ({"ok": True} if historial.delete(session_id) else ({"error": "No existe"}, 404))
+    conv = historial.get(session_id)
+    if conv is None:
+        return {"error": "No existe"}, 404
+    return {"id": session_id, "engine": conv["engine"], "tier": conv["tier"],
+            "title": conv["title"], "messages": conv["messages"]}
+
+
 # ── Archivos generados por el agente ──────────────────────────────────────────
 
 @app.route("/files/<session_id>")
@@ -567,6 +632,8 @@ def list_files(session_id):
         return {"files": []}
     # Los archivos tardan unos segundos en aparecer tras terminar el turno: reintentamos.
     try:
+        if gpt and not _ensure_gpt_session(session_id):
+            return {"files": []}
         for attempt in range(3):
             if gpt:
                 found = gpt_agent.list_files(gpt_client(), session_id)

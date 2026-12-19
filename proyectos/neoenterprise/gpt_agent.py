@@ -89,6 +89,33 @@ def new_session(client, tier: str) -> str:
     return sid
 
 
+def has_session(sid: str) -> bool:
+    return sid in _sessions
+
+
+def export_state(sid: str) -> dict | None:
+    s = _sessions.get(sid)
+    return dict(s) if s else None
+
+
+def restore_session(sid: str, state) -> bool:
+    """Recupera un chat guardado (tras reiniciar la app) para poder seguirlo."""
+    if not isinstance(state, dict) or not is_gpt_session(sid):
+        return False
+    model = state.get("model")
+    if model not in models().values() and model not in PRICES:
+        return False
+    with _lock:
+        _sessions[sid] = {
+            "model": model,
+            "effort": state.get("effort") if state.get("effort") in EFFORT.values() else "medium",
+            "previous_response_id": state.get("previous_response_id") if isinstance(state.get("previous_response_id"), str) else None,
+            "container_id": state.get("container_id") if isinstance(state.get("container_id"), str) else None,
+            "spent": float(state.get("spent") or 0),
+        }
+    return True
+
+
 def is_gpt_session(sid: str) -> bool:
     return sid.startswith("gpt_")
 
@@ -150,7 +177,7 @@ def stream_chat(client, sid: str, message: str, files: list, budget_usd: float):
     """Genera eventos {'type': 'text'|'tool_use'|'done'|'error', ...} como el motor de Claude."""
     s = _sessions.get(sid)
     if s is None:
-        yield {"type": "error", "message": "La conversación ha caducado. Pulsa «+ Nueva sesión»."}
+        yield {"type": "error", "message": "La conversación ha caducado. Pulsa «+ Nueva conversación»."}
         return
     if budget_usd > 0 and s["spent"] >= budget_usd:
         yield {"type": "error", "message":
