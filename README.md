@@ -23,9 +23,15 @@ A growing collection of **AI projects, Claude Skills and automations** built to 
 
 | Folder | Content | Status |
 |---|---|---|
-| 🚀 [`proyectos/`](proyectos/) | Complete projects: AI agents, apps and games | 🚧 Coming soon |
+| 🚀 [`proyectos/`](proyectos/) | Complete projects: AI agents, apps and games | ✅ 1 project |
 | 🧩 [`skills/`](skills/) | Reusable Claude Skills for business tasks | 🚧 Coming soon |
 | 📚 [`docs/`](docs/) | Guides and documentation | 🚧 Coming soon |
+
+## 🚀 Projects
+
+| Project | What it does | Tech |
+|---|---|---|
+| 🏢 [**NeoEnterprise**](proyectos/neoenterprise/) | AI business consultant with Claude and GPT tabs: validates ideas, finds public funding and generates business plans, financial models and pitch decks | Claude Managed Agents · OpenAI Responses API · Flask |
 
 ## 🔐 Security first
 
@@ -53,7 +59,7 @@ Colección en crecimiento de **proyectos de IA, Claude Skills y automatizaciones
 
 | Carpeta | Contenido | Estado |
 |---|---|---|
-| 🚀 [`proyectos/`](proyectos/) | Proyectos completos: agentes de IA, apps y juegos | 🚧 Próximamente |
+| 🚀 [`proyectos/`](proyectos/) | Proyectos completos: agentes de IA, apps y juegos | ✅ 1 proyecto: [NeoEnterprise](proyectos/neoenterprise/) |
 | 🧩 [`skills/`](skills/) | Claude Skills reutilizables para tareas de empresa | 🚧 Próximamente |
 | 📚 [`docs/`](docs/) | Guías y documentación | 🚧 Próximamente |
 

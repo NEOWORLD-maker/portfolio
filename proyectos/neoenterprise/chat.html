@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NeoEnterprise — Consultor Empresarial IA</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js" integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --c-deepest:   #07070e;
+      --c-sidebar:   #0b0a17;
+      --c-chat:      #0f0e1c;
+      --c-input:     #0b0a17;
+      --c-bubble-ai: #161428;
+      --c-border:    rgba(255,255,255,0.06);
+      --c-border-md: rgba(255,255,255,0.10);
+      --c-amber:     #F59E0B;
+      --c-amber-dk:  #B45309;
+      --c-navy:      #1E293B;
+      --c-purple:    #667eea;
+      --c-green:     #10b981;
+      --c-text:      #e2e8f0;
+      --c-text-md:   #94a3b8;
+      --c-text-muted:#475569;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--c-deepest);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+      color: var(--c-text);
+    }
+
+    /* ── Sidebar ─────────────────────────────────────────── */
+    .sidebar {
+      width: 220px;
+      background: var(--c-sidebar);
+      border-right: 1px solid var(--c-border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-logo {
+      padding: 18px 16px 14px;
+      border-bottom: 1px solid var(--c-border);
+    }
+
+    .sidebar-section-label {
+      padding: 14px 16px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--c-text-muted);
+    }
+
+    .sidebar-sessions {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sidebar-sessions::-webkit-scrollbar { width: 3px; }
+    .sidebar-sessions::-webkit-scrollbar-thumb { background: var(--c-border-md); border-radius: 2px; }
+
+    .sidebar-session-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--c-text-md);
+      cursor: pointer;
+      transition: background .15s, color .15s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid transparent;
+    }
+    .sidebar-session-item:hover { background: rgba(255,255,255,0.05); color: var(--c-text); }
+    .sidebar-session-item.active {
+      background: rgba(245,158,11,0.08);
+      border-color: rgba(245,158,11,0.18);
+      color: var(--c-amber);
+    }
+    .sidebar-session-icon { font-size: 13px; flex-shrink: 0; }
+
+    .sidebar-new-btn {
+      margin: 8px;
+      padding: 9px 14px;
+      background: transparent;
+      border: 1px solid var(--c-border-md);
+      border-radius: 8px;
+      color: var(--c-text-muted);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all .2s;
+      text-align: left;
+    }
+    .sidebar-new-btn:hover { border-color: var(--c-amber); color: var(--c-amber); background: rgba(245,158,11,0.05); }
+
+    /* ── Main area ───────────────────────────────────────── */
+    .main-area { flex: 1; display: flex; overflow: hidden; }
+
+    /* ── Chat column ─────────────────────────────────────── */
+    .chat-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--c-chat);
+    }
+
+    .chat-header {
+      background: var(--c-sidebar);
+      border-bottom: 1px solid var(--c-border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .chat-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--c-text);
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    /* Model selector */
+    .model-selector {
+      display: flex;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--c-border-md);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .model-btn {
+      background: transparent;
+      border: none;
+      color: var(--c-text-muted);
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .model-btn.active { background: var(--c-amber); color: #000; }
+    .model-btn.active.auto-sonnet { background: var(--c-green); color: #fff; }
+    .model-btn:hover:not(.active) { color: var(--c-text); background: rgba(255,255,255,0.05); }
+
+    /* Pestañas de motor: Claude | GPT */
+    .engine-tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.04);
+      border: 1px solid var(--c-border-md); border-radius: 8px; padding: 3px; }
+    .engine-tab { background: transparent; border: none; color: var(--c-text-md);
+      padding: 5px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .engine-tab.active { background: var(--c-navy); color: var(--c-text); box-shadow: inset 0 -2px 0 var(--c-amber); }
+    .engine-tab:disabled { cursor: not-allowed; opacity: .5; }
+    .engine-tab .dot-off { display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--c-text-muted); margin-left: 6px; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .setup-field { margin-bottom: 12px; }
+    .setup-field label { display: block; font-size: 12px; color: var(--c-text-md); margin-bottom: 5px; }
+    .setup-field label a { font-weight: normal; }
+    .setup-skip { background: transparent !important; color: var(--c-text-md) !important;
+      border: 1px solid var(--c-border-md) !important; margin-top: 8px !important; }
+
+    .confirm-btn { border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid; }
+    .confirm-btn.allow { background: var(--c-amber); color: #000; border-color: var(--c-amber); }
+    .confirm-btn.deny  { background: transparent; color: var(--c-text); border-color: var(--c-border-md); }
+    .confirm-btn:disabled { opacity: .5; cursor: default; }
+
+    .model-badge { font-size: 10px; color: var(--c-text-muted); margin-bottom: 3px; display: block; }
+
+    /* Save button */
+    .save-btn {
+      background: transparent;
+      border: 1px solid var(--c-border-md);
+      color: var(--c-text-muted);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .save-btn:hover:not(:disabled) { border-color: var(--c-amber); color: var(--c-amber); }
+    .save-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .save-btn.saving { color: #f6ad55; border-color: #f6ad55; }
+    .save-btn.saved  { color: var(--c-green); border-color: var(--c-green); }
+
+    /* Status */
+    .status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--c-text-muted); }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--c-text-muted); transition: background .4s; flex-shrink: 0;
+    }
+    .status-dot.online  { background: var(--c-green); }
+    .status-dot.working { background: var(--c-amber); animation: pulse 1s infinite; }
+    .status-dot.error   { background: #fc8181; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+    /* ── Messages ────────────────────────────────────────── */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth;
+    }
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: var(--c-border-md); border-radius: 2px; }
+
+    /* Dashboard */
+    .dashboard {
+      background: var(--c-bubble-ai);
+      border: 1px solid var(--c-border-md);
+      border-left: 3px solid var(--c-amber);
+      border-radius: 12px;
+      padding: 20px 22px;
+      animation: fadeIn .3s ease;
+    }
+    .dashboard-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:12px; }
+    .dashboard-project { font-size:17px; font-weight:700; color:var(--c-text); }
+    .dashboard-phase {
+      background:rgba(245,158,11,0.12); color:var(--c-amber);
+      border:1px solid rgba(245,158,11,0.25);
+      border-radius:20px; padding:3px 10px; font-size:11px; font-weight:600;
+    }
+    .dashboard-meta { font-size:12px; color:var(--c-text-muted); margin-bottom:14px; }
+    .dashboard-section { margin-bottom:12px; }
+    .dashboard-section-title {
+      font-size:10px; font-weight:700; text-transform:uppercase;
+      letter-spacing:.1em; color:var(--c-text-muted); margin-bottom:6px;
+    }
+    .dashboard-files { display:flex; flex-wrap:wrap; gap:6px; }
+    .dashboard-file {
+      background:rgba(255,255,255,0.04); border:1px solid var(--c-border-md);
+      border-radius:8px; padding:5px 10px; font-size:12px; color:var(--c-text-md);
+      cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:all .15s;
+    }
+    .dashboard-file:hover { border-color:var(--c-amber); color:var(--c-amber); }
+    .dashboard-decisions { display:flex; flex-direction:column; gap:4px; }
+    .dashboard-decision {
+      font-size:12px; color:var(--c-text-md);
+      display:flex; align-items:flex-start; gap:6px;
+    }
+    .dashboard-decision::before { content:'✓'; color:var(--c-green); flex-shrink:0; font-weight:700; }
+    .dashboard-next { font-size:13px; color:var(--c-text); font-weight:500; }
+    .dashboard-cta { margin-top:16px; padding-top:14px; border-top:1px solid var(--c-border); display:flex; gap:8px; }
+    .btn-primary {
+      background:var(--c-amber); color:#000;
+      border:none; border-radius:8px; padding:8px 16px;
+      font-size:13px; font-weight:700; cursor:pointer; transition:opacity .15s;
+    }
+    .btn-primary:hover { opacity:.85; }
+    .btn-secondary {
+      background:rgba(255,255,255,0.04); color:var(--c-text-md);
+      border:1px solid var(--c-border-md); border-radius:8px; padding:8px 16px;
+      font-size:13px; cursor:pointer; transition:all .15s;
+    }
+    .btn-secondary:hover { color:var(--c-text); }
+
+    /* Welcome */
+    .welcome { text-align:center; margin:auto; padding:32px 20px; animation:fadeIn .3s ease; }
+    .welcome h2 { font-size:22px; color:var(--c-text); margin:14px 0 8px; }
+    .welcome p  { font-size:14px; color:var(--c-text-md); }
+    .welcome .hint { font-size:12px; color:var(--c-text-muted); margin-top:14px; }
+
+    /* Messages */
+    .message { display:flex; gap:10px; max-width:84%; animation:fadeIn .2s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:none} }
+    .message.user      { align-self:flex-end; flex-direction:row-reverse; }
+    .message.assistant { align-self:flex-start; }
+
+    .msg-avatar {
+      width:30px; height:30px; border-radius:8px;
+      flex-shrink:0; display:flex; align-items:center; justify-content:center;
+      font-size:11px; font-weight:800; margin-top:2px;
+      background:var(--c-navy); color:var(--c-amber);
+    }
+    .hex-avatar { width:30px; height:30px; flex-shrink:0; margin-top:2px; }
+
+    .bubble {
+      padding:11px 15px; border-radius:14px;
+      line-height:1.65; font-size:14px; word-break:break-word;
+    }
+    .message.user .bubble {
+      background:var(--c-navy);
+      border:1px solid rgba(245,158,11,0.2);
+      color:var(--c-text);
+      border-bottom-right-radius:4px;
+    }
+    .message.assistant .bubble {
+      background:var(--c-bubble-ai);
+      border:1px solid rgba(102,126,234,0.15);
+      color:var(--c-text);
+      border-bottom-left-radius:4px;
+    }
+
+    /* Markdown */
+    .bubble h1,.bubble h2,.bubble h3 { margin:10px 0 5px; color:var(--c-text); }
+    .bubble h1{font-size:17px} .bubble h2{font-size:15px} .bubble h3{font-size:14px}
+    .bubble p { margin-bottom:7px; } .bubble p:last-child{margin-bottom:0}
+    .bubble ul,.bubble ol { padding-left:18px; margin-bottom:7px; }
+    .bubble li { margin-bottom:3px; }
+    .bubble code { background:rgba(255,255,255,0.08); border-radius:4px; padding:1px 5px; font-size:12px; font-family:monospace; color:var(--c-amber); }
+    .bubble pre { background:rgba(0,0,0,0.4); border-radius:8px; padding:12px; overflow-x:auto; margin:7px 0; border:1px solid var(--c-border); }
+    .bubble pre code { background:none; color:#e2e8f0; font-size:12px; }
+    .bubble strong { font-weight:600; }
+    .bubble table { border-collapse:collapse; width:100%; margin:7px 0; font-size:13px; }
+    .bubble th,.bubble td { border:1px solid var(--c-border-md); padding:5px 9px; }
+    .bubble th { background:rgba(255,255,255,0.04); font-weight:600; }
+    .bubble td { color:var(--c-text-md); }
+    .bubble hr { border:none; border-top:1px solid var(--c-border); margin:8px 0; }
+    .bubble a { color:var(--c-amber); text-decoration:none; }
+    .bubble a:hover { text-decoration:underline; }
+
+    /* Typing */
+    .typing { display:flex; gap:5px; padding:4px 2px; }
+    .typing span {
+      width:7px; height:7px; background:var(--c-text-muted); border-radius:50%;
+      animation:bounce 1.3s infinite;
+    }
+    .typing span:nth-child(2){animation-delay:.18s} .typing span:nth-child(3){animation-delay:.36s}
+    @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+    .activity-log { margin-top:8px; display:flex; flex-direction:column; gap:3px; }
+    .activity-entry {
+      display:flex; align-items:center; gap:6px;
+      font-size:11px; color:var(--c-text-muted);
+      animation:fadeIn .2s ease;
+      overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:320px;
+    }
+    .activity-entry .dot {
+      width:5px; height:5px; border-radius:50%;
+      background:var(--c-amber); flex-shrink:0; animation:pulse 1s infinite;
+    }
+
+    /* File chips */
+    .files-row {
+      display:flex; flex-wrap:wrap; gap:6px;
+      margin-top:10px; padding-top:10px; border-top:1px solid var(--c-border);
+    }
+    .file-chip {
+      display:inline-flex; align-items:center; gap:5px;
+      background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); color:var(--c-amber);
+      padding:5px 11px; border-radius:20px; font-size:12px; font-weight:500;
+      text-decoration:none; cursor:pointer; transition:background .15s;
+    }
+    .file-chip:hover { background:rgba(245,158,11,0.15); }
+
+    /* ── Input bar ───────────────────────────────────────── */
+    .input-bar {
+      background:var(--c-input);
+      border-top:1px solid var(--c-border);
+      padding:10px 18px 14px;
+      display:flex; flex-direction:column; gap:8px; flex-shrink:0;
+    }
+    .input-row { display:flex; gap:10px; align-items:flex-end; }
+
+    .attachments { display:flex; flex-wrap:wrap; gap:6px; padding:0 2px; }
+    .attach-chip {
+      display:inline-flex; align-items:center; gap:5px;
+      background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); color:var(--c-amber);
+      border-radius:20px; padding:4px 10px; font-size:12px; max-width:200px;
+    }
+    .attach-chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .attach-chip .remove {
+      background:none; border:none; color:rgba(245,158,11,0.5); cursor:pointer;
+      font-size:14px; line-height:1; padding:0; margin-left:2px; flex-shrink:0;
+    }
+    .attach-chip .remove:hover { color:var(--c-amber); }
+    .attach-chip.uploading { opacity:.6; }
+
+    .attach-btn {
+      background:none; border:1px solid var(--c-border-md); color:var(--c-text-muted);
+      border-radius:10px; width:40px; height:40px; flex-shrink:0;
+      cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center;
+      transition:all .2s;
+    }
+    .attach-btn:hover:not(:disabled) { border-color:var(--c-amber); color:var(--c-amber); }
+    .attach-btn:disabled { opacity:.35; cursor:not-allowed; }
+
+    textarea {
+      flex:1; background:rgba(255,255,255,0.04);
+      border:1px solid var(--c-border-md); border-radius:12px;
+      padding:10px 14px; font-size:14px; font-family:inherit; color:var(--c-text);
+      resize:none; outline:none; line-height:1.5; max-height:120px;
+      transition:border-color .2s;
+    }
+    textarea::placeholder { color:var(--c-text-muted); }
+    textarea:focus { border-color:var(--c-amber); }
+    textarea:disabled { opacity:.5; }
+
+    #sendBtn {
+      background:var(--c-amber); color:#000; border:none; border-radius:12px;
+      padding:10px 20px; font-size:13px; font-weight:700; cursor:pointer;
+      white-space:nowrap; transition:opacity .15s, transform .1s; flex-shrink:0;
+    }
+    #sendBtn:hover:not(:disabled) { opacity:.85; transform:translateY(-1px); }
+    #sendBtn:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+
+    /* ── Artifacts panel ─────────────────────────────────── */
+    .artifacts-panel {
+      width: 250px;
+      border-left: 1px solid var(--c-border);
+      background: var(--c-sidebar);
+      display: flex; flex-direction: column; flex-shrink: 0;
+      animation: slideIn .25s ease;
+    }
+    @keyframes slideIn { from{transform:translateX(250px);opacity:0} to{transform:none;opacity:1} }
+
+    .panel-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--c-border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      color: var(--c-text-muted); flex-shrink: 0;
+    }
+    .panel-close {
+      background: none; border: none; color: var(--c-text-muted);
+      cursor: pointer; font-size: 14px; padding: 2px 4px;
+      border-radius: 4px; transition: color .15s;
+    }
+    .panel-close:hover { color: var(--c-text); }
+
+    .artifacts-list {
+      flex: 1; overflow-y: auto; padding: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .artifact-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--c-border);
+      border-radius: 10px; padding: 11px 13px; cursor: pointer;
+      transition: border-color .15s, background .15s;
+      text-decoration: none; display: block; animation: fadeIn .2s ease;
+    }
+    .artifact-item:hover { border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.05); }
+    .artifact-icon { font-size: 20px; margin-bottom: 5px; }
+    .artifact-name { font-size: 12px; font-weight: 600; color: var(--c-text); word-break: break-word; }
+    .artifact-hint { font-size: 11px; color: var(--c-text-muted); margin-top: 3px; }
+
+    /* ── Toast ───────────────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--c-navy); color: var(--c-text);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 10px; padding: 10px 20px; font-size: 13px;
+      animation: toastIn .3s ease; z-index: 100;
+    }
+    @keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(12px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+    /* ── Asistente de primer arranque ── */
+    .setup-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(7,7,14,0.92); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .setup-overlay[hidden] { display: none; }
+    .setup-card {
+      width: 100%; max-width: 460px; background: var(--c-sidebar);
+      border: 1px solid rgba(245,158,11,0.25); border-radius: 16px;
+      padding: 32px 28px; color: var(--c-text); box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+    .setup-card h2 { font-family: Georgia, serif; font-size: 22px; margin: 0 0 6px; }
+    .setup-card h2 span { color: var(--c-amber); font-weight: normal; }
+    .setup-card p { color: var(--c-text-md); font-size: 14px; line-height: 1.55; margin: 0 0 18px; }
+    .setup-card ol { color: var(--c-text-md); font-size: 13px; line-height: 1.7; padding-left: 18px; margin: 0 0 18px; }
+    .setup-card a { color: var(--c-amber); }
+    .setup-card input {
+      width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px;
+      background: var(--c-deepest); border: 1px solid var(--c-border-md);
+      color: var(--c-text); font-family: ui-monospace, monospace; font-size: 13px;
+    }
+    .setup-card input:focus { outline: none; border-color: var(--c-amber); }
+    .setup-card button {
+      margin-top: 14px; width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: var(--c-amber); color: #1a1205; font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    .setup-card button:disabled { opacity: .6; cursor: wait; }
+    .setup-error { color: #fc8181; font-size: 13px; margin-top: 10px; min-height: 18px; }
+    .setup-note { color: var(--c-text-muted); font-size: 12px; margin-top: 14px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Primer arranque: pegar la API key ─────────────── -->
+  <div class="setup-overlay" id="setupOverlay" hidden>
+    <form class="setup-card" id="setupForm" autocomplete="off">
+      <h2>Bienvenido a Neo<span>Enterprise</span></h2>
+      <p id="setupIntro">Solo falta tu llave. Pega la API key del motor que quieras usar (o las dos) y lo configuro todo.</p>
+      <div class="setup-field" id="fieldClaude">
+        <label for="setupKey">Claude · key de Anthropic (<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">conseguirla</a>)</label>
+        <input type="password" id="setupKey" placeholder="sk-ant-..." spellcheck="false">
+      </div>
+      <div class="setup-field" id="fieldGpt">
+        <label for="setupKeyGpt">GPT · key de OpenAI (<a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">conseguirla</a>)</label>
+        <input type="password" id="setupKeyGpt" placeholder="sk-..." spellcheck="false">
+      </div>
+      <button type="submit" id="setupBtn">Configurar NeoEnterprise</button>
+      <button type="button" id="setupSkip" class="setup-skip" hidden>Ahora no</button>
+      <div class="setup-error" id="setupError"></div>
+      <div class="setup-note">🔒 Las keys se guardan solo en el archivo <code>.env</code> de esta carpeta y únicamente se envían a su proveedor. Claude requiere acceso a Managed Agents (beta). El uso se factura en tu cuenta.</div>
+    </form>
+  </div>
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <svg width="188" height="44" viewBox="0 0 188 44" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(20,22) scale(0.255)">
+          <polygon points="0,-78 67.5,-39 67.5,39 0,78 -67.5,39 -67.5,-39" fill="#1E293B"/>
+          <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#ffffff"/>
+          <path d="M -26 30 L -26 -28 L 26 30 L 26 -28" fill="none" stroke="#1E293B" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="0,-78 22,-65 0,-52 -22,-65" fill="#F59E0B"/>
+        </g>
+        <text x="42" y="18" font-family="Georgia,'Times New Roman',serif" font-size="15" font-weight="bold" fill="#e2e8f0">Neo<tspan fill="#F59E0B" font-weight="normal">Enterprise</tspan></text>
+        <text x="42" y="33" font-family="sans-serif" font-size="9" fill="#475569" letter-spacing="2">SOLIDEZ · CONFIANZA</text>
+      </svg>
+    </div>
+    <div class="sidebar-section-label">SESIONES</div>
+    <div class="sidebar-sessions">
+      <div class="sidebar-session-item active">
+        <span class="sidebar-session-icon">💬</span>
+        <span id="currentSessionName">Nueva sesión</span>
+      </div>
+    </div>
+    <button class="sidebar-new-btn" onclick="location.reload()">+ Nueva sesión</button>
+  </aside>
+
+  <!-- ── Main area ─────────────────────────────────────────── -->
+  <div class="main-area">
+
+    <!-- Chat column -->
+    <div class="chat-column">
+
+      <!-- Chat header -->
+      <div class="chat-header">
+        <div class="chat-title" id="chatTitle">Nueva sesión</div>
+        <div class="chat-controls">
+          <div class="engine-tabs" role="tablist" aria-label="Motor de IA">
+            <button class="engine-tab active" id="tabClaude" role="tab" onclick="switchEngine('claude')">Claude</button>
+            <button class="engine-tab"        id="tabGpt"    role="tab" onclick="switchEngine('gpt')">GPT</button>
+          </div>
+          <div class="model-selector">
+            <button class="model-btn active" id="btnAuto"   onclick="selectModel('auto')"   title="El sistema elige automáticamente">⚙️ Auto</button>
+            <button class="model-btn"        id="btnOpus"   onclick="selectModel('opus')"   title="Opus 5.5 — máxima calidad">🧠 Opus</button>
+            <button class="model-btn"        id="btnSonnet" onclick="selectModel('sonnet')" title="Sonnet 5.5 — rápido">⚡ Sonnet</button>
+          </div>
+          <button id="saveBtn" class="save-btn" disabled>💾 Guardar</button>
+          <div class="status">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusLabel">Cargando…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="messages" id="messages"></div>
+      <div class="messages" id="messages-gpt" hidden></div>
+
+      <!-- Input bar -->
+      <div class="input-bar">
+        <div class="attachments" id="attachments"></div>
+        <div class="input-row">
+          <button class="attach-btn" id="attachBtn" title="Adjuntar archivo" disabled>📎</button>
+          <input type="file" id="fileInput" multiple style="display:none"
+            accept=".pdf,.docx,.xlsx,.pptx,.csv,.txt,.md,.png,.jpg,.jpeg,.gif,.webp">
+          <textarea id="input" placeholder="Escribe tu mensaje… (Enter para enviar, Shift+Enter para nueva línea)" rows="1" disabled></textarea>
+          <button id="sendBtn" disabled>Enviar →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Artifacts panel (hidden until files appear) -->
+    <div class="artifacts-panel" id="artifacts-panel" style="display:none">
+      <div class="panel-header">
+        <span>ARCHIVOS GENERADOS</span>
+        <button class="panel-close" id="panelClose" title="Cerrar">✕</button>
+      </div>
+      <div class="artifacts-list" id="artifacts-list"></div>
+      <div class="artifacts-list" id="artifacts-list-gpt" hidden></div>
+    </div>
+
+  </div>
+
+<script>
+  marked.setOptions({ breaks: true, gfm: true });
+
+  // Todo lo que llega del agente o de archivos se trata como texto no fiable:
+  // el Markdown se limpia con DOMPurify y los nombres se escapan antes de pintarlos.
+  // Sin imágenes, formularios, estilos ni iframes en lo que escribe el agente: una web
+  // manipulada podría hacerle escribir una imagen que envíe tus datos a otro servidor.
+  const PURIFY = { FORBID_TAGS: ['img', 'style', 'form', 'input', 'button', 'iframe', 'video', 'audio', 'svg', 'math'],
+                   FORBID_ATTR: ['style', 'srcset'], ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|#)/i };
+  DOMPurify.addHook('afterSanitizeAttributes', node => {
+    if (node.tagName === 'A') { node.setAttribute('target', '_blank'); node.setAttribute('rel', 'noopener noreferrer'); }
+  });
+  const md  = text => DOMPurify.sanitize(marked.parse(text), PURIFY);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // SVG hex emblem (reutilizado en avatares de mensajes)
+  const HEX_SVG = `<svg class="hex-avatar" viewBox="-85 -85 170 170" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="0,-78 67.5,-39 67.5,39 0,78 -67.5,39 -67.5,-39" fill="#1E293B"/>
+    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#161428"/>
+    <path d="M -26 30 L -26 -28 L 26 30 L 26 -28" fill="none" stroke="#e2e8f0" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <polygon points="0,-78 22,-65 0,-52 -22,-65" fill="#F59E0B"/>
+  </svg>`;
+
+  // ── State ──────────────────────────────────────────────
+  let sessionId      = null;
+  let memoria        = null;
+  let busy           = false;
+  let isFirst        = true;
+  let shownFiles     = new Set();
+  let savingMem      = false;
+  let selectedModel  = 'auto';
+  let sessionCreated = false;
+  let resolvedModel  = 'opus';
+  let pendingFiles   = [];
+
+  // ── DOM refs ───────────────────────────────────────────
+  let   messagesEl  = document.getElementById('messages');
+  const inputEl     = document.getElementById('input');
+  const sendBtn     = document.getElementById('sendBtn');
+  const saveBtn     = document.getElementById('saveBtn');
+  const statusDot   = document.getElementById('statusDot');
+  const statusLabel = document.getElementById('statusLabel');
+  const panelEl     = document.getElementById('artifacts-panel');
+  let   artifactsEl = document.getElementById('artifacts-list');
+
+  // ── Helpers ────────────────────────────────────────────
+  function setStatus(state, label) {
+    statusDot.className = 'status-dot ' + state;
+    statusLabel.textContent = label;
+  }
+  function scrollBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+
+  function toast(msg, duration = 3000) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), duration);
+  }
+
+  // ── Model selector ─────────────────────────────────────
+  function selectModel(model) {
+    if (sessionCreated) {
+      toast('⚠️ La sesión ya está creada. Recarga la página para cambiar el modo.');
+      return;
+    }
+    selectedModel = model;
+    ['btnAuto','btnOpus','btnSonnet'].forEach(id => {
+      document.getElementById(id).classList.remove('active','auto-sonnet');
+    });
+    document.getElementById(
+      model === 'auto' ? 'btnAuto' : model === 'opus' ? 'btnOpus' : 'btnSonnet'
+    ).classList.add('active');
+  }
+
+  // La decisión Opus/Sonnet (o potente/rápido en GPT) la toma el servidor: una sola lista de palabras clave.
+  async function autoDetectModel(text) {
+    try {
+      const res = await fetch('/classify', {method:'POST', headers:{'Content-Type':'application/json'},
+                                            body: JSON.stringify({text})});
+      return (await res.json()).model === 'sonnet' ? 'sonnet' : 'opus';
+    } catch { return 'opus'; }
+  }
+
+  function updateAutoIndicator(model) {
+    const btn = document.getElementById('btnAuto');
+    if (selectedModel !== 'auto') return;
+    if (model === 'sonnet') {
+      btn.textContent = '⚙️ Auto → ⚡';
+      btn.classList.add('auto-sonnet');
+    } else {
+      btn.textContent = '⚙️ Auto → 🧠';
+      btn.classList.remove('auto-sonnet');
+    }
+  }
+
+  async function ensureSession(messageText = '') {
+    if (sessionCreated) return true;
+    try {
+      if (selectedModel === 'auto') {
+        resolvedModel = await autoDetectModel(messageText);
+        updateAutoIndicator(resolvedModel);
+      } else {
+        resolvedModel = selectedModel;
+      }
+      const res  = await fetch('/new-session', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({model: resolvedModel, engine}),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.session_id) {
+        throw new Error(data.error || `El servidor respondió ${res.status}`);
+      }
+      sessionId      = data.session_id;
+      sessionCreated = true;
+      return true;
+    } catch (e) {
+      const detail = e && e.message ? e.message : 'servidor no accesible';
+      toast('❌ No se pudo crear la sesión: ' + detail);
+      console.error('[NeoEnterprise] Fallo en /new-session:', e);
+      return false;
+    }
+  }
+
+  function ext2icon(name) {
+    const e = name.split('.').pop().toLowerCase();
+    return {docx:'📝',xlsx:'📊',pptx:'📋',pdf:'📄'}[e] || '📎';
+  }
+  function ext2label(name) {
+    const e = name.split('.').pop().toLowerCase();
+    return {docx:'Word',xlsx:'Excel',pptx:'PowerPoint',pdf:'PDF'}[e] || 'Archivo';
+  }
+
+  // ── Dashboard ──────────────────────────────────────────
+  function buildDashboard(mem) {
+    if (!mem || !mem.proyectos || !mem.proyectos.length) return null;
+    const p = mem.proyectos[mem.proyectos.length - 1];
+
+    const d = document.createElement('div');
+    d.className = 'dashboard';
+    d.id = 'dashboard';
+
+    let filesHtml = '';
+    if (p.archivos_generados && p.archivos_generados.length) {
+      filesHtml = `<div class="dashboard-section">
+        <div class="dashboard-section-title">Archivos generados</div>
+        <div class="dashboard-files">
+          ${p.archivos_generados.map(f => `<span class="dashboard-file">${ext2icon(f)} ${esc(f)}</span>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    let decisionsHtml = '';
+    if (p.decisiones_clave && p.decisiones_clave.length) {
+      decisionsHtml = `<div class="dashboard-section">
+        <div class="dashboard-section-title">Decisiones tomadas</div>
+        <div class="dashboard-decisions">
+          ${p.decisiones_clave.map(d => `<div class="dashboard-decision">${esc(d)}</div>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    let nextHtml = '';
+    if (p.proximos_pasos && p.proximos_pasos.length) {
+      nextHtml = `<div class="dashboard-section">
+        <div class="dashboard-section-title">Siguiente paso</div>
+        <div class="dashboard-next">⏭️ ${esc(p.proximos_pasos[0])}</div>
+      </div>`;
+    }
+
+    const lastDate = p.ultima_sesion ? `Última sesión: ${p.ultima_sesion}` : 'Primera sesión de hoy';
+
+    d.innerHTML = `
+      <div class="dashboard-header">
+        <div class="dashboard-project">🚀 ${esc(p.nombre || 'Proyecto')}</div>
+        <div class="dashboard-phase">${esc(p.fase_actual || 'En curso')}</div>
+      </div>
+      <div class="dashboard-meta">${esc(lastDate)} · ${esc(p.sector || '')}</div>
+      ${filesHtml}
+      ${decisionsHtml}
+      ${nextHtml}
+      <div class="dashboard-cta">
+        <button class="btn-primary" onclick="autoGreet()">Continuar donde lo dejé →</button>
+        <button class="btn-secondary" onclick="startFresh()">Empezar algo nuevo</button>
+      </div>
+    `;
+    return d;
+  }
+
+  function showWelcome() {
+    const div = document.createElement('div');
+    div.className = 'welcome';
+    div.id = 'welcome';
+    div.innerHTML = `
+      <svg width="72" height="72" viewBox="-85 -85 170 170" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 16px">
+        <polygon points="0,-78 67.5,-39 67.5,39 0,78 -67.5,39 -67.5,-39" fill="#1E293B"/>
+        <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#0f0e1c"/>
+        <path d="M -26 30 L -26 -28 L 26 30 L 26 -28" fill="none" stroke="#e2e8f0" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon points="0,-78 22,-65 0,-52 -22,-65" fill="#F59E0B"/>
+      </svg>
+      <h2>Bienvenido a NeoEnterprise</h2>
+      <p>Tu consultor empresarial IA. Planes de empresa, estrategia e inversión.</p>
+      <p class="hint" id="welcomeHint">Iniciando sesión…</p>
+    `;
+    messagesEl.appendChild(div);
+  }
+
+  function removeDashboardOrWelcome() {
+    messagesEl.querySelectorAll('#dashboard, #welcome').forEach(el => el.remove());
+  }
+
+  // ── Memory auto-greet ──────────────────────────────────
+  async function autoGreet() {
+    removeDashboardOrWelcome();
+    const ok = await ensureSession('plan investigacion mercado analisis');
+    if (!ok) return;
+    const p = memoria.proyectos[memoria.proyectos.length - 1];
+    const msg = `[CONTEXTO SESIONES PREVIAS]\n${JSON.stringify(memoria, null, 2)}\n\n` +
+      `Salúdame brevemente (2-3 frases) recordando en qué punto está ${p.nombre || 'mi proyecto'} ` +
+      `y preguntando cómo quiero continuar. Sé directo y natural, sin mencionar que recibes un contexto JSON.`;
+    await streamMessage(msg, true);
+  }
+
+  function startFresh() {
+    removeDashboardOrWelcome();
+    unlock();
+    inputEl.focus();
+  }
+
+  // ── Artifacts panel ────────────────────────────────────
+  function addArtifact(file) {
+    if (shownFiles.has(file.id)) return;
+    shownFiles.add(file.id);
+    panelEl.style.display = 'flex';
+    const a = document.createElement('a');
+    a.className = 'artifact-item';
+    a.href = `/download/${encodeURIComponent(file.id)}/${encodeURIComponent(file.name)}`;
+    a.download = file.name;
+    a.innerHTML = `
+      <div class="artifact-icon">${ext2icon(file.name)}</div>
+      <div class="artifact-name">${esc(file.name)}</div>
+      <div class="artifact-hint">${ext2label(file.name)} · click para descargar</div>
+    `;
+    artifactsEl.appendChild(a);
+  }
+
+  document.getElementById('panelClose').addEventListener('click', () => {
+    panelEl.style.display = 'none';
+  });
+
+  // ── Messages ───────────────────────────────────────────
+  function addMessage(role, htmlContent) {
+    const wrap = document.createElement('div');
+    wrap.className = `message ${role}`;
+    const avatarHtml = role === 'user'
+      ? '<div class="msg-avatar">Tú</div>'
+      : HEX_SVG;
+    wrap.innerHTML = `${avatarHtml}<div class="bubble">${htmlContent}</div>`;
+    messagesEl.appendChild(wrap);
+    scrollBottom();
+    return wrap.querySelector('.bubble');
+  }
+
+  function addTyping() {
+    const wrap = document.createElement('div');
+    wrap.className = 'message assistant';
+    wrap.id = 'typing-indicator';
+    wrap.innerHTML = `
+      ${HEX_SVG}
+      <div class="bubble">
+        <div class="typing"><span></span><span></span><span></span></div>
+        <div class="activity-log" id="activity-log"></div>
+      </div>`;
+    messagesEl.appendChild(wrap);
+    scrollBottom();
+    return wrap;
+  }
+  function removeTyping() { document.getElementById('typing-indicator')?.remove(); }
+
+  const TOOLS = {
+    web_search: { icon:'🔍', label:'Buscando en internet' },
+    web_fetch:  { icon:'🌐', label:'Leyendo página web' },
+    bash:       { icon:'⚙️',  label:'Ejecutando código' },
+    write:      { icon:'📝', label:'Creando archivo' },
+    read:       { icon:'📖', label:'Leyendo archivo' },
+    edit:       { icon:'✏️',  label:'Editando archivo' },
+    glob:       { icon:'📂', label:'Explorando archivos' },
+    grep:       { icon:'🔎', label:'Analizando contenido' },
+  };
+
+  function showActivity(name, input) {
+    const log = document.getElementById('activity-log');
+    if (!log) return;
+    const t = TOOLS[name] || { icon:'🔧', label: esc(name) };
+    let detail = '';
+    if (name === 'web_search' && input?.query)
+      detail = `: "${esc(input.query.slice(0,50))}${input.query.length>50?'…':''}"`;
+    else if ((name==='write'||name==='read'||name==='edit') && input?.path)
+      detail = `: ${esc(input.path.split('/').pop())}`;
+    const entries = log.querySelectorAll('.activity-entry');
+    if (entries.length >= 4) entries[0].remove();
+    const e = document.createElement('div');
+    e.className = 'activity-entry';
+    e.innerHTML = `<span class="dot"></span><span>${t.icon} ${t.label}${detail}</span>`;
+    log.appendChild(e);
+    scrollBottom();
+  }
+
+  // ── Permiso para una acción pausada (solo Claude, modo "auto") ──
+  function describeTool(name, input) {
+    if (name === 'bash' && input?.command) return input.command;
+    if (name === 'web_fetch' && input?.url) return input.url;
+    if (input?.path || input?.file_path) return input.path || input.file_path;
+    try { return JSON.stringify(input ?? {}, null, 1); } catch { return ''; }
+  }
+
+  function askConfirmation(data) {
+    const t = TOOLS[data.name] || { icon:'🔧', label: data.name };
+    const detail = String(describeTool(data.name, data.input)).slice(0, 600);
+    const sid = sessionId;
+    const card = addMessage('assistant', `
+      <p><strong>⚠️ El agente pide permiso</strong> para: ${t.icon} ${esc(t.label)}</p>
+      <pre style="white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto;background:rgba(0,0,0,.3);padding:8px;border-radius:6px;font-size:12px">${esc(detail)}</pre>
+      <p style="font-size:12px;color:var(--c-text-muted)">Se ejecuta en el sandbox de la nube, no en tu ordenador. Deniégalo si no lo esperabas.</p>
+      <div class="confirm-actions" style="display:flex;gap:8px;margin-top:8px">
+        <button class="confirm-btn allow" data-allow="1">✅ Permitir</button>
+        <button class="confirm-btn deny" data-allow="0">⛔ Denegar</button>
+      </div>`);
+    setStatus('working', 'Esperando tu permiso…');
+    card.querySelectorAll('button[data-allow]').forEach(btn => btn.onclick = async () => {
+      const allow = btn.dataset.allow === '1';
+      card.querySelectorAll('button').forEach(b => b.disabled = true);
+      try {
+        const res = await fetch('/confirm', { method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ session_id: sid, tool_use_id: data.id, allow }) });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+        card.querySelector('.confirm-actions').textContent = allow ? '✅ Permitido' : '⛔ Denegado';
+        setStatus('working', 'Pensando…');
+        addTyping();
+      } catch (e) {
+        card.querySelectorAll('button').forEach(b => b.disabled = false);
+        toast('❌ ' + e.message);
+      }
+    });
+    scrollBottom();
+  }
+
+  // ── File chips inside bubble ───────────────────────────
+  async function fetchFiles(bubble) {
+    await new Promise(r => setTimeout(r, 2000));
+    try {
+      const res  = await fetch(`/files/${sessionId}`);
+      const data = await res.json();
+      const newFiles = (data.files||[]).filter(f => !shownFiles.has(f.id));
+      if (!newFiles.length) return;
+      const row = document.createElement('div');
+      row.className = 'files-row';
+      newFiles.forEach(f => {
+        addArtifact(f);
+        const a = document.createElement('a');
+        a.className = 'file-chip';
+        a.href = `/download/${encodeURIComponent(f.id)}/${encodeURIComponent(f.name)}`;
+        a.download = f.name;
+        a.innerHTML = `${ext2icon(f.name)} ${esc(f.name)}`;
+        row.appendChild(a);
+      });
+      bubble.appendChild(row);
+      scrollBottom();
+    } catch {}
+  }
+
+  // ── Core stream ────────────────────────────────────────
+  // `text` es lo que se ENVÍA a la API; `displayText` lo que se MUESTRA en el chat.
+  // Se separan para que el contexto de memoria no ensucie la burbuja del usuario.
+  async function streamMessage(text, silent = false, files = [], displayText = null) {
+    if (!sessionId) return;
+    setStatus('working', 'Pensando…');
+    busy = true;
+    lock();
+
+    if (!silent) {
+      const shown = displayText !== null ? displayText : text;
+      let userHtml = shown.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      if (files.length) {
+        const chips = files.map(f => `<span style="display:inline-flex;align-items:center;gap:4px;background:rgba(245,158,11,0.15);border-radius:12px;padding:2px 8px;font-size:12px;margin-right:4px;color:#F59E0B">${ext2icon(f.filename)} ${esc(f.filename)}</span>`).join('');
+        userHtml = `<div style="margin-bottom:6px">${chips}</div>${userHtml}`;
+      }
+      addMessage('user', userHtml);
+    }
+
+    addTyping();
+    let bubble = null, rawText = '', receivedDone = false;
+
+    try {
+      const response = await fetch('/chat', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({session_id: sessionId, message: text, files}),
+      });
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error || `HTTP ${response.status}`);
+      }
+
+      const reader  = response.body.getReader();
+      const decoder = new TextDecoder();
+      let   buffer  = '';
+
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, {stream:true});
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const raw = line.slice(6).trim();
+          if (!raw) continue;
+          let data; try { data = JSON.parse(raw); } catch { continue; }
+
+          if (data.type === 'tool_use') {
+            showActivity(data.name, data.input);
+          } else if (data.type === 'confirm') {
+            removeTyping();
+            askConfirmation(data);
+            bubble = null; rawText = '';   // lo que venga después va en una burbuja nueva, bajo la tarjeta
+          } else if (data.type === 'text') {
+            if (!bubble) { removeTyping(); bubble = addMessage('assistant', ''); }
+            rawText += data.text;
+            bubble.innerHTML = md(rawText);
+            scrollBottom();
+          } else if (data.type === 'done' || data.type === 'terminated') {
+            receivedDone = true;
+            if (!bubble) { removeTyping(); bubble = addMessage('assistant', '…'); }
+            await fetchFiles(bubble);
+            setStatus('online', 'Listo');
+          } else if (data.type === 'error') {
+            receivedDone = true;   // evita que el bloque de recuperación pise el error
+            removeTyping();
+            addMessage('assistant', `<p style="color:#fc8181">⚠️ ${esc(data.message || 'Error desconocido')}</p>`);
+            setStatus('error', 'Error');
+          }
+        }
+      }
+
+      if (!receivedDone && sessionId) {
+        if (!bubble) { removeTyping(); bubble = addMessage('assistant', ''); }
+        setStatus('working', 'Recuperando…');
+        await fetchFiles(bubble);
+        if (!bubble.innerHTML.trim()) {
+          bubble.innerHTML = '<em style="color:#475569">Tarea completada. Revisa el panel de archivos.</em>';
+        }
+        setStatus('online', 'Listo');
+      }
+
+    } catch (err) {
+      removeTyping();
+      addMessage('assistant', `<p style="color:#fc8181">Error: ${esc(err.message)}. Recarga la página.</p>`);
+      setStatus('error', 'Error');
+    }
+
+    busy = false;
+    isFirst = false;
+    unlock();
+    saveBtn.disabled = false;
+  }
+
+  // ── Send ───────────────────────────────────────────────
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text || busy) return;
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+    removeDashboardOrWelcome();
+
+    const ok = await ensureSession(text);
+    if (!ok) return;
+
+    const filesToSend = [...pendingFiles];
+    pendingFiles = [];
+    attachments.innerHTML = '';
+
+    let payload = text;
+    if (isFirst && memoria && Object.keys(memoria).length) {
+      payload = `[CONTEXTO PREVIO]\n${JSON.stringify(memoria, null, 2)}\n\n[MENSAJE DEL USUARIO]\n${text}`;
+    }
+
+    await streamMessage(payload, false, filesToSend, text);
+  }
+
+  // ── Save session ───────────────────────────────────────
+  saveBtn.addEventListener('click', async () => {
+    if (savingMem || busy) return;
+    savingMem = true;
+    saveBtn.textContent = '⏳ Guardando…';
+    saveBtn.className = 'save-btn saving';
+
+    const currentMem = memoria ? JSON.stringify(memoria) : '{}';
+    const prompt = `TAREA INTERNA: Genera una versión actualizada del archivo de memoria JSON con lo más importante de esta sesión.
+Memoria actual: ${currentMem}
+Estructura requerida:
+{
+  "ultima_actualizacion": "YYYY-MM-DD",
+  "proyectos": [{ "nombre":"","sector":"","descripcion_breve":"","fase_actual":"","archivos_generados":[],"decisiones_clave":[],"proximos_pasos":[],"ultima_sesion":"YYYY-MM-DD" }],
+  "preferencias": { "nivel_detalle":"alto", "formato_preferido":"profesional" }
+}
+Devuelve ÚNICAMENTE el JSON. Sin texto antes ni después. Sin bloques de código markdown.`;
+
+    let jsonText = '';
+    try {
+      const res = await fetch('/chat', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({session_id: sessionId, message: prompt}),
+      });
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, {stream:true});
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const raw = line.slice(6).trim(); if (!raw) continue;
+          let d; try { d = JSON.parse(raw); } catch { continue; }
+          if (d.type === 'text') jsonText += d.text;
+          if (d.type === 'done' || d.type === 'terminated') break;
+        }
+      }
+      let cleaned = jsonText.trim();
+      const match = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/);
+      if (match) cleaned = match[1].trim();
+      const parsed = JSON.parse(cleaned);
+      await fetch('/memoria', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(parsed),
+      });
+      memoria = parsed;
+      saveBtn.textContent = '✅ Guardado';
+      saveBtn.className = 'save-btn saved';
+      toast('✅ Sesión guardada en memoria');
+      setTimeout(() => { saveBtn.textContent = '💾 Guardar'; saveBtn.className = 'save-btn'; }, 3000);
+    } catch (e) {
+      saveBtn.textContent = '❌ Error';
+      saveBtn.className = 'save-btn';
+      toast('❌ No se pudo guardar la memoria');
+      setTimeout(() => { saveBtn.textContent = '💾 Guardar'; saveBtn.className = 'save-btn'; }, 3000);
+    }
+    savingMem = false;
+  });
+
+  // ── File attachments ───────────────────────────────────
+  const attachBtn   = document.getElementById('attachBtn');
+  const fileInput   = document.getElementById('fileInput');
+  const attachments = document.getElementById('attachments');
+
+  attachBtn.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', async () => {
+    const files = Array.from(fileInput.files);
+    fileInput.value = '';
+    for (const file of files) await uploadFile(file);
+  });
+
+  async function uploadFile(file) {
+    const chip = document.createElement('div');
+    chip.className = 'attach-chip uploading';
+    chip.innerHTML = `<span>${ext2icon(file.name)} ${esc(file.name)}</span><span style="font-size:11px;margin-left:4px">↑</span>`;
+    attachments.appendChild(chip);
+
+    const form = new FormData();
+    form.append('file', file);
+    form.append('engine', engine);
+    try {
+      const res  = await fetch('/upload', {method:'POST', body: form});
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      pendingFiles.push({file_id: data.file_id, filename: data.filename, mime_type: data.mime_type, kind: data.kind});
+      chip.className = 'attach-chip';
+      chip.innerHTML = `<span>${ext2icon(file.name)} ${esc(file.name)}</span>`;
+      const rm = document.createElement('button');
+      rm.className = 'remove';
+      rm.textContent = '×';
+      rm.onclick = () => {
+        pendingFiles = pendingFiles.filter(f => f.file_id !== data.file_id);
+        chip.remove();
+      };
+      chip.appendChild(rm);
+    } catch (e) {
+      chip.remove();
+      toast(`❌ Error al subir ${file.name}: ${e.message}`);
+    }
+  }
+
+  // ── Input helpers ──────────────────────────────────────
+  function lock()   { sendBtn.disabled = true; inputEl.disabled = true; attachBtn.disabled = true; }
+  function unlock() { sendBtn.disabled = false; inputEl.disabled = false; attachBtn.disabled = false; inputEl.focus(); }
+
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + 'px';
+  });
+  inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+  sendBtn.addEventListener('click', sendMessage);
+
+
+  // ── Motores: Claude y GPT, cada uno con su propia conversación ─────
+  let engine = 'claude';
+  let appStatus = {};
+  const MODEL_LABELS = {
+    claude: () => ({opus: '🧠 Opus', sonnet: '⚡ Sonnet', opusTitle: 'Claude Opus — máxima calidad', sonnetTitle: 'Claude Sonnet — rápido'}),
+    gpt:    () => ({opus: '🧠 Potente', sonnet: '⚡ Rápido',
+                    opusTitle: (appStatus.gpt_models?.opus || 'GPT') + ' — máxima calidad',
+                    sonnetTitle: (appStatus.gpt_models?.sonnet || 'GPT') + ' — rápido'}),
+  };
+  const engines = {
+    claude: {messagesEl: document.getElementById('messages'),     artifactsEl: document.getElementById('artifacts-list')},
+    gpt:    {messagesEl: document.getElementById('messages-gpt'), artifactsEl: document.getElementById('artifacts-list-gpt')},
+  };
+  for (const e of Object.values(engines))
+    Object.assign(e, {sessionId: null, sessionCreated: false, isFirst: true, shownFiles: new Set(),
+                      selectedModel: 'auto', resolvedModel: 'opus', pendingFiles: [], started: false});
+
+  const engineReady = name => name === 'claude' ? (appStatus.has_key && appStatus.provisioned) : appStatus.gpt_ready;
+
+  async function refreshStatus() {
+    appStatus = await (await fetch('/status')).json();
+    document.getElementById('tabClaude').innerHTML = 'Claude' + (engineReady('claude') ? '' : '<span class="dot-off"></span>');
+    document.getElementById('tabGpt').innerHTML    = 'GPT'    + (engineReady('gpt')    ? '' : '<span class="dot-off"></span>');
+  }
+
+  function applyModelLabels() {
+    const l = MODEL_LABELS[engine]();
+    const bo = document.getElementById('btnOpus'), bs = document.getElementById('btnSonnet');
+    bo.textContent = l.opus;   bo.title = l.opusTitle;
+    bs.textContent = l.sonnet; bs.title = l.sonnetTitle;
+    ['btnAuto','btnOpus','btnSonnet'].forEach(id => document.getElementById(id).classList.remove('active','auto-sonnet'));
+    document.getElementById(selectedModel === 'auto' ? 'btnAuto' : selectedModel === 'opus' ? 'btnOpus' : 'btnSonnet').classList.add('active');
+    document.getElementById('btnAuto').textContent = '⚙️ Auto';
+    if (sessionCreated) updateAutoIndicator(resolvedModel);
+  }
+
+  async function switchEngine(next) {
+    if (next === engine) return;
+    if (busy) { toast('⏳ Espera a que termine la respuesta actual.'); return; }
+    if (!engineReady(next)) {
+      const ok = await showSetup(next);
+      if (!ok) return;
+    }
+    // Guardar el estado del chat actual…
+    Object.assign(engines[engine], {sessionId, sessionCreated, isFirst, shownFiles, selectedModel, resolvedModel, pendingFiles});
+    engines[engine].messagesEl.hidden = true;
+    engines[engine].artifactsEl.hidden = true;
+    attachments.innerHTML = '';
+    // …y cargar el del otro.
+    engine = next;
+    ({sessionId, sessionCreated, isFirst, shownFiles, selectedModel, resolvedModel, pendingFiles} = engines[engine]);
+    messagesEl  = engines[engine].messagesEl;
+    artifactsEl = engines[engine].artifactsEl;
+    messagesEl.hidden = false;
+    artifactsEl.hidden = false;
+    panelEl.style.display = artifactsEl.children.length ? 'flex' : 'none';
+    document.getElementById('tabClaude').classList.toggle('active', engine === 'claude');
+    document.getElementById('tabGpt').classList.toggle('active', engine === 'gpt');
+    applyModelLabels();
+    if (!engines[engine].started) startView();
+    scrollBottom();
+  }
+
+  // Muestra la pantalla de keys. mode: 'both' | 'claude' | 'gpt'. Devuelve true si quedó configurado.
+  function showSetup(mode) {
+    const overlay = document.getElementById('setupOverlay');
+    const form    = document.getElementById('setupForm');
+    const keyIn   = document.getElementById('setupKey');
+    const keyGpt  = document.getElementById('setupKeyGpt');
+    const btn     = document.getElementById('setupBtn');
+    const skip    = document.getElementById('setupSkip');
+    const errEl   = document.getElementById('setupError');
+    const intro   = document.getElementById('setupIntro');
+    const onlyAgents = mode !== 'gpt' && appStatus.has_key && !appStatus.provisioned;
+    const label = onlyAgents ? 'Crear mis agentes' : 'Configurar NeoEnterprise';
+
+    document.getElementById('fieldClaude').hidden = mode === 'gpt' || onlyAgents;
+    document.getElementById('fieldGpt').hidden    = mode === 'claude' || onlyAgents || !appStatus.gpt_available;
+    intro.textContent = mode === 'both'
+      ? 'Solo falta tu llave. Pega la API key del motor que quieras usar (o las dos) y lo configuro todo.'
+      : mode === 'gpt' ? 'Para chatear con GPT pega tu API key de OpenAI.'
+      : onlyAgents ? 'Tu key ya está guardada: solo falta crear los agentes de Claude.'
+      : 'Para chatear con Claude pega tu API key de Anthropic.';
+    if (mode === 'both' && !appStatus.gpt_available)
+      intro.textContent += ' (Para usar GPT instala antes las dependencias: pip install -r requirements.txt)';
+    skip.hidden = mode === 'both';
+    btn.textContent = label;
+    errEl.textContent = '';
+    overlay.hidden = false;
+    (mode === 'gpt' ? keyGpt : keyIn).focus();
+
+    return new Promise(resolve => {
+      const done = ok => { form.onsubmit = null; skip.onclick = null; overlay.hidden = true; resolve(ok); };
+      skip.onclick = () => done(false);
+      form.onsubmit = async e => {
+        e.preventDefault();
+        errEl.textContent = '';
+        btn.disabled = true;
+        btn.textContent = 'Comprobando…';
+        try {
+          const res  = await fetch('/setup', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({api_key: keyIn.value.trim(), openai_api_key: keyGpt.value.trim()}),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+          keyIn.value = ''; keyGpt.value = '';
+          await refreshStatus();
+          if (mode !== 'both' && !engineReady(mode)) throw new Error('Falta la key de este motor.');
+          toast('✅ NeoEnterprise configurado');
+          done(true);
+        } catch (err) {
+          errEl.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = label;
+        }
+      };
+    });
+  }
+
+  function startView() {
+    engines[engine].started = true;
+    const hasMemory = memoria && memoria.proyectos && memoria.proyectos.length;
+    if (hasMemory) {
+      const projectName = memoria.proyectos[memoria.proyectos.length - 1].nombre || 'Proyecto';
+      document.getElementById('currentSessionName').textContent = projectName;
+      document.getElementById('chatTitle').textContent = projectName;
+      const dash = buildDashboard(memoria);
+      if (dash) messagesEl.appendChild(dash);
+    } else {
+      showWelcome();
+      const hint = messagesEl.querySelector('#welcomeHint');
+      if (hint) hint.textContent = engine === 'gpt'
+        ? 'Estás hablando con GPT. Elige el modelo arriba y escríbeme cuando quieras.'
+        : 'Elige el modelo arriba y escríbeme cuando quieras.';
+    }
+  }
+
+  // ── Init ───────────────────────────────────────────────
+  (async function init() {
+    setStatus('', 'Cargando…');
+    try {
+      await refreshStatus();
+      if (!engineReady('claude') && !engineReady('gpt')) await showSetup('both');
+      const memRes = await fetch('/memoria');
+      memoria = await memRes.json();
+
+      if (!engineReady('claude') && engineReady('gpt')) {
+        engines.claude.started = true;   // sin Claude configurado, empezamos en GPT
+        await switchEngine('gpt');
+      } else {
+        applyModelLabels();
+        startView();
+      }
+      unlock();
+      attachBtn.disabled = false;
+      setStatus('online', 'Listo');
+    } catch (err) {
+      showWelcome();
+      const hint = messagesEl.querySelector('#welcomeHint');
+      if (hint) hint.textContent = '⚠️ Error al conectar. Comprueba que server.py está en marcha.';
+      setStatus('error', 'Sin conexión');
+    }
+  })();
+</script>
+</body>
+</html>

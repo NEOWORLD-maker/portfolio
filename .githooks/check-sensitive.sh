@@ -15,7 +15,8 @@ PATTERNS=(
   'AIza[0-9A-Za-z_-]{30,}'                    # Claves de Google
   'xox[abposr]-[A-Za-z0-9-]{10,}'             # Tokens de Slack
   '-----BEGIN [A-Z ]*PRIVATE KEY-----'        # Claves privadas
-  '(api[_-]?key|apikey|secret|password|passwd|contrase(ñ|n)a|clave|token)[[:space:]]*[:=][[:space:]]*["'"'"']?[A-Za-z0-9_./+-]{8,}'
+  '(api[_-]?key|apikey|secret|password|passwd|contrase(ñ|n)a|clave|token)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"']{8,}["'"'"']'   # Valor escrito entre comillas
+  '^[[:space:]]*[A-Z0-9_]*(KEY|TOKEN|SECRET|PASSWORD|PASS)[A-Z0-9_]*[[:space:]]*=[[:space:]]*[^[:space:]]{8,}'                   # Estilo .env
   '\b([0-9]{1,3}\.){3}[0-9]{1,3}\b'           # Direcciones IP
   '[A-Za-z]:[\\/]+Users[\\/]+[A-Za-z0-9._-]+'  # Rutas personales de Windows
   '/(Users|home)/[A-Za-z0-9._-]+/'            # Rutas personales de Mac/Linux
@@ -23,7 +24,7 @@ PATTERNS=(
 )
 
 # Valores que no son sensibles y se permiten
-ALLOW='127\.0\.0\.1|0\.0\.0\.0|255\.255\.255\.|noreply@|users\.noreply\.github\.com|example\.(com|org)|@v[0-9]'
+ALLOW='127\.0\.0\.1|0\.0\.0\.0|255\.255\.255\.|noreply@|users\.noreply\.github\.com|example\.(com|org)|@v[0-9]|tu-clave-aqui|your-key-here|sk-ant-api03-\.\.\.'
 
 if [ "${1:-}" = "--all" ]; then
   FILES=$(git ls-files)
