@@ -1,0 +1,3 @@
+anthropic>=0.120
+flask>=3.0
+pillow            # solo para make_icon.py (opcional)
