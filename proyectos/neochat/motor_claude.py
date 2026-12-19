@@ -168,10 +168,14 @@ def stream(client, model, system, turns, *, web, docs, effort, max_tokens, max_c
            "sources": [{"url": u, "title": t} for u, t in sources.items()]}
 
 
-def ask_json(client, model, system, prompt, schema) -> tuple[dict, float]:
+def ask_json(client, model, system, prompt, schema, prefix="") -> tuple[dict, float]:
+    """prefix: texto largo que se repite entre llamadas; se guarda en la caché."""
+    content = [{"type": "text", "text": prompt}]
+    if prefix:
+        content.insert(0, {"type": "text", "text": prefix, "cache_control": {"type": "ephemeral"}})
     r = client.messages.create(
         model=model, max_tokens=3000, system=system,
-        messages=[{"role": "user", "content": prompt}],
+        messages=[{"role": "user", "content": content}],
         output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
     )
     return json.loads("".join(b.text for b in r.content if b.type == "text")), _cost(model, r.usage)

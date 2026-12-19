@@ -22,6 +22,7 @@ import uuid
 
 import almacen
 import ayudantes
+import buscador
 import config
 import contexto
 import modelos
@@ -30,6 +31,7 @@ import motor_gpt
 
 ENGINES = {"claude": motor_claude, "gpt": motor_gpt}
 NAMES = {"claude": "Claude", "gpt": "GPT"}
+READ_CHARS = 240_000       # lo antiguo que lee el buscador, como máximo: unos 80.000 tokens
 MAX_OUTPUT, MAX_OUTPUT_DOCS, MIN_OUTPUT = 16_000, 32_000, 1_500
 # Solo se guardan estos tipos: un texto malicioso en una web podría convencer al modelo de
 # crear un ejecutable o un documento con macros, y eso nunca llega a tu ordenador.
@@ -68,7 +70,8 @@ class CapReached(Stop):
 
 def short(found: list) -> list:
     """Lo que se enseña en la página de cada fragmento recuperado."""
-    return [{"message": f["message"] + 1, "who": f["who"], "text": f["text"][:300]} for f in found]
+    return [{"message": f["message"] + 1, "who": f["who"], "by": f["by"], "text": f.get("quote") or f["text"][:300]}
+            for f in found]
 
 
 class Job:
@@ -82,11 +85,17 @@ class Job:
 
 
 class Turn:
-    def __init__(self, job: Job, cid: str, clients: dict, error_text, redo: bool = False):
-        self.job, self.cid, self.clients, self.error_text, self.redo = job, cid, clients, error_text, redo
+    def __init__(self, job: Job, cid: str, clients: dict, error_text, req: dict):
+        self.job, self.cid, self.clients, self.error_text = job, cid, clients, error_text
+        self.redo = req.get("redo", False)
         self.settings = config.settings()
         self.memory_on = self.settings["memory_mode"] != "apagada"
-        self.helper = "claude" if clients.get("claude") else "gpt"
+        # Las tareas internas van al proveedor con el que hablas: si solo usas GPT, Claude no ve nada, y al revés.
+        last = next((m["model"] for m in reversed(almacen.get(cid)["messages"]) if m.get("model")), None)
+        model = req.get("model") if req.get("mode") == "manual" else last if req.get("compress") else None
+        self.helper = modelos.provider(model) if model in modelos.MODELS else "claude"
+        if not clients.get(self.helper):
+            self.helper = "claude" if clients.get("claude") else "gpt"
 
     def conv(self) -> dict:
         """La conversación. Al repetir una respuesta, sin la que se va a sustituir."""
@@ -182,9 +191,27 @@ class Turn:
             raise Stop("Todavía no hay nada que comprimir: los dos últimos mensajes se conservan siempre.")
         self.compress(cut)
 
+    def recall(self) -> list:
+        """Busca en la parte comprimida lo que haga falta para tu mensaje."""
+        conv = self.conv()
+        last, chunks = conv["messages"][-1], contexto.archive(conv)
+        if not chunks or last.get("merge") or buscador.nothing_to_search(last["text"]):
+            return []
+        self.job.emit(type="status", text="Buscando en lo anterior", who="final")
+        chunks, p = buscador.readable(chunks, last["text"], READ_CHARS), self.helper
+        try:
+            found, cost = ayudantes.find(ENGINES[p], self.clients[p], modelos.HELPERS[p], chunks,
+                                         conv["messages"][-3:-1], last["text"])
+            self.charge(cost)
+        except Exception:     # que falle el buscador no debe dejarte sin respuesta
+            log.warning("El buscador por significado ha fallado; se busca por palabras", exc_info=True)
+            found = buscador.by_words(chunks, last["text"])
+        return buscador.fit(found, contexto.recall_room(self.settings["compress_at"]) * 3)
+
     # ── Modos ─────────────────────────────────────────────────────────────────
     def run(self, req: dict) -> None:
         self.fit_context()
+        self.found = self.recall()
         answer = self.double(req) if req["mode"] == "doble" else self.single(req)
         self.save(answer)
         if not self.redo and not answer["stopped"]:
@@ -197,7 +224,7 @@ class Turn:
             choice = self.route()
             model, effort, reason = choice["model"], choice["effort"], choice["reason"]
             docs = docs or choice["docs"]
-        (turns, found), system = contexto.conversation_turns(self.conv()), contexto.system_prompt(docs, self.memory_on)
+        turns, system = contexto.conversation_turns(self.conv(), self.found), contexto.system_prompt(docs, self.memory_on)
         limits = self.plan(model, turns, system, docs)
         self.job.emit(type="model", model=model, reason=reason, who="final")
         r = self.ask(model, system, turns, limits, web=req["web"], docs=docs, effort=effort)
@@ -207,7 +234,7 @@ class Turn:
                        else f"{modelos.MODELS[model]['name']} {problem}. Prueba con otro modelo.")
         if r["stop"] == "cancel" and not r["text"]:
             raise Stop("Respuesta detenida.")
-        return {**self.result(r), "mode": req["mode"], "reason": reason, "note": problem, "recalled": short(found)}
+        return {**self.result(r), "mode": req["mode"], "reason": reason, "note": problem, "recalled": short(self.found)}
 
     def route(self) -> dict:
         p = self.helper
@@ -223,7 +250,7 @@ class Turn:
 
     def double(self, req: dict) -> dict:
         pair = modelos.PAIRS[req["pair"]]
-        (turns, found), system = contexto.conversation_turns(self.conv()), contexto.system_prompt(False, self.memory_on)
+        turns, system = contexto.conversation_turns(self.conv(), self.found), contexto.system_prompt(False, self.memory_on)
         limits = {p: self.plan(pair[p], turns, system, False, 0.35) for p in NAMES}
         self.job.emit(type="double", models={p: pair[p] for p in NAMES})
         results = {}
@@ -246,7 +273,7 @@ class Turn:
         originals = [{**self.result(results[p]), "note": results[p]["problem"]} for p in NAMES]
         good = [p for p in NAMES if results[p]["text"] and not results[p]["problem"]]
         cost = sum(results[p]["cost"] for p in NAMES)
-        base = {"mode": "doble", "reason": None, "originals": originals, "recalled": short(found)}
+        base = {"mode": "doble", "reason": None, "originals": originals, "recalled": short(self.found)}
         if self.job.cancel.is_set():
             best = max(originals, key=lambda o: len(o["text"]))
             if not best["text"]:
@@ -334,7 +361,7 @@ def start(cid: str, clients: dict, req: dict, error_text, on_done) -> Job:
 
     def work():
         try:
-            turn = Turn(job, cid, clients, error_text, req.get("redo", False))
+            turn = Turn(job, cid, clients, error_text, req)
             turn.compress_now() if req.get("compress") else turn.run(req)
         except Stop as exc:
             job.emit(type="error", message=str(exc), needs=exc.needs)

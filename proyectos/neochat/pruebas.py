@@ -15,6 +15,7 @@ import io
 import json
 import logging
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -46,7 +47,7 @@ for var in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
 REQ: list = []          # (proveedor, método, ruta, cuerpo, cabeceras)
 DEMO = "--demo" in sys.argv
 BASE = {"pick": "claude-haiku-5-5", "docs": False, "facts": [], "claude": "ok", "gpt": "ok", "helper": "ok",
-        "delay": 0.04 if DEMO else 0.0, "pauses": 0}
+        "delay": 0.04 if DEMO else 0.0, "pauses": 0, "find": []}
 MODE = dict(BASE)
 TEXT = {
     "claude": "## Respuesta de prueba\n\nEsto lo escribe **Claude** simulado. [Fuente](https://example.com/a)\n\n- Punto uno\n- Punto dos",
@@ -72,12 +73,29 @@ def sse(events):
     return hx.Response(200, headers={"content-type": "text/event-stream"}, stream=Slow(events))
 
 
-def helper_answer(system: str) -> str:
+def find_answer(everything: str) -> str:
+    """Hace de buscador: cada (trozo, cita) de MODE["find"] devuelve el fragmento que contiene el trozo."""
+    found = []
+    old = re.findall(r"\[Fragmento (\d+);[^\]]*\]\n(.*?)(?=\n\n\[Fragmento|\n</parte_antigua>)", everything, re.S)
+    if DEMO:      # en la demo no hay ningún modelo que entienda el significado: se imita con palabras
+        asked = everything.split("<mensaje>")[-1]
+        hits = server.conversar.buscador.by_words([{"n": int(n), "text": text} for n, text in old], asked)
+        return json.dumps({"encontrados": [{"fragmento": h["n"], "cita": h["text"][:120].rsplit(" ", 1)[0]} for h in hits]})
+    for piece, quote in MODE["find"]:
+        for n, text in old:
+            if piece in text:
+                found.append({"fragmento": int(n), "cita": quote})
+    return json.dumps({"encontrados": found})
+
+
+def helper_answer(system: str, everything: str = "") -> str:
     if MODE["helper"] == "roto":
         return "esto no es JSON"
     if "Eliges qué modelo" in system:
         return json.dumps({"modelo": MODE["pick"], "motivo": "Pregunta corta y sencilla", "dificultad": "low",
                            "crear_archivo": MODE["docs"]})
+    if "Buscas en la parte antigua" in system:
+        return find_answer(everything)
     return json.dumps({"recuerdos": MODE["facts"]})
 
 
@@ -109,7 +127,7 @@ def claude_api(req):
     message = {"id": "msg_1", "type": "message", "role": "assistant", "model": data["model"], "stop_sequence": None}
     if not data.get("stream"):
         return hx.Response(200, json={**message, "stop_reason": "end_turn", "usage": usage,
-                                      "content": [{"type": "text", "text": helper_answer(data["system"])}]})
+                                      "content": [{"type": "text", "text": helper_answer(data["system"], "".join(b["text"] for b in data["messages"][0]["content"]))}]})
     if MODE["claude"] == "error":
         return hx.Response(529, json={"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}})
     everything = json.dumps(data["messages"], ensure_ascii=False)
@@ -174,7 +192,7 @@ def gpt_api(req):
             {"type": "output_text", "text": text, "annotations": [
                 {"type": "url_citation", "url": "https://example.org/b", "title": "Otra página", "start_index": 0, "end_index": 4}]}]}
     if not data.get("stream"):
-        return hx.Response(200, json={**base, "status": "completed", "usage": usage, "output": [out(helper_answer(data["instructions"]))]})
+        return hx.Response(200, json={**base, "status": "completed", "usage": usage, "output": [out(helper_answer(data["instructions"], data["input"]))]})
     if MODE["gpt"] == "error":
         return hx.Response(429, json={"error": {"message": "You exceeded your current quota", "type": "insufficient_quota", "code": "insufficient_quota"}})
     text = text_for("gpt", json.dumps(data["input"], ensure_ascii=False))
@@ -374,26 +392,53 @@ def run_tests() -> int:
     for t in ("Háblame de los volcanes", "Recomiéndame una película", "Explícame la fotosíntesis"):
         talk(t, conversation_id=cid)
     MODE.update(BASE); events(post("/compress/" + cid))
+    good = {"find": [("Ramiro", "cobra 45 EUROS por hora")]}      # cita con otras mayúsculas: vale
+    ask = "¿Qué tarifa tenía el que arregló las tuberías?"         # ni una palabra en común
+    sent = lambda p: (main(p)[3]["messages"] if p == "claude" else main(p)[3]["input"])[-1]["content"]
     for p, model in (("claude", "claude-sonnet-5-5"), ("gpt", "gpt-6.2-sol")):
-        r, _ = talk("¿Cuánto cobraba el fontanero?", conversation_id=cid, model=model)
-        turn = (main(p)[3]["messages"] if p == "claude" else main(p)[3]["input"])[-1]["content"]
-        check(f"{p}: recupera un detalle comprimido", len(turn) == 2 and turn[0]["text"] == "¿Cuánto cobraba el fontanero?"
+        r, _ = talk(ask, conversation_id=cid, model=model, change=good)
+        turn = sent(p)
+        check(f"{p}: recupera un detalle por su significado", len(turn) == 2 and turn[0]["text"] == ask
               and "Ramiro y cobra 45 euros" in turn[1]["text"], turn)
-        check(f"{p}: el texto antiguo no puede salirse de su bloque", turn[1]["text"].count("</mensajes_antiguos") == 1, turn)
-        check(f"{p}: la página muestra qué se ha recuperado", any("Ramiro" in x["text"] for x in r["answer"]["message"]["recalled"]), r["answer"])
+        check(f"{p}: el texto antiguo no puede salirse de su bloque", turn[-1]["text"].count("</mensajes_antiguos") == 1, turn)
+        check(f"{p}: la página muestra la cita", [(x["message"], x["by"], x["text"]) for x in r["answer"]["message"]["recalled"]]
+              == [(1, "significado", "cobra 45 EUROS por hora")], r["answer"])
+        check(f"{p}: un chat con un solo proveedor no pasa por el otro", {x[0] for x in REQ} == {p}, [x[:3] for x in REQ])
+        finder = calls(p)[0][3]
         if p == "claude":
-            q = main(p)[3]
+            q, blocks = main(p)[3], finder["messages"][0]["content"]
             check("la caché se guarda antes de lo recuperado", "cache_control" in turn[0] and "cache_control" not in turn[1]
                   and "cache_control" not in q, q)
+            check("lo antiguo se guarda en la caché del buscador", "cache_control" in blocks[0] and ask in blocks[1]["text"], blocks)
         talk("Cambio de tema: háblame de ajedrez", conversation_id=cid, model=model)
         check(f"{p}: lo recuperado no se arrastra al mensaje siguiente", "Ramiro" not in json.dumps(main(p)[3], ensure_ascii=False))
-    r, _ = talk("¿Qué medida tenía el armario?", conversation_id=cid)
+    for name, find in (("una cita inventada", [("Ramiro", "cobra 90 euros por hora")]), ("una cita vacía", [("Ramiro", " . ")]),
+                       ("una cita de otro fragmento", [("183", "cobra 45 euros por hora")]), ("media palabra", [("Ramiro", "ontanero se llam")])):
+        r, _ = talk(ask, conversation_id=cid, change={"find": find})
+        check("descarta " + name, r["answer"]["message"]["recalled"] == [] and len(sent("claude")) == 1, r["answer"])
+    chunk = [{"message": 0, "who": "usuario", "text": "Hola a todos"}]
+
+    class Liar:
+        @staticmethod
+        def ask_json(*a, **k):
+            return {"encontrados": [{"fragmento": n, "cita": "Hola a todos"} for n in (0, -1, 2, 99, True, "1", 1, 1)]}, 0
+    check("descarta fragmentos que no existen y repetidos", len(server.conversar.ayudantes.find(Liar, None, "", chunk, [], "x")[0]) == 1)
+    r, _ = talk("¿Cuánto cobraba el fontanero?", conversation_id=cid, change={"helper": "roto"})
+    check("si el modelo falla, busca por palabras y lo avisa", [x["by"] for x in r["answer"]["message"]["recalled"]] == ["palabras"]
+          and "Ramiro" in sent("claude")[1]["text"], r["answer"])
+    r, _ = talk("¿Cuánto cobra un astronauta de la NASA?", conversation_id=cid, change={"helper": "roto"})
+    check("una palabra suelta en común no basta", r["answer"]["message"]["recalled"] == [], r["answer"])
+    r, _ = talk("¿Cabe el mueble de la entrada?", conversation_id=cid, change={"find": [("183", "mide 183 centímetros")]})
     check("busca también en los archivos de texto antiguos", "183 centímetros" in json.dumps(main("claude")[3], ensure_ascii=False))
-    r, _ = talk("gracias", conversation_id=cid)
-    check("sin nada que buscar no recupera nada", r["answer"]["message"]["recalled"] == [], r["answer"])
-    r, _ = talk("¿Y el fontanero?", conversation_id=cid, mode="doble")
+    r, _ = talk("gracias", conversation_id=cid, change=good)
+    check("sin nada que buscar no gasta", r["answer"]["message"]["recalled"] == [] and len(calls()) == 1, r["answer"])
+    r, _ = talk(ask, conversation_id=cid, mode="doble", change=good)
     both = [json.dumps(x[3], ensure_ascii=False) for x in calls() if x[3].get("stream")]
     check("doble: los dos reciben lo recuperado", len(both) == 3 and all("cobra 45 euros" in x for x in both))
+    many = [{"message": i, "who": "usuario", "text": f"{'tarta ' if i == 3 else ''}relleno {i} " * 20} for i in range(500)]
+    part = server.conversar.buscador.readable(many, "tarta", 20_000)
+    check("si lo antiguo es enorme, lee lo parecido y lo reciente", sum(len(x["text"]) for x in part) <= 20_000
+          and {3, 499} <= {x["message"] for x in part})
 
     big = up("informe.pdf", b"%PDF-1.7 " + b"/Type /Page " * 20).get_json()["id"]
     r, _ = talk("resume el informe", files=[big])

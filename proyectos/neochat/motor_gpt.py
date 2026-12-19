@@ -134,9 +134,9 @@ def stream(client, model, system, turns, *, web, docs, effort, max_tokens, max_c
            "files": files, "sources": [{"url": u, "title": t} for u, t in sources.items()]}
 
 
-def ask_json(client, model, system, prompt, schema) -> tuple[dict, float]:
+def ask_json(client, model, system, prompt, schema, prefix="") -> tuple[dict, float]:
     r = client.responses.create(
-        model=model, instructions=system, input=prompt, max_output_tokens=3000, store=False,
+        model=model, instructions=system, input=prefix + prompt, max_output_tokens=3000, store=False,
         reasoning={"effort": "low"},
         text={"format": {"type": "json_schema", "name": "respuesta", "schema": schema, "strict": True}})
     return json.loads(r.output_text), _cost(model, r.usage)

@@ -295,8 +295,8 @@ function answerNode(m, { last = false, nested = false } = {}) {
   }
   if (nested) return node;
   if (m.recalled && m.recalled.length) {
-    node.append(el('details', {}, el('summary', { textContent: `Detalles recuperados del chat (${m.recalled.length})` }),
-      el('ol', {}, ...m.recalled.map(r => el('li', { textContent: `Mensaje ${r.message}, ${r.who}: ${r.text}` })))));
+    node.append(el('details', {}, el('summary', { textContent: `Detalles recuperados del chat (${m.recalled.length})${m.recalled[0].by === 'palabras' ? ', solo por palabras' : ''}` }),
+      el('ol', {}, ...m.recalled.map(r => el('li', { textContent: `Mensaje ${r.message}, ${r.who}: «${r.text}»` })))));
   }
   if (m.originals) {
     node.append(el('details', {}, el('summary', { textContent: 'Ver qué dijo cada uno' }), ...m.originals.map(o => answerNode(o, { nested: true }))));
