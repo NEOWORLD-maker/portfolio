@@ -96,6 +96,10 @@ Designed and directed by me, built with **Claude Code** as my development partne
 
 ---
 
+## 👤 Author and license
+
+Created by [NEOWORLD-maker](https://github.com/NEOWORLD-maker). Released under the [MIT License](LICENSE): you can use, modify and share it, as long as you **keep the copyright notice**.
+
 ## 🇪🇸 Español
 
 **NeoEnterprise** es una aplicación web que convierte a Claude **o a GPT** en un consultor de startups: valida ideas de negocio, investiga mercados, busca financiación pública y **genera documentos reales** (planes de empresa en Word, modelos financieros en Excel, presentaciones para inversores en PowerPoint e informes en PDF).
@@ -115,3 +119,5 @@ Designed and directed by me, built with **Claude Code** as my development partne
 **Privacidad y coste:** el agente trabaja en la nube del proveedor y nunca toca tu ordenador. Tus mensajes y archivos se envían solo al proveedor de la pestaña que uses (Anthropic u OpenAI). Cada key va únicamente a su proveedor. Cada conversación tiene un tope de gasto (3 $ por defecto).
 
 **Cómo usarlo:** `pip install -r requirements.txt` y `python server.py` (o doble clic en `NeoEnterprise.bat` en Windows). Abre la web, pega tu API key de Anthropic, de OpenAI o las dos, y listo. Para comprobar el chat de GPT con tu key de verdad: `python comprobar_gpt.py` (cuesta unos céntimos y pregunta antes). Para cambiar el comportamiento del consultor, edita `agents.py` y ejecuta `python update_agents.py`.
+
+**Autoría y licencia:** creado por [NEOWORLD-maker](https://github.com/NEOWORLD-maker), con licencia [MIT](LICENSE). Puedes usarlo, modificarlo y compartirlo **conservando el aviso de autoría**.

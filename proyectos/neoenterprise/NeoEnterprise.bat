@@ -1,5 +1,7 @@
 @echo off
 title NeoEnterprise
+REM Copyright (c) 2026 NEOWORLD-maker. MIT License (ver LICENSE).
+REM https://github.com/NEOWORLD-maker/portfolio
 REM Lanzador de NeoEnterprise: doble clic y listo.
 REM La primera vez instala lo necesario y la web te pide tu API key.
 

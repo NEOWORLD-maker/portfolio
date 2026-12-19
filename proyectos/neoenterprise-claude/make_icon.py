@@ -1,3 +1,5 @@
+# Copyright (c) 2026 NEOWORLD-maker. MIT License (ver LICENSE).
+# https://github.com/NEOWORLD-maker/portfolio
 """
 make_icon.py — Genera neoenterprise.ico con el emblema hexagonal de la marca.
 Ejecutar una sola vez:  python make_icon.py

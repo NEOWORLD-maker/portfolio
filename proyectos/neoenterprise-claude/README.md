@@ -91,6 +91,10 @@ Designed and directed by me, built with **Claude Code** as my development partne
 
 ---
 
+## 👤 Author and license
+
+Created by [NEOWORLD-maker](https://github.com/NEOWORLD-maker). Released under the [MIT License](LICENSE): you can use, modify and share it, as long as you **keep the copyright notice**.
+
 ## 🇪🇸 Español
 
 **NeoEnterprise · Edición Claude** convierte a Claude en un consultor de startups: valida ideas, investiga mercados, busca financiación pública y **genera documentos reales** en Word, Excel, PowerPoint y PDF. Esta edición funciona **solo con Claude** y está pensada para gastar poco y ser muy segura.
@@ -110,3 +114,5 @@ Designed and directed by me, built with **Claude Code** as my development partne
 - ⏹ Botón **Detener** para cortar al agente en seco.
 
 **Cómo usarlo:** `pip install -r requirements.txt` y `python server.py` (o doble clic en `NeoEnterprise.bat`). Abre la web, pega tu API key de Anthropic y listo.
+
+**Autoría y licencia:** creado por [NEOWORLD-maker](https://github.com/NEOWORLD-maker), con licencia [MIT](LICENSE). Puedes usarlo, modificarlo y compartirlo **conservando el aviso de autoría**.

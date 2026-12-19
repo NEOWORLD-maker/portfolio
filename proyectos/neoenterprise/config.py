@@ -1,3 +1,5 @@
+# Copyright (c) 2026 NEOWORLD-maker. MIT License (ver LICENSE).
+# https://github.com/NEOWORLD-maker/portfolio
 """
 config.py — Carga, valida y guarda las API keys (Anthropic y, opcionalmente, OpenAI).
 

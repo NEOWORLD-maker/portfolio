@@ -144,4 +144,4 @@ Algunas skills recomiendan una [herramienta](../herramientas/) que funciona en e
 
 ## Autoría y licencia
 
-Skills de [NEOWORLD-maker](https://github.com/NEOWORLD-maker), con licencia [MIT](../LICENSE). `interrogatorio` y `profesor-particular` son adaptaciones al español de [mattpocock/skills](https://github.com/mattpocock/skills) (MIT), como indica cada archivo.
+Skills de [NEOWORLD-maker](https://github.com/NEOWORLD-maker), con licencia [MIT](LICENSE). `interrogatorio` y `profesor-particular` son adaptaciones al español de [mattpocock/skills](https://github.com/mattpocock/skills) (MIT), como indica cada archivo.

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 NEOWORLD-maker. MIT License (ver LICENSE).
+# https://github.com/NEOWORLD-maker/portfolio
 """
 comprobar_gpt.py — Prueba real del chat de GPT con tu propia key de OpenAI.
 

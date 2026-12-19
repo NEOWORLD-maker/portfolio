@@ -1,3 +1,5 @@
+# Copyright (c) 2026 NEOWORLD-maker. MIT License (ver LICENSE).
+# https://github.com/NEOWORLD-maker/portfolio
 """
 gpt_agent.py — Motor alternativo de NeoEnterprise con la API de OpenAI (Responses API).
 
