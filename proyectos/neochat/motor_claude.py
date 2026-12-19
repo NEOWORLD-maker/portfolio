@@ -46,6 +46,10 @@ def _messages(turns: list) -> list:
             blocks.append(block)
         if t["text"].strip():
             blocks.append({"type": "text", "text": t["text"]})
+        if t.get("recall") and blocks:
+            # La caché se guarda hasta aquí: lo recuperado cambia en cada mensaje y la estropearía.
+            blocks[-1]["cache_control"] = {"type": "ephemeral"}
+            blocks.append({"type": "text", "text": t["recall"]})
         if blocks:
             out.append({"role": t["role"], "content": blocks})
     return out
@@ -103,6 +107,9 @@ def stream(client, model, system, turns, *, web, docs, effort, max_tokens, max_c
         # Si un filtro de seguridad salta por error, Anthropic reintenta con otro modelo suyo.
         extra.update(fallbacks="default", betas=["server-side-fallback-2026-07-01"])
 
+    if not any(t.get("recall") for t in turns):
+        extra["cache_control"] = {"type": "ephemeral"}
+
     messages, container = _messages(turns), None
     spent, served, stop, error = 0.0, model, "ok", None
     sources, seen, file_ids, files = {}, {}, [], []
@@ -115,7 +122,7 @@ def stream(client, model, system, turns, *, web, docs, effort, max_tokens, max_c
             with client.beta.messages.stream(
                 model=model, max_tokens=max_tokens, system=system, messages=messages,
                 thinking={"type": "adaptive"}, output_config={"effort": effort},
-                cache_control={"type": "ephemeral"}, **extra,
+                **extra,
             ) as s:
                 for ev in s:
                     if cancel.is_set():

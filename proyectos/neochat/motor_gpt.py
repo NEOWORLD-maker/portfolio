@@ -43,6 +43,8 @@ def _input(turns: list) -> list:
                          else {"type": "input_file", "filename": f["name"], "file_data": url})
         if t["text"].strip():
             parts.append({"type": "input_text", "text": t["text"]})
+        if t.get("recall"):
+            parts.append({"type": "input_text", "text": t["recall"]})
         if parts:
             out.append({"role": "user", "content": parts})
     return out

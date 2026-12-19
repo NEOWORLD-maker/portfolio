@@ -125,7 +125,7 @@ details ol { padding-left: 1.6em; margin-top: 6px; }
 #chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px 8px; }
 .chip { display: flex; gap: 6px; align-items: center; background: var(--tint); }
 .chip button { padding: 0 5px; }
-.tools { display: flex; gap: 4px; margin-top: 6px; font-size: 14px; }
+.tools { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; font-size: 14px; }
 .tools button { white-space: nowrap; }
 .tools button[aria-pressed] { color: var(--soft); }
 .tools button[aria-pressed="true"] { color: var(--ink); background: var(--ground); font-weight: 600; }

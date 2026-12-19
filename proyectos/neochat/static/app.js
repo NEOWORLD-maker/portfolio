@@ -113,17 +113,19 @@ function openSetup() {
 
 function openSettings() {
   const s = app.settings, keys = keyFields();
+  const compressAt = numberInput(s.compress_at, 8000, 800000, 1000);
   const context = numberInput(s.max_context, 8000, 800000, 1000);
   const cap = numberInput(s.default_cap, 0.05, 1000, 0.05);
   const warn = numberInput(s.warn_step, 0, 1000, 0.5);
   showDialog('Ajustes', form([
-    field('Máximo de contexto, en tokens', 'Al llegar aquí, lo antiguo se comprime en un resumen. Más contexto recuerda más y cuesta más. 100.000 tokens son unas 150 páginas.', context),
+    field('Comprimir a partir de, en tokens', 'Al llegar aquí, lo antiguo se resume y NeoChat busca en ello cuando haga falta. Un número más alto conserva más detalle y cuesta más. 30.000 tokens son unas 45 páginas.', compressAt),
+    field('Máximo por mensaje, en tokens', 'Lo más que se envía de una vez, aunque adjuntes algo grande.', context),
     field('Tope de gasto de cada chat nuevo, en $', 'Al alcanzarlo, el chat se para. Puedes cambiar el de un chat concreto pulsando su gasto, arriba.', cap),
     field('Pedir permiso para seguir cada, en $', 'Escribe 0 si no quieres este aviso.', warn),
     ...keys.labels,
   ], 'Guardar', async () => {
     if (keys.any()) await api('/keys', 'POST', keys.values());
-    await api('/settings', 'POST', { max_context: +context.value, default_cap: +cap.value, warn_step: +warn.value });
+    await api('/settings', 'POST', { compress_at: +compressAt.value, max_context: +context.value, default_cap: +cap.value, warn_step: +warn.value });
     await loadState(); dialog.close(); toast('Ajustes guardados');
   }));
 }
@@ -292,6 +294,10 @@ function answerNode(m, { last = false, nested = false } = {}) {
       el('ol', {}, ...m.sources.filter(s => /^https?:\/\//i.test(s.url)).map(s => el('li', {}, el('a', { href: s.url, textContent: s.title, target: '_blank', rel: 'noopener noreferrer' }))))));
   }
   if (nested) return node;
+  if (m.recalled && m.recalled.length) {
+    node.append(el('details', {}, el('summary', { textContent: `Detalles recuperados del chat (${m.recalled.length})` }),
+      el('ol', {}, ...m.recalled.map(r => el('li', { textContent: `Mensaje ${r.message}, ${r.who}: ${r.text}` })))));
+  }
   if (m.originals) {
     node.append(el('details', {}, el('summary', { textContent: 'Ver qué dijo cada uno' }), ...m.originals.map(o => answerNode(o, { nested: true }))));
   }
@@ -348,7 +354,7 @@ function startNode() {
 }
 
 function drawMeters() {
-  const used = chat ? chat.context || 0 : 0, max = app.settings.max_context, part = Math.min(100, Math.round(used / max * 100));
+  const used = chat ? chat.context || 0 : 0, max = app.settings.compress_at, part = Math.min(100, Math.round(used / max * 100));
   $('contextText').textContent = `Contexto ${part} %`;
   $('contextBar').style.width = part + '%';
   $('contextMeter').disabled = !chat || Boolean(live);

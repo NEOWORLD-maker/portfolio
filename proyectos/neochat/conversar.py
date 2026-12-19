@@ -3,7 +3,8 @@
 """
 conversar.py: el recorrido de un mensaje, desde que lo envías hasta que se guarda la respuesta.
 
-  1. Si la conversación no cabe en tu máximo de contexto, la comprime.
+  1. Si la conversación ha crecido demasiado, comprime lo antiguo. Si tu mensaje habla de algo
+     que ya está comprimido, recupera esos fragmentos.
   2. Según el modo:
        manual  responde el modelo que has elegido
        auto    un modelo barato elige quién responde
@@ -63,6 +64,11 @@ class Stop(Exception):
 class CapReached(Stop):
     """No queda dinero del tope: la página ofrece cambiarlo."""
     needs = "cap"
+
+
+def short(found: list) -> list:
+    """Lo que se enseña en la página de cada fragmento recuperado."""
+    return [{"message": f["message"] + 1, "who": f["who"], "text": f["text"][:300]} for f in found]
 
 
 class Job:
@@ -134,11 +140,17 @@ class Turn:
 
     # ── Contexto ──────────────────────────────────────────────────────────────
     def fit_context(self) -> None:
-        conv, limit = self.conv(), self.settings["max_context"]
+        conv, limit, soft = self.conv(), self.settings["max_context"], self.settings["compress_at"]
         system = contexto.system_prompt(True, self.memory_on)
-        if contexto.context_tokens(conv, system) <= limit:
+        size, fixed = contexto.context_tokens(conv, system), contexto.estimate(system) + contexto.recall_room(soft)
+        if size <= soft:
             return
-        cut = contexto.how_many_to_compress(conv, limit, contexto.estimate(system))
+        # Deja sitio libre para no tener que volver a comprimir en el mensaje siguiente.
+        cut = (contexto.how_many_to_compress(conv, soft * 0.6, fixed)
+               or contexto.how_many_to_compress(conv, soft, fixed))
+        if cut is None and size + contexto.recall_room(soft) <= limit:
+            return               # lo reciente es grande, por ejemplo un PDF: se envía entero
+        cut = cut or contexto.how_many_to_compress(conv, limit, fixed)
         if cut is None:
             raise Stop(f"Este mensaje no cabe en tu máximo de contexto ({limit} tokens). "
                        "Súbelo en Ajustes o envía un archivo más pequeño.")
@@ -185,7 +197,7 @@ class Turn:
             choice = self.route()
             model, effort, reason = choice["model"], choice["effort"], choice["reason"]
             docs = docs or choice["docs"]
-        turns, system = contexto.conversation_turns(self.conv()), contexto.system_prompt(docs, self.memory_on)
+        (turns, found), system = contexto.conversation_turns(self.conv()), contexto.system_prompt(docs, self.memory_on)
         limits = self.plan(model, turns, system, docs)
         self.job.emit(type="model", model=model, reason=reason, who="final")
         r = self.ask(model, system, turns, limits, web=req["web"], docs=docs, effort=effort)
@@ -195,7 +207,7 @@ class Turn:
                        else f"{modelos.MODELS[model]['name']} {problem}. Prueba con otro modelo.")
         if r["stop"] == "cancel" and not r["text"]:
             raise Stop("Respuesta detenida.")
-        return {**self.result(r), "mode": req["mode"], "reason": reason, "note": problem}
+        return {**self.result(r), "mode": req["mode"], "reason": reason, "note": problem, "recalled": short(found)}
 
     def route(self) -> dict:
         p = self.helper
@@ -211,7 +223,7 @@ class Turn:
 
     def double(self, req: dict) -> dict:
         pair = modelos.PAIRS[req["pair"]]
-        turns, system = contexto.conversation_turns(self.conv()), contexto.system_prompt(False, self.memory_on)
+        (turns, found), system = contexto.conversation_turns(self.conv()), contexto.system_prompt(False, self.memory_on)
         limits = {p: self.plan(pair[p], turns, system, False, 0.35) for p in NAMES}
         self.job.emit(type="double", models={p: pair[p] for p in NAMES})
         results = {}
@@ -234,7 +246,7 @@ class Turn:
         originals = [{**self.result(results[p]), "note": results[p]["problem"]} for p in NAMES]
         good = [p for p in NAMES if results[p]["text"] and not results[p]["problem"]]
         cost = sum(results[p]["cost"] for p in NAMES)
-        base = {"mode": "doble", "reason": None, "originals": originals}
+        base = {"mode": "doble", "reason": None, "originals": originals, "recalled": short(found)}
         if self.job.cancel.is_set():
             best = max(originals, key=lambda o: len(o["text"]))
             if not best["text"]:

@@ -20,7 +20,8 @@ PROVIDERS = {"claude": ("ANTHROPIC_API_KEY", "sk-ant-", "Anthropic"),
 
 # Ajuste: (valor por defecto, mínimo, máximo)
 NUMBERS = {
-    "max_context": (100_000, 8_000, 800_000),   # tokens antes de comprimir
+    "compress_at": (30_000, 8_000, 800_000),    # tokens a partir de los que se comprime
+    "max_context": (100_000, 8_000, 800_000),   # máximo que se envía en un mensaje, en tokens
     "warn_step": (5.0, 0.0, 1000.0),            # pide permiso cada X $ (0 = no pedir)
     "default_cap": (3.0, 0.05, 1000.0),         # tope de un chat nuevo, en $
 }
@@ -124,6 +125,7 @@ def settings() -> dict:
     for name, options in CHOICES.items():
         out[name] = saved.get(name) if saved.get(name) in options else options[0]
     out["max_context"] = int(out["max_context"])
+    out["compress_at"] = min(int(out["compress_at"]), out["max_context"])
     return out
 
 
