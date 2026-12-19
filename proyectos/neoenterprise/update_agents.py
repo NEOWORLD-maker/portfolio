@@ -1,3 +1,5 @@
+# Copyright (c) 2026 NEOWORLD-maker. MIT License (ver LICENSE).
+# https://github.com/NEOWORLD-maker/portfolio
 """
 update_agents.py — Aplica a tus agentes los cambios de agents.py
 (prompt, modelos, herramientas o skills). Crea una versión nueva de cada agente.

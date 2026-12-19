@@ -1,3 +1,5 @@
+# Copyright (c) 2026 NEOWORLD-maker. MIT License (ver LICENSE).
+# https://github.com/NEOWORLD-maker/portfolio
 """
 historial.py — Tus conversaciones, guardadas solo en tu ordenador (conversaciones.json).
 

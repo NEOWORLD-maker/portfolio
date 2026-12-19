@@ -1,3 +1,5 @@
+# Copyright (c) 2026 NEOWORLD-maker. MIT License (ver LICENSE).
+# https://github.com/NEOWORLD-maker/portfolio
 """
 config.py — Carga, valida y guarda la API key de Anthropic.
 

@@ -50,7 +50,7 @@ More details in [SECURITY.md](SECURITY.md).
 
 ## 📄 License
 
-Released under the [MIT License](LICENSE): free to use, modify and share.
+Created by [NEOWORLD-maker](https://github.com/NEOWORLD-maker) and released under the [MIT License](LICENSE): free to use, modify and share, as long as you **keep the copyright notice**.
 
 ---
 
@@ -67,7 +67,7 @@ Colección en crecimiento de **proyectos de IA, Claude Skills y automatizaciones
 
 **Seguridad:** este repositorio está diseñado para que no se pueda publicar nada privado por error (claves, contraseñas, IP, rutas personales ni correos). Más información en [SECURITY.md](SECURITY.md).
 
-**Licencia:** [MIT](LICENSE). Puedes usarlo, modificarlo y compartirlo libremente.
+**Autoría y licencia:** creado por [NEOWORLD-maker](https://github.com/NEOWORLD-maker), con licencia [MIT](LICENSE). Puedes usarlo, modificarlo y compartirlo **conservando el aviso de autoría**.
 
 ---
 
