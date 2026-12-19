@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tesorería a 13 semanas · NEOSKILLS</title><meta name="description" content="Previsión de caja semana a semana: ve con tiempo cuándo bajas del colchón y cuánto necesitas.">
+<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 var(--cuerpo);font-variant-numeric:tabular-nums}
+header.cab{border-bottom:1px solid var(--borde);background:var(--sup)}
+.cab .in{max-width:1180px;margin:auto;padding:20px 24px 16px;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.cab small{display:block;color:var(--suave);letter-spacing:.08em;text-transform:uppercase;font-size:11px;margin-bottom:4px}
+.cab small a{color:inherit}
+h1,h2,h3{font-family:var(--titulo);font-weight:600;margin:0;line-height:1.15}
+h1{font-size:28px}h2{font-size:20px;margin-bottom:12px}h3{font-size:16px;margin-bottom:8px}
+.cab p{margin:4px 0 0;color:var(--suave);max-width:640px}
+main{max-width:1180px;margin:auto;padding:24px;display:grid;gap:24px}
+.rej{display:grid;gap:24px;grid-template-columns:minmax(280px,360px) 1fr;align-items:start}
+@media(max-width:860px){.rej{grid-template-columns:1fr}main{padding:16px}}
+.rej>*,main>*{min-width:0}
+.panel{background:var(--sup);border:1px solid var(--borde);border-radius:var(--r);padding:20px}
+.campo{display:grid;gap:4px;margin-bottom:12px}
+.campo label{font-size:13px;color:var(--suave)}
+.campo .ayuda{font-size:12px;color:var(--suave)}
+input,select,textarea{font:inherit;color:inherit;background:var(--fondo);border:1px solid var(--borde);border-radius:var(--r);padding:8px 10px;width:100%;font-variant-numeric:tabular-nums}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acento);outline-offset:1px}
+input.num{text-align:right}
+button{font:inherit;cursor:pointer;border-radius:var(--r);border:1px solid var(--borde);background:var(--sup);color:var(--texto);padding:8px 14px}
+button.pri{background:var(--acento);border-color:var(--acento);color:light-dark(#fff,#0b1511);font-weight:600}
+button.min{padding:4px 8px;font-size:13px}
+button:hover{filter:brightness(.96)}
+.acciones{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.kpi{border:1px solid var(--borde);border-radius:var(--r);padding:12px 14px;background:var(--fondo)}
+.kpi b{display:block;font-family:var(--titulo);font-size:26px;font-weight:600;line-height:1.2}
+.kpi span{font-size:12px;color:var(--suave)}
+.kpi.ok b{color:var(--exito)}.kpi.av b{color:var(--aviso)}.kpi.mal b{color:var(--error)}
+.veredicto{border-left:4px solid var(--acento);background:var(--acento-f);padding:12px 16px;border-radius:0 var(--r) var(--r) 0;margin-bottom:20px}
+.veredicto.av{border-color:var(--aviso)}.veredicto.mal{border-color:var(--error)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--borde);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--suave);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tabla-scroll{overflow-x:auto}
+td input{padding:4px 6px;min-width:70px}
+.neg{color:var(--error)}.pos{color:var(--exito)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acento);font-weight:600}
+.nota{font-size:13px;color:var(--suave)}
+svg text{fill:var(--suave);font:11px var(--cuerpo)}
+.vacio{padding:24px;text-align:center;color:var(--suave);border:1px dashed var(--borde);border-radius:var(--r)}
+footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
+@media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
+</style></head><body>
+<header class="cab"><div class="in"><div><small><a href="../index.html">Herramientas NEOSKILLS</a></small><h1>Tesorería a 13 semanas</h1><p>Previsión de caja semana a semana: ve con tiempo cuándo bajas del colchón y cuánto necesitas.</p></div>
+<div class="acciones" id="acciones-cab"></div></div></header>
+<main>
+<section class="panel"><h2>Punto de partida</h2>
+<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:start">
+<div class="campo"><label for="inicio">Lunes de la semana 1</label><input type="date" id="inicio"></div>
+<div class="campo"><label for="saldo">Caja disponible hoy (€)</label><input class="num" id="saldo" inputmode="decimal"></div>
+<div class="campo"><label for="colchon">Colchón mínimo de caja (€)</label><input class="num" id="colchon" inputmode="decimal"><span class="ayuda">Por debajo de esto no quieres bajar nunca.</span></div>
+</div>
+<div class="acciones"><button id="ej">Cargar ejemplo</button><button id="vaciar">Empezar en blanco</button><button id="csv">Descargar CSV</button><button id="copiar">Copiar resumen</button></div>
+</section>
+<section class="panel" aria-live="polite"><h2>Resultado</h2><div id="res"></div><div id="graf"></div></section>
+<section class="panel"><h2>Cobros y pagos previstos por semana</h2><p class="nota">Escribe importes sin IVA o con IVA, pero siempre igual. Los pagos en positivo; la herramienta los resta.</p>
+<div class="tabla-scroll"><table id="tabla"></table></div>
+<div class="acciones" style="margin-top:12px"><button class="min" id="mas-cobro">+ Línea de cobro</button><button class="min" id="mas-pago">+ Línea de pago</button></div>
+</section></main>
+
+<footer>Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
+<script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d})+' %':'—';
+const num=v=>{if(typeof v==='number')return v;const s=String(v??'').trim().replace(/\s|€|%/g,'');if(!s)return NaN;const t=s.includes(',')?s.replace(/\./g,'').replace(',','.'):s;return parseFloat(t)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function descargar(nombre,texto,tipo='text/csv;charset=utf-8'){const b=new Blob(['\ufeff'+texto],{type:tipo}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
+async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado';setTimeout(()=>btn.textContent=o,1500)}}catch(e){prompt('Copia el texto:',t)}}
+
+const K='neoskills-tesoreria-13',S=13;
+function lunes(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)}
+const z=()=>Array(S).fill('');
+const EJ=()=>({inicio:lunes(),saldo:'28000',colchon:'15000',filas:[
+{t:'c',n:'Cobros de clientes',v:['18000','14000','21000','12000','19000','15000','22000','13000','20000','16000','23000','14000','21000']},
+{t:'c',n:'Otros cobros',v:['','','5000','','','','','','','','','','']},
+{t:'p',n:'Nóminas y seguros sociales',v:['','','','24000','','','','24000','','','','24000','']},
+{t:'p',n:'Proveedores',v:['9000','11000','8000','12000','9000','10000','11000','9000','12000','8000','10000','11000','9000']},
+{t:'p',n:'Alquiler y suministros',v:['3500','','','','3500','','','','3500','','','','3500']},
+{t:'p',n:'Impuestos (IVA, retenciones)',v:['','','','','','','18000','','','','','','']},
+{t:'p',n:'Cuota de préstamo',v:['','2200','','','','2200','','','','2200','','','']}]});
+let st=cargar(K)||EJ();
+const fecha=i=>{const d=new Date(st.inicio||lunes());d.setDate(d.getDate()+7*i);return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
+function calc(){const c=z().map((_,i)=>st.filas.filter(f=>f.t==='c').reduce((a,f)=>a+(num(f.v[i])||0),0)),p=z().map((_,i)=>st.filas.filter(f=>f.t==='p').reduce((a,f)=>a+(num(f.v[i])||0),0));let s=num(st.saldo)||0;const fin=c.map((x,i)=>s=s+x-p[i]);return {c,p,fin}}
+function tabla(){const h=['<thead><tr><th>Concepto</th>'+z().map((_,i)=>`<th>S${i+1}<br><span style="font-weight:400;text-transform:none">${fecha(i)}</span></th>`).join('')+'<th>Total</th><th></th></tr></thead><tbody>'];
+ for(const t of ['c','p']){h.push(`<tr><td colspan="${S+3}" style="font-weight:600;padding-top:14px">${t==='c'?'Cobros':'Pagos'}</td></tr>`);
+  st.filas.forEach((f,j)=>{if(f.t!==t)return;const tot=f.v.reduce((a,x)=>a+(num(x)||0),0);h.push(`<tr><td><input data-j="${j}" data-k="n" value="${esc(f.n)}" aria-label="Concepto" style="min-width:180px"></td>`+f.v.map((x,i)=>`<td><input class="num" data-j="${j}" data-i="${i}" value="${esc(x)}" inputmode="decimal" aria-label="${esc(f.n)} semana ${i+1}"></td>`).join('')+`<td>${fmtE(tot)}</td><td><button class="min" data-del="${j}" aria-label="Borrar línea ${esc(f.n)}">✕</button></td></tr>`)})}
+ const r=calc();h.push('<tr><td><strong>Saldo final</strong></td>'+r.fin.map(v=>`<td class="${v<(num(st.colchon)||0)?'neg':''}"><strong>${fmtN(v)}</strong></td>`).join('')+'<td></td><td></td></tr></tbody>');$('#tabla').innerHTML=h.join('')}
+function resumen(){const r=calc(),col=num(st.colchon)||0,min=Math.min(...r.fin),im=r.fin.indexOf(min),bajo=r.fin.filter(v=>v<col).length,neces=Math.max(0,col-min),fin=r.fin[S-1];
+ const cls=min<0?'mal':bajo?'av':'';const k=(v,l,c)=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`;
+ const msg=min<0?`Te quedas sin caja en la semana ${r.fin.findIndex(v=>v<0)+1} (${fecha(r.fin.findIndex(v=>v<0))}). Necesitas ${fmtE(neces)} entre adelantar cobros, aplazar pagos o financiación antes de esa fecha.`:bajo?`Bajas del colchón en ${bajo} semana${bajo>1?'s':''}. El peor momento es la semana ${im+1} (${fecha(im)}) con ${fmtE(min)}: prepara ahora ${fmtE(neces)} de margen.`:`La caja aguanta las 13 semanas por encima del colchón. El punto más bajo es la semana ${im+1} con ${fmtE(min)}.`;
+ $('#res').innerHTML=`<div class="veredicto ${cls}">${msg}</div><div class="kpis">${k(fmtE(min),'Punto más bajo · semana '+(im+1),min<0?'mal':min<col?'av':'ok')}${k(bajo,'Semanas bajo el colchón',bajo?'av':'ok')}${k(fmtE(neces),'Caja que falta para respetar el colchón',neces?'mal':'ok')}${k(fmtE(fin),'Caja al final de la semana 13')}${k(fmtE(r.c.reduce((a,b)=>a+b,0)-r.p.reduce((a,b)=>a+b,0)),'Flujo neto de las 13 semanas')}</div>`;
+ const W=900,H=240,P=40,all=[...r.fin,col,0,num(st.saldo)||0],mx=Math.max(...all),mn=Math.min(...all),y=v=>P/2+(H-P)*(1-(v-mn)/((mx-mn)||1)),x=i=>P+i*(W-P*1.5)/(S-1);
+ let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Saldo de caja semana a semana"><line x1="${P}" x2="${W-P/2}" y1="${y(col)}" y2="${y(col)}" stroke="var(--aviso)" stroke-dasharray="5 4"/><text x="${P}" y="${y(col)-4}">colchón ${fmtE(col)}</text>`;
+ if(mn<0)g+=`<line x1="${P}" x2="${W-P/2}" y1="${y(0)}" y2="${y(0)}" stroke="var(--error)"/>`;
+ g+=r.fin.map((v,i)=>`<rect x="${x(i)-12}" y="${Math.min(y(v),y(Math.max(0,mn)))}" width="24" height="${Math.abs(y(v)-y(Math.max(0,mn)))}" fill="${v<0?'var(--error)':v<col?'var(--aviso)':'var(--acento)'}" opacity=".85"><title>Semana ${i+1}: ${fmtE(v)}</title></rect><text x="${x(i)}" y="${H-4}" text-anchor="middle">S${i+1}</text>`).join('')+'</svg>';
+ $('#graf').innerHTML=g;return {r,min,im,bajo,neces,fin}}
+function todo(){guardar(K,st);tabla();resumen()}
+$('#tabla').addEventListener('change',e=>{const t=e.target;if(t.dataset.j===undefined)return;const f=st.filas[+t.dataset.j];if(t.dataset.k==='n')f.n=t.value;else f.v[+t.dataset.i]=t.value;todo()});
+$('#tabla').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){st.filas.splice(+d,1);todo()}});
+['inicio','saldo','colchon'].forEach(k=>{$('#'+k).value=st[k]||'';$('#'+k).addEventListener('input',e=>{st[k]=e.target.value;todo()})});
+$('#mas-cobro').onclick=()=>{st.filas.push({t:'c',n:'Nuevo cobro',v:z()});todo()};$('#mas-pago').onclick=()=>{st.filas.push({t:'p',n:'Nuevo pago',v:z()});todo()};
+$('#ej').onclick=()=>{st=EJ();['inicio','saldo','colchon'].forEach(k=>$('#'+k).value=st[k]);todo()};
+$('#vaciar').onclick=()=>{st={inicio:lunes(),saldo:'',colchon:'',filas:[{t:'c',n:'Cobros de clientes',v:z()},{t:'p',n:'Nóminas',v:z()},{t:'p',n:'Proveedores',v:z()}]};['inicio','saldo','colchon'].forEach(k=>$('#'+k).value=st[k]);todo()};
+$('#csv').onclick=()=>{const r=calc();descargar('tesoreria-13-semanas.csv',csv([['Concepto',...z().map((_,i)=>'S'+(i+1)+' '+fecha(i))],...st.filas.map(f=>[(f.t==='c'?'Cobro: ':'Pago: ')+f.n,...f.v.map(v=>num(v)||0)]),['Saldo final',...r.fin.map(v=>Math.round(v))]]))};
+$('#copiar').onclick=e=>{const s=resumen();copiar(`Tesorería 13 semanas (desde ${fecha(0)})\nCaja hoy: ${fmtE(num(st.saldo)||0)}\nPunto más bajo: ${fmtE(s.min)} en la semana ${s.im+1}\nSemanas bajo el colchón: ${s.bajo}\nCaja que falta: ${fmtE(s.neces)}\nCaja en la semana 13: ${fmtE(s.fin)}`,e.target)};
+todo();
+</script></body></html>
