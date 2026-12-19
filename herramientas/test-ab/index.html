@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de test A/B · NEOSKILLS</title><meta name="description" content="Calcula cuánto tráfico necesita una prueba A/B y comprueba si la versión nueva gana de verdad o es casualidad.">
+<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 var(--cuerpo);font-variant-numeric:tabular-nums}
+header.cab{border-bottom:1px solid var(--borde);background:var(--sup)}
+.cab .in{max-width:1180px;margin:auto;padding:20px 24px 16px;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.cab small{display:block;color:var(--suave);letter-spacing:.08em;text-transform:uppercase;font-size:11px;margin-bottom:4px}
+.cab small a{color:inherit}
+h1,h2,h3{font-family:var(--titulo);font-weight:600;margin:0;line-height:1.15}
+h1{font-size:28px}h2{font-size:20px;margin-bottom:12px}h3{font-size:16px;margin-bottom:8px}
+.cab p{margin:4px 0 0;color:var(--suave);max-width:640px}
+main{max-width:1180px;margin:auto;padding:24px;display:grid;gap:24px}
+.rej{display:grid;gap:24px;grid-template-columns:minmax(280px,360px) 1fr;align-items:start}
+.rej.dos{grid-template-columns:1fr 1fr}
+@media(max-width:860px){.rej,.rej.dos{grid-template-columns:1fr}main{padding:16px}}
+.rej>*,main>*{min-width:0}
+.panel{background:var(--sup);border:1px solid var(--borde);border-radius:var(--r);padding:20px}
+.campo{display:grid;gap:4px;margin-bottom:12px}
+.campo label{font-size:13px;color:var(--suave)}
+.campo .ayuda{font-size:12px;color:var(--suave)}
+input,select,textarea{font:inherit;color:inherit;background:var(--fondo);border:1px solid var(--borde);border-radius:var(--r);padding:8px 10px;width:100%;font-variant-numeric:tabular-nums}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acento);outline-offset:1px}
+input.num{text-align:right}
+button{font:inherit;cursor:pointer;border-radius:var(--r);border:1px solid var(--borde);background:var(--sup);color:var(--texto);padding:8px 14px}
+button.pri{background:var(--acento);border-color:var(--acento);color:light-dark(#fff,#0b1511);font-weight:600}
+button.min{padding:4px 8px;font-size:13px}
+button:hover{filter:brightness(.96)}
+.acciones{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.kpi{border:1px solid var(--borde);border-radius:var(--r);padding:12px 14px;background:var(--fondo)}
+.kpi b{display:block;font-family:var(--titulo);font-size:26px;font-weight:600;line-height:1.2}
+.kpi span{font-size:12px;color:var(--suave)}
+.kpi.ok b{color:var(--exito)}.kpi.av b{color:var(--aviso)}.kpi.mal b{color:var(--error)}
+.veredicto{border-left:4px solid var(--acento);background:var(--acento-f);padding:12px 16px;border-radius:0 var(--r) var(--r) 0;margin-bottom:20px}
+.veredicto.av{border-color:var(--aviso)}.veredicto.mal{border-color:var(--error)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--borde);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--suave);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tabla-scroll{overflow-x:auto}
+td input{padding:4px 6px;min-width:70px}
+td select{padding:4px 6px;min-width:140px}
+.neg{color:var(--error)}.pos{color:var(--exito)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acento);font-weight:600}
+.nota{font-size:13px;color:var(--suave)}
+svg text{fill:var(--suave);font:11px var(--cuerpo)}
+.vacio{padding:24px;text-align:center;color:var(--suave);border:1px dashed var(--borde);border-radius:var(--r)}
+footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
+@media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
+</style></head><body>
+<header class="cab"><div class="in"><div><small><a href="../index.html">Herramientas NEOSKILLS</a></small><h1>Calculadora de test A/B</h1><p>Calcula cuánto tráfico necesita una prueba A/B y comprueba si la versión nueva gana de verdad o es casualidad.</p></div>
+<div class="acciones" id="acciones-cab"></div></div></header>
+<main>
+<div class="rej dos">
+<section class="panel"><h2>1. Antes de lanzar: ¿cuánto tráfico necesito?</h2>
+<div class="campo"><label for="base">Conversión actual (%)</label><input class="num" id="base" inputmode="decimal"></div>
+<div class="campo"><label for="mde">Mejora mínima que te interesa detectar (% relativo)</label><input class="num" id="mde" inputmode="decimal"><span class="ayuda">Ejemplo: 10 significa pasar de 3,0 % a 3,3 %. Cuanto más pequeña, más tráfico hace falta.</span></div>
+<div class="campo"><label for="dia">Visitas al día que entran en la prueba</label><input class="num" id="dia" inputmode="decimal"></div>
+<div class="campo"><label for="nvar">Número de versiones (incluida la actual)</label><select id="nvar"><option>2</option><option>3</option><option>4</option></select></div>
+<div id="plan" aria-live="polite"></div>
+</section>
+<section class="panel"><h2>2. Después: ¿hay ganador?</h2>
+<table><thead><tr><th>Versión</th><th>Visitas</th><th>Conversiones</th></tr></thead><tbody>
+<tr><td>A · actual</td><td><input class="num" id="va" inputmode="numeric" aria-label="Visitas A"></td><td><input class="num" id="ca" inputmode="numeric" aria-label="Conversiones A"></td></tr>
+<tr><td>B · nueva</td><td><input class="num" id="vb" inputmode="numeric" aria-label="Visitas B"></td><td><input class="num" id="cb" inputmode="numeric" aria-label="Conversiones B"></td></tr>
+</tbody></table>
+<div id="eval" aria-live="polite" style="margin-top:16px"></div>
+<div class="acciones"><button id="ej">Cargar ejemplo</button><button id="copiar">Copiar resultado</button></div>
+</section>
+</div>
+<section class="panel"><h2>Reglas para no engañarte</h2><ul class="nota" style="margin:0;padding-left:18px">
+<li>Decide la duración antes de empezar y no pares la prueba en cuanto una versión «gana»: mirar cada día y parar al primer resultado bueno multiplica los falsos ganadores.</li>
+<li>Cubre semanas completas (mínimo 7 días, mejor 14) para incluir días laborables y fin de semana.</li>
+<li>Una sola métrica principal decidida de antemano, mejor ventas o ingresos por visita que clics.</li>
+<li>Si no tienes tráfico para llegar a la muestra en 4 semanas, no hagas prueba A/B: aplica el cambio y compara antes y después, o prueba con entrevistas a usuarios.</li>
+</ul></section>
+</main>
+
+<footer>Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
+<script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d})+' %':'—';
+const num=v=>{if(typeof v==='number')return v;const s=String(v??'').trim().replace(/\s|€|%/g,'');if(!s)return NaN;const t=s.includes(',')?s.replace(/\./g,'').replace(',','.'):s;return parseFloat(t)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function descargar(nombre,texto,tipo='text/csv;charset=utf-8'){const b=new Blob(['\ufeff'+texto],{type:tipo}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
+async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado';setTimeout(()=>btn.textContent=o,1500)}}catch(e){prompt('Copia el texto:',t)}}
+
+const K='neoskills-test-ab',ids=['base','mde','dia','nvar','va','ca','vb','cb'];
+const EJ={base:'3',mde:'20',dia:'1200',nvar:'2',va:'14520',ca:'436',vb:'14480',cb:'511'};
+function Phi(x){const t=1/(1+0.2316419*Math.abs(x)),d=0.3989423*Math.exp(-x*x/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
+function zq(p){let a=-8,b=8;for(let i=0;i<80;i++){const m=(a+b)/2;if(Phi(m)<p)a=m;else b=m}return (a+b)/2}
+function leer(){const o={};ids.forEach(i=>o[i]=$('#'+i).value);return o}
+function poner(o){ids.forEach(i=>{if(o[i]!==undefined)$('#'+i).value=o[i]})}
+let txt='';
+function plan(d){const p1=num(d.base)/100,m=num(d.mde)/100,dia=num(d.dia),k=+d.nvar||2;
+ if(!(p1>0&&p1<1&&m>0)){$('#plan').innerHTML='<div class="vacio">Indica la conversión actual y la mejora mínima.</div>';return null}
+ const p2=p1*(1+m),alfa=0.05/(k-1),za=zq(1-alfa/2),zb=zq(0.8),pb=(p1+p2)/2;
+ const n=Math.ceil((za*Math.sqrt(2*pb*(1-pb))+zb*Math.sqrt(p1*(1-p1)+p2*(1-p2)))**2/(p2-p1)**2),tot=n*k,dias=dia>0?Math.ceil(tot/dia):NaN;
+ const cls=!isFinite(dias)?'':dias<=28?'':dias<=56?'av':'mal';
+ $('#plan').innerHTML=`<div class="kpis">${`<div class="kpi"><b>${fmtN(n)}</b><span>Visitas por versión</span></div><div class="kpi"><b>${fmtN(tot)}</b><span>Visitas en total</span></div>`}${isFinite(dias)?`<div class="kpi ${cls==='mal'?'mal':cls==='av'?'av':'ok'}"><b>${fmtN(Math.max(dias,7))} días</b><span>Duración (mínimo 7)</span></div>`:''}</div>
+ <div class="veredicto ${cls}">${!isFinite(dias)?'Indica las visitas diarias para saber cuánto dura.':dias<=28?`Viable: en unas ${fmtN(Math.ceil(Math.max(dias,7)/7))} semanas puedes saber si la nueva versión sube la conversión de ${fmtP(p1)} a ${fmtP(p2,2)} o más.`:dias<=56?'Largo pero posible. Valora probar un cambio más grande (más fácil de detectar) o juntar tráfico de más páginas.':'No compensa: tardarías más de 2 meses. Prueba cambios más grandes, mide antes y después, o investiga con entrevistas.'}</div>
+ <p class="nota">Con 95 % de confianza y 80 % de potencia${k>2?', corregido por comparar '+k+' versiones':''}.</p>`;return {n,dias}}
+function evaluar(d,pl){const va=num(d.va),ca=num(d.ca),vb=num(d.vb),cb=num(d.cb);
+ if(!(va>0&&vb>0&&ca>=0&&cb>=0&&ca<=va&&cb<=vb)){$('#eval').innerHTML='<div class="vacio">Escribe visitas y conversiones de cada versión.</div>';txt='';return}
+ const pa=ca/va,pb=cb/vb,dif=pb-pa,rel=pa>0?dif/pa:NaN,pp=(ca+cb)/(va+vb),se0=Math.sqrt(pp*(1-pp)*(1/va+1/vb)),z=se0>0?dif/se0:0,pval=2*(1-Phi(Math.abs(z))),se=Math.sqrt(pa*(1-pa)/va+pb*(1-pb)/vb),lo=dif-1.96*se,hi=dif+1.96*se,pmejor=se>0?Phi(dif/se):0.5;
+ const corto=pl&&(va<pl.n||vb<pl.n);
+ const cls=pval<0.05&&!corto?(dif>0?'':'mal'):'av';
+ const msg=corto&&pval<0.05?`<strong>${dif>0?'B va por delante':'A va por delante'}</strong> (${fmtP(rel)}), pero la muestra aún es corta.`:pval<0.05?(dif>0?`<strong>B gana.</strong> Convierte un ${fmtP(rel)} más que A y es muy improbable que sea casualidad.`:`<strong>B pierde.</strong> Convierte un ${fmtP(-rel)} menos que A. Quédate con A.`):`<strong>Sin ganador claro todavía.</strong> La diferencia (${fmtP(rel)}) puede ser casualidad.`;
+ $('#eval').innerHTML=`<div class="veredicto ${cls}">${msg}${corto?` <br>Aún no llegas a las ${fmtN(pl.n)} visitas por versión planificadas; no decidas hasta completarlas.`:''}</div>
+ <div class="kpis"><div class="kpi"><b>${fmtP(pa,2)}</b><span>Conversión A</span></div><div class="kpi"><b>${fmtP(pb,2)}</b><span>Conversión B</span></div><div class="kpi ${pmejor>=0.95?'ok':pmejor<=0.05?'mal':'av'}"><b>${fmtP(pmejor,0)}</b><span>Probabilidad de que B sea mejor</span></div><div class="kpi"><b>${pval<0.001?'< 0,001':fmtN(pval,3)}</b><span>Valor p</span></div></div>
+ <p class="nota">Con 95 % de confianza, B cambia la conversión entre ${fmtN(lo*100,2)} y ${fmtN(hi*100,2)} puntos porcentuales (${pa>0?fmtP(lo/pa,0)+' y '+fmtP(hi/pa,0)+' relativo':''}). Si el intervalo incluye el 0, no hay prueba de mejora.</p>`;
+ txt=`Prueba A/B\nA: ${fmtP(pa,2)} (${fmtN(ca)}/${fmtN(va)})\nB: ${fmtP(pb,2)} (${fmtN(cb)}/${fmtN(vb)})\nMejora relativa: ${fmtP(rel)}\nProbabilidad de que B sea mejor: ${fmtP(pmejor,0)}\nValor p: ${fmtN(pval,3)}`}
+function todo(){const d=leer();guardar(K,d);evaluar(d,plan(d))}
+ids.forEach(i=>$('#'+i).addEventListener('input',todo));
+$('#ej').onclick=()=>{poner(EJ);todo()};$('#copiar').onclick=e=>{if(txt)copiar(txt,e.target)};
+poner(cargar(K)||EJ);todo();
+</script></body></html>

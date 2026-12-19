@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Priorizador de iniciativas · NEOSKILLS</title><meta name="description" content="Ordena proyectos, funciones o ideas con RICE o ICE y ve en un mapa cuáles dan más valor con menos esfuerzo.">
+<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 var(--cuerpo);font-variant-numeric:tabular-nums}
+header.cab{border-bottom:1px solid var(--borde);background:var(--sup)}
+.cab .in{max-width:1180px;margin:auto;padding:20px 24px 16px;display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.cab small{display:block;color:var(--suave);letter-spacing:.08em;text-transform:uppercase;font-size:11px;margin-bottom:4px}
+.cab small a{color:inherit}
+h1,h2,h3{font-family:var(--titulo);font-weight:600;margin:0;line-height:1.15}
+h1{font-size:28px}h2{font-size:20px;margin-bottom:12px}h3{font-size:16px;margin-bottom:8px}
+.cab p{margin:4px 0 0;color:var(--suave);max-width:640px}
+main{max-width:1180px;margin:auto;padding:24px;display:grid;gap:24px}
+.rej{display:grid;gap:24px;grid-template-columns:minmax(280px,360px) 1fr;align-items:start}
+.rej.dos{grid-template-columns:1fr 1fr}
+@media(max-width:860px){.rej,.rej.dos{grid-template-columns:1fr}main{padding:16px}}
+.rej>*,main>*{min-width:0}
+.panel{background:var(--sup);border:1px solid var(--borde);border-radius:var(--r);padding:20px}
+.campo{display:grid;gap:4px;margin-bottom:12px}
+.campo label{font-size:13px;color:var(--suave)}
+.campo .ayuda{font-size:12px;color:var(--suave)}
+input,select,textarea{font:inherit;color:inherit;background:var(--fondo);border:1px solid var(--borde);border-radius:var(--r);padding:8px 10px;width:100%;font-variant-numeric:tabular-nums}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acento);outline-offset:1px}
+input.num{text-align:right}
+button{font:inherit;cursor:pointer;border-radius:var(--r);border:1px solid var(--borde);background:var(--sup);color:var(--texto);padding:8px 14px}
+button.pri{background:var(--acento);border-color:var(--acento);color:light-dark(#fff,#0b1511);font-weight:600}
+button.min{padding:4px 8px;font-size:13px}
+button:hover{filter:brightness(.96)}
+.acciones{display:flex;gap:8px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.kpi{border:1px solid var(--borde);border-radius:var(--r);padding:12px 14px;background:var(--fondo)}
+.kpi b{display:block;font-family:var(--titulo);font-size:26px;font-weight:600;line-height:1.2}
+.kpi span{font-size:12px;color:var(--suave)}
+.kpi.ok b{color:var(--exito)}.kpi.av b{color:var(--aviso)}.kpi.mal b{color:var(--error)}
+.veredicto{border-left:4px solid var(--acento);background:var(--acento-f);padding:12px 16px;border-radius:0 var(--r) var(--r) 0;margin-bottom:20px}
+.veredicto.av{border-color:var(--aviso)}.veredicto.mal{border-color:var(--error)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--borde);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--suave);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tabla-scroll{overflow-x:auto}
+td input{padding:4px 6px;min-width:70px}
+.neg{color:var(--error)}.pos{color:var(--exito)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acento);font-weight:600}
+.nota{font-size:13px;color:var(--suave)}
+svg text{fill:var(--suave);font:11px var(--cuerpo)}
+.vacio{padding:24px;text-align:center;color:var(--suave);border:1px dashed var(--borde);border-radius:var(--r)}
+footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
+@media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
+</style></head><body>
+<header class="cab"><div class="in"><div><small><a href="../index.html">Herramientas NEOSKILLS</a></small><h1>Priorizador de iniciativas</h1><p>Ordena proyectos, funciones o ideas con RICE o ICE y ve en un mapa cuáles dan más valor con menos esfuerzo.</p></div>
+<div class="acciones" id="acciones-cab"></div></div></header>
+<main>
+<section class="panel"><h2>Método</h2>
+<div class="acciones" role="radiogroup" aria-label="Método de puntuación"><button id="m-rice" role="radio">RICE (alcance × impacto × confianza ÷ esfuerzo)</button><button id="m-ice" role="radio">ICE (impacto × confianza × facilidad)</button></div>
+<p class="nota" id="ayuda-metodo"></p>
+<div class="tabla-scroll"><table id="tabla"></table></div>
+<div class="acciones" style="margin-top:12px"><button class="min" id="mas">+ Iniciativa</button><button class="min" id="ej">Cargar ejemplo</button><button class="min" id="vaciar">Vaciar</button><button class="min" id="csv">Descargar CSV</button><button class="min" id="copiar">Copiar ranking</button></div>
+</section>
+<div class="rej dos">
+<section class="panel" aria-live="polite"><h2>Ranking</h2><div id="ranking"></div></section>
+<section class="panel"><h2>Valor frente a esfuerzo</h2><div id="graf"></div><p class="nota">Arriba a la izquierda, las victorias rápidas: mucho valor y poco esfuerzo. Abajo a la derecha, lo que conviene descartar.</p></section>
+</div></main>
+
+<footer>Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
+<script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d})+' %':'—';
+const num=v=>{if(typeof v==='number')return v;const s=String(v??'').trim().replace(/\s|€|%/g,'');if(!s)return NaN;const t=s.includes(',')?s.replace(/\./g,'').replace(',','.'):s;return parseFloat(t)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function descargar(nombre,texto,tipo='text/csv;charset=utf-8'){const b=new Blob(['\ufeff'+texto],{type:tipo}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
+async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado';setTimeout(()=>btn.textContent=o,1500)}}catch(e){prompt('Copia el texto:',t)}}
+
+const K='neoskills-priorizador';
+const IMP=[[3,'3 · enorme'],[2,'2 · alto'],[1,'1 · medio'],[0.5,'0,5 · bajo'],[0.25,'0,25 · mínimo']],CONF=[[100,'100 % · datos'],[80,'80 % · indicios'],[50,'50 % · intuición']];
+const EJ=()=>({m:'rice',filas:[
+{n:'Programa de recomendación de clientes',a:'1200',i:2,c:80,e:'3',ii:'7',ci:'6',f:'7'},
+{n:'Rediseñar la página de precios',a:'8000',i:1,c:80,e:'2',ii:'6',ci:'7',f:'8'},
+{n:'App móvil propia',a:'3000',i:2,c:50,e:'20',ii:'8',ci:'4',f:'2'},
+{n:'Chat de soporte en la web',a:'5000',i:0.5,c:100,e:'1',ii:'4',ci:'8',f:'9'},
+{n:'Entrar en Portugal',a:'2500',i:3,c:50,e:'16',ii:'9',ci:'3',f:'3'},
+{n:'Automatizar la facturación',a:'400',i:1,c:100,e:'4',ii:'5',ci:'9',f:'6'}]});
+let st=cargar(K)||EJ();
+const sel=(arr,v,j,k,l)=>`<select data-j="${j}" data-k="${k}" aria-label="${l}">${arr.map(([x,t])=>`<option value="${x}" ${+v===x?'selected':''}>${t}</option>`).join('')}</select>`;
+const inp=(v,j,k,l,w=70)=>`<input class="num" data-j="${j}" data-k="${k}" value="${esc(v)}" inputmode="decimal" aria-label="${l}" style="min-width:${w}px">`;
+function punt(f){if(st.m==='rice'){const v=(num(f.a)||0)*(+f.i)*(+f.c/100),e=num(f.e);return {s:e>0?v/e:NaN,valor:v,esf:e}}const i=num(f.ii),c=num(f.ci),fa=num(f.f);return {s:i*c*fa,valor:i*c,esf:11-fa}}
+function tabla(){const r=st.m==='rice';$('#m-rice').className=r?'pri':'';$('#m-ice').className=r?'':'pri';$('#m-rice').setAttribute('aria-checked',r);$('#m-ice').setAttribute('aria-checked',!r);
+ $('#ayuda-metodo').textContent=r?'Alcance: personas o clientes afectados por trimestre. Impacto: cuánto mueve a cada uno. Confianza: cuánto sabes de verdad. Esfuerzo: personas-semana de trabajo.':'Puntúa del 1 al 10. Impacto: cuánto mueve el objetivo. Confianza: cuánta evidencia tienes. Facilidad: 10 es trivial, 1 es enorme. Más rápido que RICE, menos preciso.';
+ let h='<thead><tr><th>Iniciativa</th>'+(r?'<th>Alcance</th><th>Impacto</th><th>Confianza</th><th>Esfuerzo</th>':'<th>Impacto</th><th>Confianza</th><th>Facilidad</th>')+'<th>Puntuación</th><th></th></tr></thead><tbody>';
+ st.filas.forEach((f,j)=>{const p=punt(f);h+=`<tr><td><input data-j="${j}" data-k="n" value="${esc(f.n)}" aria-label="Iniciativa" style="min-width:220px"></td>`+(r?`<td>${inp(f.a,j,'a','Alcance')}</td><td>${sel(IMP,f.i,j,'i','Impacto')}</td><td>${sel(CONF,f.c,j,'c','Confianza')}</td><td>${inp(f.e,j,'e','Esfuerzo')}</td>`:`<td>${inp(f.ii,j,'ii','Impacto',50)}</td><td>${inp(f.ci,j,'ci','Confianza',50)}</td><td>${inp(f.f,j,'f','Facilidad',50)}</td>`)+`<td><strong>${fmtN(p.s,r?0:0)}</strong></td><td><button class="min" data-del="${j}" aria-label="Borrar ${esc(f.n)}">✕</button></td></tr>`});
+ if(!st.filas.length)h+=`<tr><td colspan="8"><div class="vacio">Añade iniciativas para compararlas.</div></td></tr>`;$('#tabla').innerHTML=h+'</tbody>'}
+function orden(){return st.filas.map(f=>({f,...punt(f)})).filter(x=>isFinite(x.s)).sort((a,b)=>b.s-a.s)}
+function ranking(){const o=orden();if(!o.length){$('#ranking').innerHTML='<div class="vacio">Sin datos suficientes.</div>';$('#graf').innerHTML='';return}const mx=o[0].s||1;
+ $('#ranking').innerHTML='<ol style="padding-left:20px;margin:0">'+o.map((x,i)=>`<li style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(x.f.n)}</span><strong>${fmtN(x.s)}</strong></div><div style="height:6px;background:var(--acento-f);border-radius:3px"><div style="height:6px;width:${Math.max(2,100*x.s/mx)}%;background:${i<3?'var(--acento)':'var(--suave)'};border-radius:3px"></div></div></li>`).join('')+'</ol><p class="nota">Las 3 primeras, en color: empieza por ellas. Revisa las que tienen confianza baja antes de comprometer recursos.</p>';
+ const W=460,H=320,P=36,vs=o.map(x=>x.valor),es=o.map(x=>x.esf),vmx=Math.max(...vs)*1.1||1,emx=Math.max(...es)*1.1||1,mv=[...vs].sort((a,b)=>a-b)[vs.length>>1],me=[...es].sort((a,b)=>a-b)[es.length>>1];
+ const X=e=>P+(W-P-10)*e/emx,Y=v=>H-P-(H-P-10)*v/vmx;
+ let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Valor frente a esfuerzo"><rect x="${P}" y="10" width="${X(me)-P}" height="${Y(mv)-10}" fill="var(--acento-f)"/><line x1="${X(me)}" x2="${X(me)}" y1="10" y2="${H-P}" stroke="var(--borde)" stroke-dasharray="4 3"/><line x1="${P}" x2="${W-10}" y1="${Y(mv)}" y2="${Y(mv)}" stroke="var(--borde)" stroke-dasharray="4 3"/><line x1="${P}" x2="${W-10}" y1="${H-P}" y2="${H-P}" stroke="var(--borde)"/><line x1="${P}" x2="${P}" y1="10" y2="${H-P}" stroke="var(--borde)"/><text x="${P+6}" y="24">Victorias rápidas</text><text x="${W-14}" y="24" text-anchor="end">Grandes apuestas</text><text x="${W-14}" y="${H-P-6}" text-anchor="end">Descartar</text><text x="${P+6}" y="${H-P-6}">Relleno</text><text x="${(W+P)/2}" y="${H-8}" text-anchor="middle">Esfuerzo →</text><text x="12" y="${H/2}" transform="rotate(-90 12 ${H/2})" text-anchor="middle">Valor →</text>`;
+ g+=o.map((x,i)=>`<circle cx="${X(x.esf)}" cy="${Y(x.valor)}" r="7" fill="${i<3?'var(--acento)':'var(--suave)'}"><title>${esc(x.f.n)}: puntuación ${fmtN(x.s)}</title></circle><text x="${X(x.esf)+10}" y="${Y(x.valor)+4}" style="fill:var(--texto)">${i+1}</text>`).join('')+'</svg>';$('#graf').innerHTML=g}
+function todo(){guardar(K,st);tabla();ranking()}
+$('#tabla').addEventListener('change',e=>{const t=e.target;if(t.dataset.j===undefined)return;const f=st.filas[+t.dataset.j],k=t.dataset.k;f[k]=(k==='i'||k==='c')?+t.value:t.value;todo()});
+$('#tabla').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){st.filas.splice(+d,1);todo()}});
+$('#m-rice').onclick=()=>{st.m='rice';todo()};$('#m-ice').onclick=()=>{st.m='ice';todo()};
+$('#mas').onclick=()=>{st.filas.push({n:'Nueva iniciativa',a:'',i:1,c:80,e:'',ii:'',ci:'',f:''});todo()};
+$('#ej').onclick=()=>{const m=st.m;st=EJ();st.m=m;todo()};$('#vaciar').onclick=()=>{st.filas=[];todo()};
+$('#csv').onclick=()=>{const r=st.m==='rice';descargar('priorizacion.csv',csv([r?['Iniciativa','Alcance','Impacto','Confianza %','Esfuerzo','RICE']:['Iniciativa','Impacto','Confianza','Facilidad','ICE'],...orden().map(x=>r?[x.f.n,x.f.a,x.f.i,x.f.c,x.f.e,Math.round(x.s)]:[x.f.n,x.f.ii,x.f.ci,x.f.f,Math.round(x.s)])]))};
+$('#copiar').onclick=e=>copiar('Prioridades ('+st.m.toUpperCase()+')\n'+orden().map((x,i)=>`${i+1}. ${x.f.n} (${fmtN(x.s)})`).join('\n'),e.target);
+todo();
+</script></body></html>

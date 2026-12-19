@@ -24,7 +24,8 @@ A growing collection of **AI projects, Claude Skills and automations** built to 
 | Folder | Content | Status |
 |---|---|---|
 | 🚀 [`proyectos/`](proyectos/) | Complete projects: AI agents, apps and games | ✅ 1 project |
-| 🧩 [`skills/`](skills/) | Reusable Claude Skills for business tasks | 🚧 Coming soon |
+| 🧩 [`skills/`](skills/) | Reusable Claude Skills for business tasks, by department | ✅ 38 skills |
+| 🧮 [`herramientas/`](herramientas/) | Offline browser tools that some skills recommend | ✅ 6 tools |
 | 📚 [`docs/`](docs/) | Guides and documentation | 🚧 Coming soon |
 
 ## 🚀 Projects
@@ -60,7 +61,8 @@ Colección en crecimiento de **proyectos de IA, Claude Skills y automatizaciones
 | Carpeta | Contenido | Estado |
 |---|---|---|
 | 🚀 [`proyectos/`](proyectos/) | Proyectos completos: agentes de IA, apps y juegos | ✅ 1 proyecto: [NeoEnterprise](proyectos/neoenterprise/) |
-| 🧩 [`skills/`](skills/) | Claude Skills reutilizables para tareas de empresa | 🚧 Próximamente |
+| 🧩 [`skills/`](skills/) | Claude Skills reutilizables para tareas de empresa, por departamento | ✅ 38 skills |
+| 🧮 [`herramientas/`](herramientas/) | Herramientas de navegador, sin conexión, que recomiendan algunas skills | ✅ 6 herramientas |
 | 📚 [`docs/`](docs/) | Guías y documentación | 🚧 Próximamente |
 
 **Seguridad:** este repositorio está diseñado para que no se pueda publicar nada privado por error (claves, contraseñas, IP, rutas personales ni correos). Más información en [SECURITY.md](SECURITY.md).
