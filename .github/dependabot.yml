@@ -6,3 +6,9 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+
+  # Avisa si flask o anthropic de NeoEnterprise publican un parche de seguridad.
+  - package-ecosystem: "pip"
+    directory: "/proyectos/neoenterprise"
+    schedule:
+      interval: "weekly"

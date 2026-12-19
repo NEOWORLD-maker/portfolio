@@ -1,0 +1,112 @@
+# 🏢 NeoEnterprise
+
+**AI business consultant for entrepreneurs** · Consultor empresarial con IA para emprendedores
+
+NeoEnterprise is a web app that turns Claude **or GPT** into a startup consultant: it validates business ideas, researches markets, finds public funding and **generates real documents** (business plans in Word, financial models in Excel, pitch decks in PowerPoint and PDF reports).
+
+<p>
+  <img src="https://img.shields.io/badge/Claude-Managed_Agents-D97757?style=flat-square&logo=anthropic&logoColor=white" alt="Claude Managed Agents">
+  <img src="https://img.shields.io/badge/OpenAI-Responses_API-412991?style=flat-square&logo=openai&logoColor=white" alt="OpenAI Responses API">
+  <img src="https://img.shields.io/badge/Python-Flask-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python Flask">
+  <img src="https://img.shields.io/badge/Skills-docx_·_xlsx_·_pptx_·_pdf-6D28D9?style=flat-square" alt="Skills">
+  <img src="https://img.shields.io/badge/UI-HTML_·_JS-F59E0B?style=flat-square" alt="HTML JS">
+</p>
+
+> 🇪🇸 [Versión en español más abajo](#-español)
+
+---
+
+## ✨ Features
+
+| Feature | How it works |
+|---|---|
+| 🔀 **Two engines, two tabs** | A **Claude \| GPT** switch at the top: each tab has its own conversation and files, with the same consultant behind both. Use one key or both. |
+| 🧠 **Smart model routing** | Each message is classified automatically: complex tasks (business plans, financial models, funding research) go to the powerful model (**Claude Opus** or the flagship GPT); quick questions go to the fast one (**Claude Sonnet** or a lighter GPT) to save cost. The user can also choose manually. |
+| 📄 **Real documents** | Claude uses Anthropic's **docx, xlsx, pptx and pdf Skills**; GPT writes them with OpenAI's **Code Interpreter**. Either way they appear in a side panel, ready to download. |
+| 🔎 **Live web research** | Searches official sources (ENISA, CDTI, Kit Digital, Horizon Europe, EIC…) before answering about grants and funding. |
+| ⚡ **Streaming responses** | Server-Sent Events with automatic keep-alive, so long document generations never drop the connection. |
+| 📎 **File uploads** | Attach PDF, Word, Excel, PowerPoint, CSV, text or images. Only these types are accepted; for Claude, Office files are mounted read-only in the cloud sandbox. |
+| 💾 **Persistent memory** | Saves a summary of each project (phase, decisions, next steps) and greets you where you left off. |
+| 🔑 **Plug and play** | No config files to edit: on first launch the web asks for your API key (Anthropic, OpenAI or both), checks it, saves it locally and creates the agents for you. |
+| 🛡️ **Safe by design** | Keys only in a local `.env` (git-ignored); runs only on `127.0.0.1` and rejects requests from other sites; Claude's risky actions are checked by Anthropic and, when in doubt, paused for your **Allow / Deny**; prompt rules against injected instructions from web pages; optional *official-sources-only* network mode; agent output sanitised before rendering; no executables or macro files in or out. |
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    U[👤 User<br/>browser] -->|chat · files| W[chat.html<br/>web UI]
+    W -->|HTTP + SSE| S[server.py<br/>Flask]
+    S -->|classify| R{Router}
+    R -->|Claude tab| C[Claude Opus / Sonnet<br/>Managed Agents]
+    R -->|GPT tab| G[GPT models<br/>Responses API]
+    C --> T[Web search ·<br/>docx · xlsx · pptx · pdf]
+    G --> T
+    S <-->|local| M[(memoria.json)]
+```
+
+| File | Role |
+|---|---|
+| `server.py` | Flask server: first-run setup, routing, sessions, streaming, uploads/downloads, memory |
+| `agents.py` | **Single source of truth** for the consultant: prompt, models, tools and skills |
+| `gpt_agent.py` | GPT engine: same prompt, OpenAI web search + Code Interpreter, spending cap |
+| `chat.html` | Single-file web interface (setup wizard, model selector, files panel) |
+| `config.py` | Loads, validates and saves the API keys in `.env` |
+| `setup.py` | Optional: create the agents from the terminal instead of the web |
+| `update_agents.py` | Applies changes made in `agents.py` to your existing agents (the server also does it on start) |
+| `comprobar_gpt.py` | Real end-to-end check of the GPT tab with your key (a few cents, asks first) |
+| `make_icon.py` | Generates the app icon |
+| `NeoEnterprise.bat` | One-click launcher for Windows |
+
+## 🚀 Run it
+
+```bash
+pip install -r requirements.txt
+python server.py              # open http://127.0.0.1:5000 and paste your API key(s)
+```
+
+That's it. On Windows just double-click `NeoEnterprise.bat`: it installs the dependencies the first time and opens the browser.
+
+You only need one of these keys, or both if you want the two tabs:
+
+- **Claude:** get a key at [console.anthropic.com](https://console.anthropic.com/settings/keys). The first launch checks it, stores it in a local `.env` and creates your two agents (a few seconds, only once). Requires access to Managed Agents (beta).
+- **GPT:** get a key at [platform.openai.com](https://platform.openai.com/api-keys). You can add it later: the GPT tab asks for it the first time you open it. Models can be changed with `OPENAI_MODEL_COMPLEX` / `OPENAI_MODEL_FAST` in `.env`. Run `python comprobar_gpt.py` once to confirm your key, models and the Code Interpreter work (costs a few cents and asks before spending).
+
+> ⚠️ Usage is billed to your own Anthropic / OpenAI account.
+
+To customise the consultant, edit `agents.py` and run `python update_agents.py`.
+
+## 🔒 Privacy and cost
+
+- **Your computer stays untouched.** The agent runs in Anthropic's cloud sandbox, not on your machine. Locally the app only writes `.env`, `neoenterprise_ids.json`, `memoria.json` and temporary downloads. Executables and macro-enabled documents are never offered for download.
+- **What leaves your computer:** your messages, the files you attach and your saved project memory are sent to the provider of the tab you use (Anthropic or OpenAI), never to both. Claude sessions stay in your Anthropic account until you delete them; OpenAI keeps responses for 30 days by default. The agent also browses the public web to research.
+- **Each key goes only to its own provider** and lives only in your local `.env`.
+- **No internet for generated code:** GPT's Code Interpreter container is created with networking disabled and expires after 20 minutes of inactivity, so code it writes cannot send your files anywhere.
+- **Nothing dangerous reaches your PC:** only documents and images can be uploaded or downloaded (allow-list: Office, PDF, CSV, text, images). Executables, macro files, HTML, SVG and ZIP are refused. Downloads are served from memory and leave no copies in temp folders.
+- **Hardened web page:** strict Content-Security-Policy (no external images, frames or forms), agent replies sanitised with DOMPurify, links open in a new tab without referrer, requests from other websites rejected (Host, Origin and Sec-Fetch-Site checks).
+- **You stay in control:** in the Claude tab, writing files, running code and opening web pages use Anthropic's `auto` permission mode. Dangerous calls are blocked, and doubtful ones show *Allow / Deny* buttons in the chat.
+- **Private research mode:** set `NEOENTERPRISE_RED=oficial` in `.env` and the Claude agent can only reach official public sources (ENISA, CDTI, BOE, europa.eu…), so even a manipulated page could not send your data anywhere else.
+- **Spending cap:** each conversation stops at **$3** by default (`NEOENTERPRISE_BUDGET_USD` in `.env`, `0` = no cap). Claude enforces it server-side; for GPT the app estimates the cost from list prices and stops the chat when it reaches the cap. Quick questions go to the cheaper model automatically.
+
+## 🧭 How it was built
+
+Designed and directed by me, built with **Claude Code** as my development partner: I defined the product, the business logic and the user experience, and iterated with the AI on the implementation.
+
+---
+
+## 🇪🇸 Español
+
+**NeoEnterprise** es una aplicación web que convierte a Claude **o a GPT** en un consultor de startups: valida ideas de negocio, investiga mercados, busca financiación pública y **genera documentos reales** (planes de empresa en Word, modelos financieros en Excel, presentaciones para inversores en PowerPoint e informes en PDF).
+
+**Lo más destacado:**
+- 🔀 **Dos chats en pestañas, Claude y GPT:** cada uno con su conversación y sus archivos. Puedes usar una key o las dos.
+- 🧠 **Enrutado inteligente:** las tareas complejas van al modelo potente y las rápidas al ligero para ahorrar coste.
+- 📄 **Documentos reales** en Word, Excel, PowerPoint y PDF (Skills de Anthropic en Claude, Code Interpreter en GPT).
+- 🔎 **Búsqueda en fuentes oficiales** de ayudas y subvenciones (ENISA, CDTI, Kit Digital, Horizon Europe…).
+- ⚡ **Respuestas en tiempo real** que no se cortan aunque el documento tarde en generarse.
+- 💾 **Memoria de proyectos:** recuerda en qué punto estabas y te propone continuar.
+- 🔑 **Listo para usar:** la primera vez la web te pide tu API key (de Anthropic, de OpenAI o ambas), la comprueba y lo configura todo.
+- 🛡️ **Seguro:** las claves solo viven en un `.env` local, la app solo funciona en tu ordenador y limpia todo lo que muestra. En Claude, las acciones dudosas te piden permiso con los botones *Permitir / Denegar*, y con `NEOENTERPRISE_RED=oficial` el agente solo puede visitar fuentes oficiales.
+
+**Privacidad y coste:** el agente trabaja en la nube del proveedor y nunca toca tu ordenador. Tus mensajes y archivos se envían solo al proveedor de la pestaña que uses (Anthropic u OpenAI). Cada key va únicamente a su proveedor. Cada conversación tiene un tope de gasto (3 $ por defecto).
+
+**Cómo usarlo:** `pip install -r requirements.txt` y `python server.py` (o doble clic en `NeoEnterprise.bat` en Windows). Abre la web, pega tu API key de Anthropic, de OpenAI o las dos, y listo. Para comprobar el chat de GPT con tu key de verdad: `python comprobar_gpt.py` (cuesta unos céntimos y pregunta antes). Para cambiar el comportamiento del consultor, edita `agents.py` y ejecuta `python update_agents.py`.

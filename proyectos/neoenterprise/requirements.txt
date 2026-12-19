@@ -1,0 +1,5 @@
+# Versiones con techo: una actualización mayor no entra sin revisarla antes.
+anthropic>=0.120,<1
+openai>=3.70,<4    # solo para el chat de GPT
+flask>=3.0,<4
+# pillow solo hace falta para regenerar el icono (make_icon.py): pip install pillow
