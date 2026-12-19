@@ -90,6 +90,13 @@
       color: var(--c-amber);
     }
     .sidebar-session-icon { font-size: 13px; flex-shrink: 0; }
+    .conv-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .conv-title small { display: block; font-size: 10.5px; color: var(--c-text-muted); }
+    .conv-del { background: none; border: none; color: var(--c-text-muted); cursor: pointer; font-size: 12px;
+                padding: 2px 4px; border-radius: 4px; opacity: 0; transition: opacity .15s; flex-shrink: 0; }
+    .sidebar-session-item:hover .conv-del, .conv-del.armed { opacity: 1; }
+    .conv-del.armed { background: #7f1d1d; color: #fff; }
+    .conv-empty { font-size: 12px; color: var(--c-text-muted); padding: 8px 10px; }
 
     .sidebar-new-btn {
       margin: 8px;
@@ -104,6 +111,7 @@
       text-align: left;
     }
     .sidebar-new-btn:hover { border-color: var(--c-amber); color: var(--c-amber); background: rgba(245,158,11,0.05); }
+    .sidebar-new-btn + .sidebar-new-btn { margin-top: 0; }
 
     /* ── Main area ───────────────────────────────────────── */
     .main-area { flex: 1; display: flex; overflow: hidden; }
@@ -496,6 +504,16 @@
     .setup-card button:disabled { opacity: .6; cursor: wait; }
     .setup-error { color: #fc8181; font-size: 13px; margin-top: 10px; min-height: 18px; }
     .setup-note { color: var(--c-text-muted); font-size: 12px; margin-top: 14px; line-height: 1.5; }
+    .setup-card select {
+      width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
+      background: var(--c-deepest); border: 1px solid var(--c-border-md); color: var(--c-text); font-size: 13px;
+    }
+    .merge-engines { display: flex; gap: 10px; }
+    .merge-engines label { flex: 1; display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin: 0;
+                           border: 1px solid var(--c-border-md); border-radius: 10px; cursor: pointer; font-size: 13px; color: var(--c-text); }
+    .merge-engines label:has(input:checked) { border-color: var(--c-amber); background: rgba(245,158,11,0.08); }
+    .merge-engines label:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+    .setup-card .merge-engines input { width: auto; margin: 0; }
   </style>
 </head>
 <body>
@@ -520,6 +538,27 @@
     </form>
   </div>
 
+  <!-- ── Fusionar dos conversaciones ─────────────────── -->
+  <div class="setup-overlay" id="mergeOverlay" hidden>
+    <form class="setup-card" id="mergeForm" autocomplete="off">
+      <h2>🔀 Fusionar <span>chats</span></h2>
+      <p>Elige dos conversaciones, de Claude, de GPT o una de cada. El modelo que elijas las lee, junta lo mejor de las dos y abre una conversación nueva para seguir desde ahí.</p>
+      <div class="setup-field"><label for="mergeA">Primer chat</label><select id="mergeA"></select></div>
+      <div class="setup-field"><label for="mergeB">Segundo chat</label><select id="mergeB"></select></div>
+      <div class="setup-field">
+        <label>¿Quién hace la fusión?</label>
+        <div class="merge-engines">
+          <label><input type="radio" name="mergeEngine" value="claude"> Claude</label>
+          <label><input type="radio" name="mergeEngine" value="gpt"> GPT</label>
+        </div>
+      </div>
+      <button type="submit" id="mergeGo">Fusionar</button>
+      <button type="button" class="setup-skip" id="mergeCancel">Cancelar</button>
+      <div class="setup-error" id="mergeError"></div>
+      <div class="setup-note">Se usa el modelo potente y cuesta como un mensaje largo: lee las dos conversaciones enteras (o el principio y el final si son muy largas). Los archivos generados no se copian; se citan por su nombre.</div>
+    </form>
+  </div>
+
   <!-- ── Sidebar ─────────────────────────────────────────── -->
   <aside class="sidebar">
     <div class="sidebar-logo">
@@ -534,14 +573,10 @@
         <text x="42" y="33" font-family="sans-serif" font-size="9" fill="#475569" letter-spacing="2">SOLIDEZ · CONFIANZA</text>
       </svg>
     </div>
-    <div class="sidebar-section-label">SESIONES</div>
-    <div class="sidebar-sessions">
-      <div class="sidebar-session-item active">
-        <span class="sidebar-session-icon">💬</span>
-        <span id="currentSessionName">Nueva sesión</span>
-      </div>
-    </div>
-    <button class="sidebar-new-btn" onclick="location.reload()">+ Nueva sesión</button>
+    <div class="sidebar-section-label" id="convLabel">CONVERSACIONES</div>
+    <div class="sidebar-sessions" id="convList"></div>
+    <button class="sidebar-new-btn" id="newConvBtn" onclick="newConversation()">+ Nueva conversación</button>
+    <button class="sidebar-new-btn" id="mergeBtn" onclick="openMerge()">🔀 Fusionar chats</button>
   </aside>
 
   <!-- ── Main area ─────────────────────────────────────────── -->
@@ -552,7 +587,7 @@
 
       <!-- Chat header -->
       <div class="chat-header">
-        <div class="chat-title" id="chatTitle">Nueva sesión</div>
+        <div class="chat-title" id="chatTitle">Nueva conversación</div>
         <div class="chat-controls">
           <div class="engine-tabs" role="tablist" aria-label="Motor de IA">
             <button class="engine-tab active" id="tabClaude" role="tab" onclick="switchEngine('claude')">Claude</button>
@@ -663,7 +698,7 @@
   // ── Model selector ─────────────────────────────────────
   function selectModel(model) {
     if (sessionCreated) {
-      toast('⚠️ La sesión ya está creada. Recarga la página para cambiar el modo.');
+      toast('⚠️ Esta conversación ya tiene modelo. Abre «+ Nueva conversación» para cambiarlo.');
       return;
     }
     selectedModel = model;
@@ -716,6 +751,7 @@
       }
       sessionId      = data.session_id;
       sessionCreated = true;
+      loadConversations();
       return true;
     } catch (e) {
       const detail = e && e.message ? e.message : 'servidor no accesible';
@@ -976,7 +1012,7 @@
   // ── Core stream ────────────────────────────────────────
   // `text` es lo que se ENVÍA a la API; `displayText` lo que se MUESTRA en el chat.
   // Se separan para que el contexto de memoria no ensucie la burbuja del usuario.
-  async function streamMessage(text, silent = false, files = [], displayText = null) {
+  async function streamMessage(text, silent = false, files = [], displayText = null, extra = {}) {
     if (!sessionId) return;
     setStatus('working', 'Pensando…');
     busy = true;
@@ -999,7 +1035,9 @@
       const response = await fetch('/chat', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({session_id: sessionId, message: text, files}),
+        // display: lo que se guarda en el historial como mensaje tuyo (null = mensaje interno)
+        body: JSON.stringify({session_id: sessionId, message: text, files,
+                              display: silent ? null : (displayText !== null ? displayText : text), ...extra}),
       });
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
@@ -1068,6 +1106,7 @@
     isFirst = false;
     unlock();
     saveBtn.disabled = false;
+    loadConversations();
   }
 
   // ── Send ───────────────────────────────────────────────
@@ -1115,7 +1154,7 @@ Devuelve ÚNICAMENTE el JSON. Sin texto antes ni después. Sin bloques de códig
     try {
       const res = await fetch('/chat', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({session_id: sessionId, message: prompt}),
+        body: JSON.stringify({session_id: sessionId, message: prompt, record: false}),
       });
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -1273,6 +1312,7 @@ Devuelve ÚNICAMENTE el JSON. Sin texto antes ni después. Sin bloques de códig
     document.getElementById('tabGpt').classList.toggle('active', engine === 'gpt');
     applyModelLabels();
     if (!engines[engine].started) startView();
+    renderConvList();
     scrollBottom();
   }
 
@@ -1340,7 +1380,6 @@ Devuelve ÚNICAMENTE el JSON. Sin texto antes ni después. Sin bloques de códig
     const hasMemory = memoria && memoria.proyectos && memoria.proyectos.length;
     if (hasMemory) {
       const projectName = memoria.proyectos[memoria.proyectos.length - 1].nombre || 'Proyecto';
-      document.getElementById('currentSessionName').textContent = projectName;
       document.getElementById('chatTitle').textContent = projectName;
       const dash = buildDashboard(memoria);
       if (dash) messagesEl.appendChild(dash);
@@ -1351,6 +1390,182 @@ Devuelve ÚNICAMENTE el JSON. Sin texto antes ni después. Sin bloques de códig
         ? 'Estás hablando con GPT. Elige el modelo arriba y escríbeme cuando quieras.'
         : 'Elige el modelo arriba y escríbeme cuando quieras.';
     }
+  }
+
+  // ── Conversaciones guardadas (solo en tu ordenador) y fusión ────────
+  let conversations = [];
+  const ENGINE_LABEL = {claude: 'Claude', gpt: 'GPT'};
+  const NEW_TITLE = 'Nueva conversación';
+  const convListEl = document.getElementById('convList');
+  const setTitle = t => { document.getElementById('chatTitle').textContent = t; };
+
+  let convRequest = 0;
+  async function loadConversations() {
+    const mine = ++convRequest;   // si se piden dos listas seguidas, solo cuenta la última
+    let list;
+    try { list = (await (await fetch('/conversations')).json()).conversations || []; }
+    catch { list = []; }
+    if (mine !== convRequest) return;
+    conversations = list;
+    renderConvList();
+  }
+
+  function fmtDate(ts) {
+    const d = new Date(ts * 1000);
+    return d.toLocaleDateString('es-ES', {day: 'numeric', month: 'short'}) + ' · ' +
+           d.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'});
+  }
+
+  function renderConvList() {
+    document.getElementById('convLabel').textContent = 'CONVERSACIONES · ' + ENGINE_LABEL[engine];
+    convListEl.innerHTML = '';
+    const mine = conversations.filter(c => c.engine === engine && (c.messages > 0 || c.id === sessionId));
+    if (!sessionId) {
+      const item = document.createElement('div');
+      item.className = 'sidebar-session-item active';
+      item.innerHTML = `<span class="sidebar-session-icon">💬</span><span class="conv-title">${NEW_TITLE}</span>`;
+      convListEl.appendChild(item);
+    }
+    for (const c of mine) {
+      if (c.id === sessionId) setTitle(c.title);
+      const item = document.createElement('div');
+      item.className = 'sidebar-session-item' + (c.id === sessionId ? ' active' : '');
+      item.innerHTML = `<span class="sidebar-session-icon">${c.title.startsWith('🔀') ? '🔀' : '💬'}</span>
+        <span class="conv-title" title="${esc(c.title)}">${esc(c.title)}<small>${esc(fmtDate(c.updated))}</small></span>
+        <button class="conv-del" title="Borrar de este ordenador">🗑</button>`;
+      item.onclick = () => openConversation(c.id);
+      const del = item.querySelector('.conv-del');
+      del.onclick = ev => {
+        ev.stopPropagation();
+        if (!del.classList.contains('armed')) {        // primer clic: pide confirmación
+          del.classList.add('armed'); del.textContent = '¿Borrar?';
+          setTimeout(() => { del.classList.remove('armed'); del.textContent = '🗑'; }, 3000);
+          return;
+        }
+        deleteConversation(c);
+      };
+      convListEl.appendChild(item);
+    }
+    if (!mine.length && sessionId) convListEl.insertAdjacentHTML('beforeend', '<div class="conv-empty">Aún no hay conversaciones.</div>');
+  }
+
+  // Vacía el chat de la pestaña actual (sin recargar la página).
+  function resetChat() {
+    sessionId = null; sessionCreated = false; isFirst = true;
+    shownFiles = new Set(); pendingFiles = []; resolvedModel = 'opus';
+    messagesEl.innerHTML = ''; artifactsEl.innerHTML = ''; attachments.innerHTML = '';
+    panelEl.style.display = 'none';
+    saveBtn.disabled = true;
+    setTitle(NEW_TITLE);
+    applyModelLabels();
+  }
+
+  function newConversation() {
+    if (busy) { toast('⏳ Espera a que termine la respuesta actual.'); return; }
+    resetChat();
+    startView();
+    renderConvList();
+    unlock();
+  }
+
+  async function openConversation(id) {
+    if (busy) { toast('⏳ Espera a que termine la respuesta actual.'); return; }
+    if (id === sessionId) return;
+    let conv;
+    try {
+      const res = await fetch('/conversations/' + encodeURIComponent(id));
+      conv = await res.json();
+      if (!res.ok) throw new Error(conv.error || `HTTP ${res.status}`);
+    } catch (e) { toast('❌ No se pudo abrir la conversación: ' + e.message); return; }
+    if (conv.engine !== engine) {
+      await switchEngine(conv.engine);
+      if (engine !== conv.engine) return;
+    }
+    resetChat();
+    engines[engine].started = true;
+    sessionId = conv.id; sessionCreated = true; isFirst = false;
+    selectedModel = conv.tier; resolvedModel = conv.tier;
+    applyModelLabels();
+    setTitle(conv.title);
+    for (const m of conv.messages)
+      addMessage(m.role === 'user' ? 'user' : 'assistant', m.role === 'user' ? esc(m.text) : md(m.text));
+    if (!conv.messages.length) startView();
+    renderConvList();
+    unlock();
+    saveBtn.disabled = !conv.messages.length;
+    const sid = sessionId;
+    try {   // los archivos que generó (si siguen disponibles)
+      const data = await (await fetch(`/files/${encodeURIComponent(sid)}`)).json();
+      if (sessionId === sid) (data.files || []).forEach(addArtifact);
+    } catch {}
+  }
+
+  async function deleteConversation(c) {
+    if (busy && c.id === sessionId) { toast('⏳ Espera a que termine la respuesta actual.'); return; }
+    const res = await fetch('/conversations/' + encodeURIComponent(c.id), {method: 'DELETE'});
+    if (!res.ok) { toast('❌ No se pudo borrar la conversación'); return; }
+    if (c.id === sessionId) newConversation();
+    for (const e of Object.values(engines)) if (e.sessionId === c.id) Object.assign(e, {sessionId: null, sessionCreated: false});
+    toast('🗑 Conversación borrada de este ordenador');
+    await loadConversations();
+  }
+
+  async function openMerge() {
+    if (busy) { toast('⏳ Espera a que termine la respuesta actual.'); return; }
+    await loadConversations();
+    const usable = conversations.filter(c => c.messages > 0);
+    if (usable.length < 2) { toast('Necesitas al menos dos conversaciones con mensajes para fusionar.', 4000); return; }
+    const overlay = document.getElementById('mergeOverlay');
+    const form = document.getElementById('mergeForm');
+    const selA = document.getElementById('mergeA'), selB = document.getElementById('mergeB');
+    const errEl = document.getElementById('mergeError');
+    const opts = usable.map(c => `<option value="${esc(c.id)}">[${ENGINE_LABEL[c.engine]}] ${esc(c.title)} · ${esc(fmtDate(c.updated))}</option>`).join('');
+    selA.innerHTML = opts; selB.innerHTML = opts;
+    const first = usable.find(c => c.id === sessionId) || usable[0];
+    selA.value = first.id;
+    selB.value = (usable.find(c => c.id !== first.id && c.engine !== first.engine) || usable.find(c => c.id !== first.id)).id;
+    const radios = [...form.querySelectorAll('input[name=mergeEngine]')];
+    radios.forEach(r => { r.disabled = !engineReady(r.value); });
+    const pick = engineReady(engine) ? engine : (engineReady('claude') ? 'claude' : 'gpt');
+    radios.forEach(r => { r.checked = r.value === pick; });
+    errEl.textContent = '';
+    overlay.hidden = false;
+    document.getElementById('mergeCancel').onclick = () => { overlay.hidden = true; };
+    form.onsubmit = async ev => {
+      ev.preventDefault();
+      const a = selA.value, b = selB.value;
+      const eng = (radios.find(r => r.checked) || {}).value;
+      if (a === b) { errEl.textContent = 'Elige dos conversaciones distintas.'; return; }
+      if (!eng) { errEl.textContent = 'Elige quién hace la fusión.'; return; }
+      overlay.hidden = true;
+      await mergeChats(a, b, eng);
+    };
+  }
+
+  async function mergeChats(a, b, eng) {
+    if (eng !== engine) {
+      await switchEngine(eng);
+      if (engine !== eng) return;
+    }
+    const title = id => (conversations.find(c => c.id === id) || {}).title || 'chat';
+    const ta = title(a), tb = title(b);
+    resetChat();
+    engines[engine].started = true;
+    selectedModel = 'opus'; resolvedModel = 'opus';
+    applyModelLabels();
+    try {
+      const res = await fetch('/new-session', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({model: 'opus', engine, title: `🔀 ${ta} + ${tb}`.slice(0, 80)})});
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.session_id) throw new Error(data.error || `El servidor respondió ${res.status}`);
+      sessionId = data.session_id; sessionCreated = true; isFirst = false;
+    } catch (e) {
+      toast('❌ No se pudo crear la conversación fusionada: ' + e.message);
+      startView();
+      return;
+    }
+    await loadConversations();
+    await streamMessage('', false, [], `🔀 Fusionar «${ta}» + «${tb}»`, {merge: [a, b]});
   }
 
   // ── Init ───────────────────────────────────────────────
@@ -1372,6 +1587,7 @@ Devuelve ÚNICAMENTE el JSON. Sin texto antes ni después. Sin bloques de códig
       unlock();
       attachBtn.disabled = false;
       setStatus('online', 'Listo');
+      loadConversations();
     } catch (err) {
       showWelcome();
       const hint = messagesEl.querySelector('#welcomeHint');

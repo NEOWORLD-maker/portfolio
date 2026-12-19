@@ -16,6 +16,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_FILE = os.path.join(BASE_DIR, ".env")
 IDS_FILE = os.path.join(BASE_DIR, "neoenterprise_ids.json")
 MEMORIA_FILE = os.path.join(BASE_DIR, "memoria.json")
+CONVERSACIONES_FILE = os.path.join(BASE_DIR, "conversaciones.json")
 
 
 def _read_env_file() -> dict:

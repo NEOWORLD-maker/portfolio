@@ -69,3 +69,6 @@ logs/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# --- Conversaciones guardadas de NeoEnterprise ---
+conversaciones*.json
