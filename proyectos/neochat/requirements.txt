@@ -1,4 +1,4 @@
 # Versiones con techo: una actualización mayor no entra sin revisarla antes.
 anthropic>=2.21.0,<3
-openai>=3.71.0,<4
+openai>=3.72.0,<4
 flask>=3.1.3,<4
