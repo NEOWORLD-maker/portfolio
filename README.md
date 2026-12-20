@@ -23,7 +23,7 @@ A growing collection of **AI projects, Claude Skills and automations** built to 
 
 | Folder | Content | Status |
 |---|---|---|
-| 🚀 [`proyectos/`](proyectos/) | Complete projects: AI agents, apps and games | ✅ 1 project |
+| 🚀 [`proyectos/`](proyectos/) | Complete projects: AI agents, apps and games | ✅ 2 projects |
 | 🧩 [`skills/`](skills/) | Reusable Claude Skills for business tasks, by department | ✅ 38 skills |
 | 🧮 [`herramientas/`](herramientas/) | Offline browser tools that some skills recommend | ✅ 6 tools |
 | 📚 [`docs/`](docs/) | Guides and documentation | 🚧 Coming soon |
@@ -33,6 +33,7 @@ A growing collection of **AI projects, Claude Skills and automations** built to 
 | Project | What it does | Tech |
 |---|---|---|
 | 🏢 [**NeoEnterprise**](proyectos/neoenterprise/) | AI business consultant with Claude and GPT tabs: validates ideas, finds public funding and generates business plans, financial models and pitch decks | Claude Managed Agents · OpenAI Responses API · Flask |
+| 💬 [**NeoChat**](proyectos/neochat/) | One chat for Claude and GPT: picks the best model for each message, or asks both and merges their answers. Local memory, context compression and spending limits | Claude Messages API · OpenAI Responses API · Flask |
 
 ## 🔐 Security first
 
@@ -62,7 +63,7 @@ Colección en crecimiento de **proyectos de IA, Claude Skills y automatizaciones
 
 | Carpeta | Contenido | Estado |
 |---|---|---|
-| 🚀 [`proyectos/`](proyectos/) | Proyectos completos: agentes de IA, apps y juegos | ✅ 1 proyecto: [NeoEnterprise](proyectos/neoenterprise/) |
+| 🚀 [`proyectos/`](proyectos/) | Proyectos completos: agentes de IA, apps y juegos | ✅ 2 proyectos: [NeoEnterprise](proyectos/neoenterprise/) y [NeoChat](proyectos/neochat/) |
 | 🧩 [`skills/`](skills/) | Claude Skills reutilizables para tareas de empresa, por departamento | ✅ 38 skills |
 | 🧮 [`herramientas/`](herramientas/) | Herramientas de navegador, sin conexión, que recomiendan algunas skills | ✅ 6 herramientas |
 | 📚 [`docs/`](docs/) | Guías y documentación | 🚧 Próximamente |

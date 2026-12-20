@@ -12,3 +12,9 @@ updates:
     directory: "/proyectos/neoenterprise"
     schedule:
       interval: "weekly"
+
+  # Lo mismo para flask, anthropic y openai de NeoChat.
+  - package-ecosystem: "pip"
+    directory: "/proyectos/neochat"
+    schedule:
+      interval: "weekly"
