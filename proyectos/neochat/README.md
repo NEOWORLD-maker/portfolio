@@ -74,7 +74,7 @@ Open http://127.0.0.1:5050 and paste your key.
 - Two models agreeing does not prove that something is true.
 - Double mode costs and takes roughly 3 to 4 times more than one model.
 - Compression loses detail: models get a summary of the older part, and the recall search brings back what your message needs. The quote check proves that a fragment is real, **not that the model chose the best one**: it can still miss something. Run `python comprobar_buscador.py` (on Windows, `.\NeoChat.bat comprobar`) to measure it with your key on 30 questions. The search reads old messages and text files, not images or PDF. Above about 80,000 tokens of old text, it reads the most similar and most recent parts. If the small model fails, it falls back to a strict word search and the page says so.
-- The automated tests use simulated servers. They check the app, not the quality of the models.
+- The automated tests use simulated servers. They check the app, not the quality of the models. **This first version has not been tried with real API keys yet**, so the accuracy of the recall search has not been measured.
 
 ## 📉 What compressing earlier saves
 
@@ -104,6 +104,7 @@ Created by [NEOWORLD-maker](https://github.com/NEOWORLD-maker). Released under t
 - 🧠 **Memoria:** te propone qué recordar y solo guarda lo que apruebas. También puede guardar sola o estar apagada. Puedes corregir o borrar cada recuerdo.
 - 🗜️ **Contexto:** a partir de 30.000 tokens (ajustable), comprime lo antiguo en un resumen. El chat completo sigue guardado.
 - 🔭 **Búsqueda por significado en lo antiguo:** si preguntas por algo ya comprimido, un modelo barato lee la parte antigua y elige los fragmentos que de verdad hacen falta, aunque uses otras palabras. Debe copiar una cita literal de cada uno y NeoChat comprueba que existe; si no, lo descarta. La cita demuestra que el texto es real, no que sea la mejor elección: con `python comprobar_buscador.py` (en Windows, `.\NeoChat.bat comprobar`) puedes medir sus aciertos con tu key.
+- ⚠️ **Primera versión:** las pruebas automáticas usan servidores simulados; todavía no se ha probado con API keys reales.
 - 💶 **Gasto:** coste estimado de cada respuesta, un tope por chat que fijas tú y un aviso cada cierta cantidad.
 - 📎 **Archivos e internet:** lee imágenes, PDF, TXT, MD y CSV; crea Word, Excel, PowerPoint y PDF; busca en internet con fuentes.
 - 🧬 **Fusionar chats:** junta dos conversaciones en una nueva.
