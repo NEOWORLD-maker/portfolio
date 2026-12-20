@@ -11,6 +11,7 @@ import json
 
 import openai
 
+import contexto
 import modelos
 
 DOCS_NOTE = ("\n\nPara crear archivos usa la herramienta de código (python-docx, openpyxl, python-pptx o "
@@ -64,7 +65,7 @@ def _fetch_files(client, cid: str) -> list:
     return out
 
 
-def stream(client, model, system, turns, *, web, docs, effort, max_tokens, max_cost, cancel):
+def stream(client, model, system, turns, *, web, docs, effort, max_tokens, max_cost, cancel, max_tool_calls=12):
     spent, stop, error, cid, files, sources = 0.0, "ok", None, None, [], {}
     chars, finished, s = 0, False, None
     try:
@@ -79,9 +80,11 @@ def stream(client, model, system, turns, *, web, docs, effort, max_tokens, max_c
         s = client.responses.create(
             model=model, instructions=system + (DOCS_NOTE if docs else ""), input=_input(turns),
             reasoning={"effort": effort}, max_output_tokens=max_tokens, store=False, stream=True,
-            prompt_cache_key="neochat", **({"tools": tools, "max_tool_calls": 12} if tools else {}))
+            prompt_cache_key="neochat", **({"tools": tools, "max_tool_calls": max_tool_calls} if tools else {}))
         for ev in s:
-            if cancel.is_set():
+            if ev.type == "response.output_item.done" and ev.item.type == "web_search_call":
+                spent += modelos.SEARCH_COST
+            if cancel.is_set() and ev.type not in ("response.completed", "response.incomplete", "response.failed"):
                 stop = "cancel"
                 break
             if ev.type in ("response.output_text.delta", "response.refusal.delta"):
@@ -93,9 +96,7 @@ def stream(client, model, system, turns, *, web, docs, effort, max_tokens, max_c
                 if label:
                     yield {"type": "status", "text": label}
             elif ev.type == "response.output_item.done":
-                if ev.item.type == "web_search_call":
-                    spent += modelos.SEARCH_COST
-                elif ev.item.type == "message":
+                if ev.item.type == "message":
                     for part in ev.item.content:
                         for a in getattr(part, "annotations", None) or []:
                             if a.type == "url_citation":
@@ -103,7 +104,9 @@ def stream(client, model, system, turns, *, web, docs, effort, max_tokens, max_c
             elif ev.type in ("response.completed", "response.incomplete"):
                 finished = True
                 spent += _cost(model, ev.response.usage)
-                if ev.type == "response.incomplete":
+                if cancel.is_set():
+                    stop = "cancel"
+                elif ev.type == "response.incomplete":
                     reason = getattr(ev.response.incomplete_details, "reason", "")
                     stop = "refusal" if reason == "content_filter" else "max"
                 break
@@ -127,9 +130,10 @@ def stream(client, model, system, turns, *, web, docs, effort, max_tokens, max_c
                 client.containers.delete(cid)   # ya tienes los archivos: no queda copia allí
             except openai.APIError:
                 pass
-    if not finished and (chars or (stop == "cancel" and s is not None)):   # cortado: coste estimado
-        size = sum(len(t["text"]) // 3 + sum(f["tokens"] for f in t.get("files", [])) for t in turns)
-        spent += modelos.cost(model, size, chars // 3)
+    if not finished and s is not None:
+        # Sin usage final solo podemos estimar el texto visible y la entrada enviada.
+        size = contexto.estimate(system + (DOCS_NOTE if docs else "")) + contexto.turns_tokens(turns)
+        spent += modelos.cost(model, size, (chars + 2) // 3)
     yield {"type": "end", "cost": spent, "model": model, "served": model, "stop": stop, "error": error,
            "files": files, "sources": [{"url": u, "title": t} for u, t in sources.items()]}
 

@@ -13,6 +13,7 @@ conversar.py: el recorrido de un mensaje, desde que lo envías hasta que se guar
   4. Mira si hay algo que recordar.
 """
 
+import json
 import logging
 import os
 import queue
@@ -110,19 +111,35 @@ class Turn:
             c["spent"] += amount
         almacen.update(self.cid, add)
 
-    def plan(self, model: str, turns: list, system: str, docs: bool, share: float = 1.0) -> dict:
+    def ask_json(self, client, model, system, prompt, schema, prefix=""):
+        """Reserva la salida máxima de las tareas internas antes de llamar al proveedor."""
+        conv = almacen.get(self.cid)
+        size = contexto.estimate(system + prefix + prompt + json.dumps(schema, ensure_ascii=False))
+        if self.job.cancel.is_set() or modelos.cost(model, 0, 3000, written=size) > conv["cap"] - conv["spent"]:
+            raise CapReached("Sin presupuesto para la tarea interna.")
+        return ENGINES[self.helper].ask_json(client, model, system, prompt, schema, prefix=prefix)
+
+    def plan(self, model: str, turns: list, system: str, docs: bool, share: float = 1.0, *, web=False) -> dict:
         """Calcula cuánto puede escribir el modelo sin pasar del tope del chat."""
         conv = almacen.get(self.cid)
         left = conv["cap"] - conv["spent"]
         size = contexto.estimate(system) + contexto.turns_tokens(turns)
         p = modelos.price(model, size)
         room = left * share - size * p["in"] * 1.25 / 1e6 - (modelos.CONTAINER_COST if docs else 0)
+        tools = {}
+        if web and modelos.provider(model) == "gpt":
+            available = room - MIN_OUTPUT * p["out"] / 1e6
+            calls = min(12, int(available / modelos.SEARCH_COST))
+            if calls < 1:
+                raise CapReached("No queda saldo para buscar en internet. Desactiva la búsqueda o sube el tope.")
+            room -= calls * modelos.SEARCH_COST
+            tools["max_tool_calls"] = calls
         tokens = min(MAX_OUTPUT_DOCS if docs else MAX_OUTPUT, int(room / p["out"] * 1e6))
         if tokens < MIN_OUTPUT:
             amount = f"{max(0.0, left):.2f}".replace(".", ",")
             raise CapReached(f"Lo que queda del tope de este chat ({amount} $) no alcanza para una respuesta "
                        f"de {modelos.MODELS[model]['name']}. Sube el tope o usa un modelo más barato.")
-        return {"max_tokens": tokens, "max_cost": left * share}
+        return {"max_tokens": tokens, "max_cost": left * share, **tools}
 
     # ── Llamada a un modelo ───────────────────────────────────────────────────
     def ask(self, model, system, turns, limits, *, who="final", web=False, docs=False, effort="medium") -> dict:
@@ -174,9 +191,12 @@ class Turn:
         r = self.ask(model, contexto.SUMMARY_SYSTEM, turns, limits, who="summary", effort="low")
         if r["stop"] == "cancel":
             raise Stop("Compresión detenida. El chat sigue como estaba.")
-        problem = self.failure(r)
-        if problem:
+        if r["stop"] != "ok":
+            problem = self.failure(r) or "el resumen quedó incompleto"
             raise Stop(f"No se ha podido comprimir el chat: {problem} El chat sigue como estaba.")
+
+        if not r["text"]:
+            raise Stop("El resumen está vacío. El chat sigue como estaba.")
 
         def apply(c):
             c["summary"] = {"text": r["text"], "count": cut}
@@ -200,7 +220,7 @@ class Turn:
         self.job.emit(type="status", text="Buscando en lo anterior", who="final")
         chunks, p = buscador.readable(chunks, last["text"], READ_CHARS), self.helper
         try:
-            found, cost = ayudantes.find(ENGINES[p], self.clients[p], modelos.HELPERS[p], chunks,
+            found, cost = ayudantes.find(self, self.clients[p], modelos.HELPERS[p], chunks,
                                          conv["messages"][-3:-1], last["text"])
             self.charge(cost)
         except Exception:     # que falle el buscador no debe dejarte sin respuesta
@@ -225,7 +245,7 @@ class Turn:
             model, effort, reason = choice["model"], choice["effort"], choice["reason"]
             docs = docs or choice["docs"]
         turns, system = contexto.conversation_turns(self.conv(), self.found), contexto.system_prompt(docs, self.memory_on)
-        limits = self.plan(model, turns, system, docs)
+        limits = self.plan(model, turns, system, docs, web=req["web"])
         self.job.emit(type="model", model=model, reason=reason, who="final")
         r = self.ask(model, system, turns, limits, web=req["web"], docs=docs, effort=effort)
         problem = self.failure(r)
@@ -239,7 +259,7 @@ class Turn:
     def route(self) -> dict:
         p = self.helper
         try:
-            choice, cost = ayudantes.choose(ENGINES[p], self.clients[p], modelos.HELPERS[p], self.conv(),
+            choice, cost = ayudantes.choose(self, self.clients[p], modelos.HELPERS[p], self.conv(),
                                             [k for k, v in self.clients.items() if v])
             self.charge(cost)
             return choice
@@ -251,7 +271,7 @@ class Turn:
     def double(self, req: dict) -> dict:
         pair = modelos.PAIRS[req["pair"]]
         turns, system = contexto.conversation_turns(self.conv(), self.found), contexto.system_prompt(False, self.memory_on)
-        limits = {p: self.plan(pair[p], turns, system, False, 0.35) for p in NAMES}
+        limits = {p: self.plan(pair[p], turns, system, False, 0.35, web=req["web"]) for p in NAMES}
         self.job.emit(type="double", models={p: pair[p] for p in NAMES})
         results = {}
 
@@ -344,8 +364,10 @@ class Turn:
             return
         p = self.helper
         try:
-            found, cost = ayudantes.remember(ENGINES[p], self.clients[p], modelos.HELPERS[p], last["text"])
+            found, cost = ayudantes.remember(self, self.clients[p], modelos.HELPERS[p], last["text"])
             self.charge(cost)
+        except CapReached:
+            return
         except Exception:     # la memoria es un extra: la respuesta ya está guardada
             log.warning("No se ha podido revisar la memoria", exc_info=True)
             return
