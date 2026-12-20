@@ -31,7 +31,7 @@ NeoChat is a local chat app that talks to **Claude and GPT** in the same convers
 
 You need [Python 3.10+](https://www.python.org/downloads/) and an API key from [Anthropic](https://platform.claude.com), [OpenAI](https://platform.openai.com/api-keys) or both. API usage is billed separately from Claude and ChatGPT subscriptions. Double mode needs both keys.
 
-**Windows:** double-click `NeoChat.bat`.
+**Windows:** double-click `NeoChat.bat`. The first time it installs its libraries in `.venv`, inside the project folder, without touching the rest of your computer.
 
 **Any system:**
 
@@ -73,7 +73,7 @@ Open http://127.0.0.1:5050 and paste your key.
 - **Costs are estimates** from public prices (December 2026). The exact bill is on each provider's website. A single answer can go slightly over the cap when it uses web search or creates files, so set a spending limit in your provider account too.
 - Two models agreeing does not prove that something is true.
 - Double mode costs and takes roughly 3 to 4 times more than one model.
-- Compression loses detail: models get a summary of the older part, and the recall search brings back what your message needs. The quote check proves that a fragment is real, **not that the model chose the best one**: it can still miss something. Run `python comprobar_buscador.py` to measure it with your key on 30 questions. The search reads old messages and text files, not images or PDF. Above about 80,000 tokens of old text, it reads the most similar and most recent parts. If the small model fails, it falls back to a strict word search and the page says so.
+- Compression loses detail: models get a summary of the older part, and the recall search brings back what your message needs. The quote check proves that a fragment is real, **not that the model chose the best one**: it can still miss something. Run `python comprobar_buscador.py` (on Windows, `.\NeoChat.bat comprobar`) to measure it with your key on 30 questions. The search reads old messages and text files, not images or PDF. Above about 80,000 tokens of old text, it reads the most similar and most recent parts. If the small model fails, it falls back to a strict word search and the page says so.
 - The automated tests use simulated servers. They check the app, not the quality of the models.
 
 ## 📉 What compressing earlier saves
@@ -103,12 +103,12 @@ Created by [NEOWORLD-maker](https://github.com/NEOWORLD-maker). Released under t
 - 💬 **Claude o GPT:** hablas con el modelo que elijas y puedes cambiar en mitad de la conversación.
 - 🧠 **Memoria:** te propone qué recordar y solo guarda lo que apruebas. También puede guardar sola o estar apagada. Puedes corregir o borrar cada recuerdo.
 - 🗜️ **Contexto:** a partir de 30.000 tokens (ajustable), comprime lo antiguo en un resumen. El chat completo sigue guardado.
-- 🔭 **Búsqueda por significado en lo antiguo:** si preguntas por algo ya comprimido, un modelo barato lee la parte antigua y elige los fragmentos que de verdad hacen falta, aunque uses otras palabras. Debe copiar una cita literal de cada uno y NeoChat comprueba que existe; si no, lo descarta. La cita demuestra que el texto es real, no que sea la mejor elección: con `python comprobar_buscador.py` puedes medir sus aciertos con tu key.
+- 🔭 **Búsqueda por significado en lo antiguo:** si preguntas por algo ya comprimido, un modelo barato lee la parte antigua y elige los fragmentos que de verdad hacen falta, aunque uses otras palabras. Debe copiar una cita literal de cada uno y NeoChat comprueba que existe; si no, lo descarta. La cita demuestra que el texto es real, no que sea la mejor elección: con `python comprobar_buscador.py` (en Windows, `.\NeoChat.bat comprobar`) puedes medir sus aciertos con tu key.
 - 💶 **Gasto:** coste estimado de cada respuesta, un tope por chat que fijas tú y un aviso cada cierta cantidad.
 - 📎 **Archivos e internet:** lee imágenes, PDF, TXT, MD y CSV; crea Word, Excel, PowerPoint y PDF; busca en internet con fuentes.
 - 🧬 **Fusionar chats:** junta dos conversaciones en una nueva.
 
-**Cómo usarlo:** en Windows, doble clic en `NeoChat.bat`. En otros sistemas, `pip install -r requirements.txt` y `python server.py`. Abre http://127.0.0.1:5050 y pega tu API key de Anthropic, de OpenAI o las dos. Para verlo sin key y sin gastar: `python pruebas.py --demo`.
+**Cómo usarlo:** en Windows, doble clic en `NeoChat.bat` (instala sus librerías en `.venv`, dentro del proyecto). En otros sistemas, `pip install -r requirements.txt` y `python server.py`. Abre http://127.0.0.1:5050 y pega tu API key de Anthropic, de OpenAI o las dos. Para verlo sin key y sin gastar: `python pruebas.py --demo`.
 
 **Privacidad:** los chats, la memoria y los archivos se guardan solo en tu ordenador, sin cifrar. Lo que escribes se envía al proveedor que responde; en el chat doble, o si cambias de modelo, **los dos ven la conversación**.
 
