@@ -1277,7 +1277,11 @@ Devuelve ÚNICAMENTE el JSON. Sin texto antes ni después. Sin bloques de códig
   const engineReady = name => name === 'claude' ? (appStatus.has_key && appStatus.provisioned) : appStatus.gpt_ready;
 
   async function refreshStatus() {
+    const previousNotice = appStatus?.sync_notice;
     appStatus = await (await fetch('/status')).json();
+    if (appStatus.sync_notice && appStatus.sync_notice !== previousNotice) {
+      toast(appStatus.sync_notice, 8000);
+    }
     document.getElementById('tabClaude').innerHTML = 'Claude' + (engineReady('claude') ? '' : '<span class="dot-off"></span>');
     document.getElementById('tabGpt').innerHTML    = 'GPT'    + (engineReady('gpt')    ? '' : '<span class="dot-off"></span>');
   }

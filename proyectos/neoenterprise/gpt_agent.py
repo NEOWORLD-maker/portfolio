@@ -28,18 +28,7 @@ MODEL_COMPLEX = config.read_setting("OPENAI_MODEL_COMPLEX", "gpt-6.3-astra")
 MODEL_FAST = config.read_setting("OPENAI_MODEL_FAST", "gpt-6.2-sol")
 EFFORT = {"opus": "high", "sonnet": "medium"}
 
-# Precio en dólares por millón de tokens (entrada, salida), para el tope de gasto.
-# Si usas otro modelo, añade sus precios aquí; sin precio se usa el del modelo potente.
-PRICES = {
-    "gpt-6.3-astra": (8.00, 40.00),
-    "gpt-6.2-sol":   (2.00, 10.00),
-    "gpt-6.1-terra": (1.00, 5.00),
-    "gpt-6-luna":    (0.10, 0.50),
-}
-WEB_SEARCH_COST = 0.01       # 10 $ por 1.000 búsquedas
-CONTAINER_COST = 0.03        # contenedor de 1 GB por sesión de 20 minutos
-MAX_OUTPUT_TOKENS = 32000
-MAX_TOOL_CALLS = 20
+from presupuesto import CONTAINER_COST, PRICES, WEB_SEARCH_COST, plan
 
 # El prompt es el mismo; solo cambia dónde se guardan los documentos.
 SYSTEM_PROMPT = agents.SYSTEM_PROMPT.replace("/mnt/session/uploads/", "/mnt/data/").replace(
@@ -50,6 +39,7 @@ SYSTEM_PROMPT = agents.SYSTEM_PROMPT.replace("/mnt/session/uploads/", "/mnt/data
 
 _sessions: dict[str, dict] = {}
 _lock = threading.Lock()
+_active = set()
 
 
 def available() -> bool:
@@ -108,11 +98,14 @@ def restore_session(sid: str, state) -> bool:
     if model not in models().values() and model not in PRICES:
         return False
     with _lock:
+        if sid in _sessions:
+            return True
         _sessions[sid] = {
             "model": model,
             "effort": state.get("effort") if state.get("effort") in EFFORT.values() else "medium",
             "previous_response_id": state.get("previous_response_id") if isinstance(state.get("previous_response_id"), str) else None,
             "container_id": state.get("container_id") if isinstance(state.get("container_id"), str) else None,
+            "context_tokens": int(state.get("context_tokens") or 0),
             "spent": float(state.get("spent") or 0),
         }
     return True
@@ -122,7 +115,7 @@ def is_gpt_session(sid: str) -> bool:
     return sid.startswith("gpt_")
 
 
-def _container(client, s: dict) -> str:
+def _existing_container(client, s: dict) -> str | None:
     """Reutiliza el contenedor de la conversación; si caducó (20 min sin uso), crea otro."""
     cid = s["container_id"]
     if cid:
@@ -131,6 +124,10 @@ def _container(client, s: dict) -> str:
                 return cid
         except Exception:
             pass
+    return None
+
+
+def _create_container(client, s: dict) -> str:
     # Sin internet: el código que escribe GPT no puede enviar tus datos a ningún sitio.
     # Caduca a los 20 min sin uso (mínimo de OpenAI), así no queda nada guardado.
     cid = client.containers.create(
@@ -177,6 +174,28 @@ def _content(message: str, files: list, paths: list) -> list:
 
 def stream_chat(client, sid: str, message: str, files: list, budget_usd: float):
     """Genera eventos {'type': 'text'|'tool_use'|'done'|'error', ...} como el motor de Claude."""
+    with _lock:
+        busy = sid in _active
+        if not busy:
+            _active.add(sid)
+    if busy:
+        yield {"type": "error", "message": "Espera a que termine la respuesta anterior."}
+        return
+    terminal = None
+    try:
+        for event in _stream_chat(client, sid, message, files, budget_usd):
+            if event["type"] in ("done", "error"):
+                terminal = event
+            else:
+                yield event
+    finally:
+        with _lock:
+            _active.discard(sid)
+    if terminal:
+        yield terminal
+
+
+def _stream_chat(client, sid, message, files, budget_usd):
     s = _sessions.get(sid)
     if s is None:
         yield {"type": "error", "message": "La conversación ha caducado. Pulsa «+ Nueva conversación»."}
@@ -187,7 +206,14 @@ def stream_chat(client, sid: str, message: str, files: list, budget_usd: float):
                "Abre una sesión nueva o sube NEOENTERPRISE_BUDGET_USD en el .env."}
         return
 
-    cid = _container(client, s)
+    cid = _existing_container(client, s)
+    try:
+        limits = plan(s, budget_usd, SYSTEM_PROMPT, message, files, cid is None)
+    except ValueError as exc:
+        yield {"type": "error", "message": str(exc)}
+        return
+    if cid is None:
+        cid = _create_container(client, s)
     paths = _attach_to_container(client, cid, files)
     stream = client.responses.create(
         model=s["model"],
@@ -200,40 +226,54 @@ def stream_chat(client, sid: str, message: str, files: list, budget_usd: float):
             {"type": "code_interpreter", "container": cid},
         ],
         reasoning={"effort": s["effort"]},
-        max_output_tokens=MAX_OUTPUT_TOKENS,
-        max_tool_calls=MAX_TOOL_CALLS,      # evita bucles de búsquedas que disparen el gasto
+        max_output_tokens=limits.tokens,
+        max_tool_calls=limits.calls,      # evita bucles de búsquedas que disparen el gasto
         prompt_cache_key="neoenterprise",   # reutiliza la caché del prompt: más barato y rápido
         stream=True,
     )
 
-    for event in stream:
-        etype = event.type
-        if etype == "response.output_text.delta":
-            yield {"type": "text", "text": event.delta}
-        elif etype == "response.output_item.done":
-            item = event.item
-            if item.type == "web_search_call":
-                s["spent"] += WEB_SEARCH_COST
-                query = getattr(getattr(item, "action", None), "query", "") or ""
-                yield {"type": "tool_use", "name": "web_search", "input": {"query": query}}
-            elif item.type == "code_interpreter_call":
-                yield {"type": "tool_use", "name": "bash", "input": {}}
-        elif etype in ("response.completed", "response.incomplete"):
-            resp = event.response
-            s["previous_response_id"] = resp.id
-            _charge(s, resp.usage)
-            if etype == "response.incomplete":
-                yield {"type": "text", "text": "\n\n*(Respuesta cortada por longitud. Pídeme que continúe.)*"}
-            yield {"type": "done"}
-            return
-        elif etype == "response.failed":
-            err = getattr(event.response, "error", None)
-            yield {"type": "error", "message": getattr(err, "message", None) or "OpenAI no pudo completar la respuesta."}
-            return
-        elif etype == "error":
-            yield {"type": "error", "message": event.message}
-            return
-    yield {"type": "error", "message": "La conexión con OpenAI se cortó antes de terminar. Vuelve a intentarlo."}
+    chars, usage = 0, None
+    try:
+        for event in stream:
+            etype = event.type
+            if etype == "response.output_text.delta":
+                chars += len(event.delta)
+                yield {"type": "text", "text": event.delta}
+            elif etype == "response.output_item.done":
+                item = event.item
+                if item.type == "web_search_call":
+                    s["spent"] += WEB_SEARCH_COST
+                    query = getattr(getattr(item, "action", None), "query", "") or ""
+                    yield {"type": "tool_use", "name": "web_search", "input": {"query": query}}
+                elif item.type == "code_interpreter_call":
+                    yield {"type": "tool_use", "name": "bash", "input": {}}
+            elif etype in ("response.completed", "response.incomplete"):
+                resp = event.response
+                s["previous_response_id"] = resp.id
+                usage = resp.usage
+                s["context_tokens"] = (usage.input_tokens + usage.output_tokens if usage else
+                                       limits.estimated_input + (chars + 2) // 3)
+                if etype == "response.incomplete":
+                    yield {"type": "text", "text": "\n\n*(Respuesta cortada por longitud. Pídeme que continúe.)*"}
+                yield {"type": "done"}
+                return
+            elif etype == "response.failed":
+                usage = getattr(event.response, "usage", None)
+                err = getattr(event.response, "error", None)
+                yield {"type": "error", "message": getattr(err, "message", None) or "OpenAI no pudo completar la respuesta."}
+                return
+            elif etype == "error":
+                yield {"type": "error", "message": event.message}
+                return
+        yield {"type": "error", "message": "La conexión con OpenAI se cortó antes de terminar. Vuelve a intentarlo."}
+    finally:
+        if usage is not None:
+            _charge(s, usage)
+        else:
+            price_in, price_out = PRICES.get(s["model"], PRICES["gpt-6.3-astra"])
+            s["spent"] += (limits.estimated_input * price_in + ((chars + 2) // 3) * price_out) / 1_000_000
+        if hasattr(stream, "close"):
+            stream.close()
 
 
 def _charge(s: dict, usage) -> None:

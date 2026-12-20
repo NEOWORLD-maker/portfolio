@@ -48,10 +48,17 @@ svg text{fill:var(--suave);font:11px var(--cuerpo)}
 .vacio{padding:24px;text-align:center;color:var(--suave);border:1px dashed var(--borde);border-radius:var(--r)}
 footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
 @media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
+.aviso-miles{display:block;white-space:normal;min-width:9em;font-weight:600}
+input[aria-invalid="true"]{outline:2px solid var(--error,#b42318)}
+.datos-invalidos :is(#res,#graf,#ranking,#plan,#eval,#sens){display:none!important}
+.datos-invalidos #tabla td strong,.datos-invalidos #tabla td:nth-last-child(2):not(:has(input,select)){visibility:hidden}
+#error-numero{color:var(--error,#b42318);font-weight:bold}
 </style></head><body>
 <header class="cab"><div class="in"><div><small><a href="../index.html">Herramientas NEOSKILLS</a></small><h1>Unidad económica</h1><p>Cuánto vale un cliente, cuánto cuesta conseguirlo, en cuánto lo recuperas y cuántos necesitas para cubrir costes.</p></div>
 <div class="acciones" id="acciones-cab"></div></div></header>
-<main><div class="rej">
+<main>
+<p class="nota">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
+<p id="error-numero" role="alert" hidden>Corrige las cifras marcadas para ver o exportar los resultados.</p><div class="rej">
 <section class="panel" aria-labelledby="t-datos"><h2 id="t-datos">Tus datos</h2>
 <div class="campo"><label for="ticket">Ticket medio por compra (€, sin IVA)</label><input class="num" id="ticket" inputmode="decimal"></div>
 <div class="campo"><label for="margen">Margen bruto (%)</label><input class="num" id="margen" inputmode="decimal"><span class="ayuda">Lo que queda tras coste del producto, envío, comisiones de pago y devoluciones.</span></div>
@@ -70,7 +77,23 @@ footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-
 const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
 const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
 const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d})+' %':'—';
-const num=v=>{if(typeof v==='number')return v;const s=String(v??'').trim().replace(/\s|€|%/g,'');if(!s)return NaN;const t=s.includes(',')?s.replace(/\./g,'').replace(',','.'):s;return parseFloat(t)};
+// Formato español por defecto. Un punto entre grupos de tres indica miles.
+function num(value){
+  if(typeof value==='number') return Number.isFinite(value)?value:NaN;
+  let s=String(value??'').trim().replace(/\s*[€%]$/,'').trim();
+  if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/.test(s)){
+    s=s.replace(/[ \u00a0\u202f]/g,'');
+  }
+  if(/^[+-]?[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?$/.test(s)){
+    s=s.replace(/\./g,'').replace(',','.');
+  }else if(/^[+-]?[1-9]\d{0,2}(?:,\d{3})+\.\d+$/.test(s)){
+    s=s.replace(/,/g,'');
+  }else if(/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(s)){
+    s=s.replace(',','.');
+  }else return NaN;
+  const n=Number(s);
+  return Number.isFinite(n)?n:NaN;
+}
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
@@ -104,4 +127,45 @@ function pintar(){const d=leer();guardar(K,d);const r=calc(d),ok=[r.t,r.m,r.f,r.
 campos.forEach(c=>$('#'+c).addEventListener('input',pintar));
 $('#ej').onclick=()=>{poner(EJ);pintar()};$('#limpiar').onclick=()=>{poner({});pintar()};
 poner(cargar(K)||EJ);pintar();
+
+// Validar también las filas regeneradas y los valores restaurados del navegador.
+function validarNumeros(){
+  let error=false;
+  for(const field of document.querySelectorAll('input.num')){
+    const invalid=field.value.trim()!=='' && !Number.isFinite(num(field.value));
+    field.setAttribute('aria-invalid',String(invalid));
+    field.setCustomValidity(invalid?'Revisa el formato del número.':'');
+    // Muestra la interpretación junto al campo sin modificar el texto introducido.
+    const ambiguous=!invalid && /^[+-]?[1-9]\d{0,2}\.\d{3}\s*[€%]?$/.test(field.value.trim());
+    let hint=field.nextElementSibling;
+    if(!hint?.classList.contains('aviso-miles')) hint=null;
+    if(ambiguous){
+      if(!hint){
+        hint=document.createElement('small');
+        hint.className='aviso-miles';
+        hint.setAttribute('role','status');
+        field.after(hint);
+      }
+      const message='Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
+      if(hint.textContent!==message) hint.textContent=message;
+    }else if(hint) hint.remove();
+    error ||= invalid;
+  }
+  document.body.classList.toggle('datos-invalidos',error);
+  document.getElementById('error-numero').hidden=!error;
+  for(const button of document.querySelectorAll('#copiar,#csv')){
+    if(error && !button.disabled){
+      button.dataset.bloqueado='1';
+      button.disabled=true;
+    }else if(!error && button.dataset.bloqueado){
+      delete button.dataset.bloqueado;
+      button.disabled=false;
+    }
+  }
+  return !error;
+}
+for(const event of ['input','change','click','reset']){
+  document.addEventListener(event,()=>queueMicrotask(validarNumeros),true);
+}
+validarNumeros();
 </script></body></html>

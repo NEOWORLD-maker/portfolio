@@ -26,7 +26,7 @@ NeoEnterprise is a web app that turns Claude **or GPT** into a startup consultan
 | 🧠 **Smart model routing** | Each message is classified automatically: complex tasks (business plans, financial models, funding research) go to the powerful model (**Claude Opus** or the flagship GPT); quick questions go to the fast one (**Claude Sonnet** or a lighter GPT) to save cost. The user can also choose manually. |
 | 📄 **Real documents** | Claude uses Anthropic's **docx, xlsx, pptx and pdf Skills**; GPT writes them with OpenAI's **Code Interpreter**. Either way they appear in a side panel, ready to download. |
 | 🔎 **Live web research** | Searches official sources (ENISA, CDTI, Kit Digital, Horizon Europe, EIC…) before answering about grants and funding. |
-| ⚡ **Streaming responses** | Server-Sent Events with automatic keep-alive, so long document generations never drop the connection. |
+| ⚡ **Streaming responses** | Server-Sent Events with automatic keep-alive, to reduce idle timeouts during document generation. |
 | 📎 **File uploads** | Attach PDF, Word, Excel, PowerPoint, CSV, text or images. Only these types are accepted; for Claude, Office files are mounted read-only in the cloud sandbox. |
 | 💾 **Persistent memory** | Saves a summary of each project (phase, decisions, next steps) and greets you where you left off. |
 | 🔑 **Plug and play** | No config files to edit: on first launch the web asks for your API key (Anthropic, OpenAI or both), checks it, saves it locally and creates the agents for you. |
@@ -51,6 +51,9 @@ flowchart LR
 | `server.py` | Flask server: first-run setup, routing, sessions, streaming, uploads/downloads, memory |
 | `agents.py` | **Single source of truth** for the consultant: prompt, models, tools and skills |
 | `gpt_agent.py` | GPT engine: same prompt, OpenAI web search + Code Interpreter, spending cap |
+| `presupuesto.py` | GPT pricing and per-request planning |
+| `eventos.py` | Background event delivery and state persistence |
+| `documentos.py` | Basic PDF and Office structure checks before download |
 | `historial.py` | Local conversation history and the merge prompt |
 | `chat.html` | Single-file web interface (setup wizard, model selector, files panel) |
 | `config.py` | Loads, validates and saves the API keys in `.env` |
@@ -80,15 +83,15 @@ To customise the consultant, edit `agents.py` and run `python update_agents.py`.
 
 ## 🔒 Privacy and cost
 
-- **Your computer stays untouched.** The agent runs in Anthropic's cloud sandbox, not on your machine. Locally the app only writes `.env`, `neoenterprise_ids.json`, `memoria.json` and `conversaciones.json` (the text of your chats, so you can reopen and merge them; delete chats from the sidebar or delete the file). Executables and macro-enabled documents are never offered for download.
-- **What leaves your computer:** your messages, the files you attach and your saved project memory are sent to the provider of the tab you use (Anthropic or OpenAI), never to both. Claude sessions stay in your Anthropic account until you delete them; OpenAI keeps responses for 30 days by default. The agent also browses the public web to research.
+- **Local data.** The selected provider processes requests remotely. Local files include `.env`, `neoenterprise_ids.json`, `memoria.json` and `conversaciones.json` (the text of your chats, so you can reopen and merge them; delete chats from the sidebar or delete the file). Executables and macro-enabled documents are never offered for download.
+- **What leaves your computer:** your messages, the files you attach and your saved project memory are sent to the provider of the tab you use (Anthropic or OpenAI), including both source transcripts when you merge chats across providers. Claude sessions stay in your Anthropic account until you delete them; OpenAI keeps responses for 30 days by default. The agent also browses the public web to research.
 - **Each key goes only to its own provider** and lives only in your local `.env`.
 - **No internet for generated code:** GPT's Code Interpreter container is created with networking disabled and expires after 20 minutes of inactivity, so code it writes cannot send your files anywhere.
-- **Nothing dangerous reaches your PC:** only documents and images can be uploaded or downloaded (allow-list: Office, PDF, CSV, text, images). Executables, macro files, HTML, SVG and ZIP are refused. Downloads are served from memory and leave no copies in temp folders.
+- **File type filters:** only documents and images can be uploaded or downloaded (allow-list: Office, PDF, CSV, text, images). Executables, macro files, HTML, SVG and ZIP are refused. Temporary downloads are removed after processing. Review files before opening them.
 - **Hardened web page:** strict Content-Security-Policy (no external images, frames or forms), agent replies sanitised with DOMPurify, links open in a new tab without referrer, requests from other websites rejected (Host, Origin and Sec-Fetch-Site checks).
 - **You stay in control:** in the Claude tab, writing files, running code and opening web pages use Anthropic's `auto` permission mode. Dangerous calls are blocked, and doubtful ones show *Allow / Deny* buttons in the chat.
 - **Private research mode:** set `NEOENTERPRISE_RED=oficial` in `.env` and the Claude agent can only reach official public sources (ENISA, CDTI, BOE, europa.eu…), so even a manipulated page could not send your data anywhere else.
-- **Spending cap:** each conversation stops at **$3** by default (`NEOENTERPRISE_BUDGET_USD` in `.env`, `0` = no cap). Claude enforces it server-side; for GPT the app estimates the cost from list prices and stops the chat when it reaches the cap. Quick questions go to the cheaper model automatically.
+- **Budget:** `$3` per chat by default (`NEOENTERPRISE_BUDGET_USD`, `0` disables the limit). Claude uses the provider budget. GPT estimates prior context, input and attachments, then limits tool calls and output before creating a container. Actual charges can exceed estimates, especially for files, search results and interrupted streams. The previous context is reserved at full input price without a cache discount. Only new estimated input includes a 25% margin. Long conversations can therefore stop early. Add custom GPT rates in `presupuesto.py`.
 
 ## 🧭 How it was built
 
@@ -111,13 +114,15 @@ Created by [NEOWORLD-maker](https://github.com/NEOWORLD-maker). Released under t
 - 🧠 **Enrutado inteligente:** las tareas complejas van al modelo potente y las rápidas al ligero para ahorrar coste.
 - 📄 **Documentos reales** en Word, Excel, PowerPoint y PDF (Skills de Anthropic en Claude, Code Interpreter en GPT).
 - 🔎 **Búsqueda en fuentes oficiales** de ayudas y subvenciones (ENISA, CDTI, Kit Digital, Horizon Europe…).
-- ⚡ **Respuestas en tiempo real** que no se cortan aunque el documento tarde en generarse.
+- ⚡ **Respuestas en tiempo real** con señales periódicas para reducir los cortes por inactividad.
 - 💾 **Memoria de proyectos:** recuerda en qué punto estabas y te propone continuar.
 - 🔑 **Listo para usar:** la primera vez la web te pide tu API key (de Anthropic, de OpenAI o ambas), la comprueba y lo configura todo.
 - 🛡️ **Seguro:** las claves solo viven en un `.env` local, la app solo funciona en tu ordenador y limpia todo lo que muestra. En Claude, las acciones dudosas te piden permiso con los botones *Permitir / Denegar*, y con `NEOENTERPRISE_RED=oficial` el agente solo puede visitar fuentes oficiales.
 
-**Privacidad y coste:** el agente trabaja en la nube del proveedor y nunca toca tu ordenador. Tus mensajes y archivos se envían solo al proveedor de la pestaña que uses (Anthropic u OpenAI). Cada key va únicamente a su proveedor. Cada conversación tiene un tope de gasto (3 $ por defecto).
+**Privacidad y coste:** el agente trabaja en la nube del proveedor y nunca toca tu ordenador. Tus mensajes y archivos se envían solo al proveedor de la pestaña que uses (Anthropic u OpenAI). Cada key va únicamente a su proveedor. Al fusionar chats se envía el texto de ambos al proveedor seleccionado. El presupuesto predeterminado es de 3 $ por conversación. GPT estima el gasto y ajusta herramientas y salida antes de responder. El coste real puede ser superior, especialmente con adjuntos, búsquedas o cortes. El contexto previo se reserva a precio de entrada completo, sin presuponer descuentos de caché. Solo la entrada nueva estimada lleva un margen del 25 %. Los chats largos pueden detenerse antes de agotar el saldo real. Añade las tarifas de modelos personalizados en `presupuesto.py`.
 
 **Cómo usarlo:** `pip install -r requirements.txt` y `python server.py` (o doble clic en `NeoEnterprise.bat` en Windows). Abre la web, pega tu API key de Anthropic, de OpenAI o las dos, y listo. Para comprobar el chat de GPT con tu key de verdad: `python comprobar_gpt.py` (cuesta unos céntimos y pregunta antes). Para cambiar el comportamiento del consultor, edita `agents.py` y ejecuta `python update_agents.py`.
 
 **Autoría y licencia:** creado por [NEOWORLD-maker](https://github.com/NEOWORLD-maker), con licencia [MIT](LICENSE). Puedes usarlo, modificarlo y compartirlo **conservando el aviso de autoría**.
+
+[Pruebas locales y alcance de las comprobaciones](../../docs/comprobaciones.md)
