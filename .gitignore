@@ -22,6 +22,9 @@ config.local.*
 id_rsa*
 id_ed25519*
 *.ovpn
+*.har
+cookies*.txt
+*.session
 .npmrc
 .pypirc
 .netrc
@@ -43,9 +46,16 @@ datos/
 private/
 privado/
 
-# --- Configuración local de Claude y editores ---
+# --- Configuración local de Claude, GPT y otros agentes ---
 .claude/
 CLAUDE.local.md
+AGENTS.local.md
+.codex/
+.openai/
+.gemini/
+.aider*
+.continue/
+.windsurf/
 .vscode/
 .idea/
 .cursor/

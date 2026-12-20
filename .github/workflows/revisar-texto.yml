@@ -1,0 +1,55 @@
+# Revisa el TEXTO que se escribe en GitHub (títulos, descripciones, revisiones
+# y comentarios de PR e issues) en busca de claves y datos privados.
+# Así se cubre lo que el pre-commit y Gitleaks no ven: lo que escriben
+# personas y agentes (Claude, GPT) fuera del código.
+#
+# Si encuentra algo, la comprobación sale en rojo e indica solo el campo y la
+# línea, nunca el valor. Qué hacer entonces: ver SECURITY.md.
+name: Revisión del texto de PR y comentarios
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  texto:
+    name: Buscar datos sensibles en el texto
+    runs-on: ubuntu-latest
+    steps:
+      # Siempre el escáner de la rama principal: una PR no puede debilitarlo
+      # para su propia revisión.
+      - name: Descargar el escáner de main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .githooks
+
+      - name: Revisar el texto
+        env:
+          # El texto llega por variables de entorno, nunca dentro del script.
+          TITULO: ${{ github.event.pull_request.title || github.event.issue.title }}
+          DESCRIPCION: ${{ github.event.pull_request.body || github.event.issue.body }}
+          REVISION: ${{ github.event.review.body }}
+          COMENTARIO: ${{ github.event.comment.body }}
+          AUTOR: ${{ github.event.comment.user.login || github.event.review.user.login || github.event.sender.login }}
+        run: |
+          dir="$RUNNER_TEMP/texto"
+          mkdir -p "$dir"
+          printf '%s\n' "$TITULO"      > "$dir/titulo"
+          printf '%s\n' "$DESCRIPCION" > "$dir/descripcion"
+          printf '%s\n' "$REVISION"    > "$dir/revision"
+          printf '%s\n' "$COMENTARIO"  > "$dir/comentario"
+          echo "Texto escrito por: $AUTOR"
+          cd "$dir"
+          bash "$GITHUB_WORKSPACE/.githooks/check-sensitive.sh" --text titulo descripcion revision comentario

@@ -45,6 +45,8 @@ This repository is built so that **nothing private can be published by mistake**
 | 🔎 Automatic scan | Every change is scanned with [Gitleaks](https://github.com/gitleaks/gitleaks), plus a **weekly** review |
 | 🛡️ GitHub protection | Secret scanning and push protection are enabled |
 | 🔄 Dependabot | Weekly security updates for the tools used |
+| 💬 PR text check | PR titles, descriptions, reviews and comments are scanned too |
+| 🤝 Rules for AI agents | Claude and GPT follow [AGENTS.md](AGENTS.md): no private data, only the owner merges |
 
 More details in [SECURITY.md](SECURITY.md).
 
@@ -66,6 +68,8 @@ Colección en crecimiento de **proyectos de IA, Claude Skills y automatizaciones
 | 📚 [`docs/`](docs/) | Guías y documentación | 🚧 Próximamente |
 
 **Seguridad:** este repositorio está diseñado para que no se pueda publicar nada privado por error (claves, contraseñas, IP, rutas personales ni correos). Más información en [SECURITY.md](SECURITY.md).
+
+**Colaboración:** Claude y GPT trabajan aquí con reglas estrictas ([AGENTS.md](AGENTS.md) y [CONTRIBUTING.md](CONTRIBUTING.md)): nada privado en código ni comentarios, sus revisiones son sugerencias y solo el propietario fusiona.
 
 **Autoría y licencia:** creado por [NEOWORLD-maker](https://github.com/NEOWORLD-maker), con licencia [MIT](LICENSE). Puedes usarlo, modificarlo y compartirlo **conservando el aviso de autoría**.
 
