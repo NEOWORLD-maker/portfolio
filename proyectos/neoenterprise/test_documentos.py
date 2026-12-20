@@ -32,3 +32,12 @@ class Documentos(unittest.TestCase):
             self.assertTrue(comprobar(archivo))
         archivo.write_bytes(b"%PDF-1.7\n%%EOF")
         self.assertIsNone(comprobar(archivo))
+
+    def test_pdf_relleno(self):
+        archivo = self.ruta / "relleno.pdf"
+        for cantidad in (1025, 4094, 16384):
+            relleno = b" " * cantidad
+            archivo.write_bytes(b"%PDF-1.7\n%%EOF" + relleno)
+            self.assertIsNone(comprobar(archivo))
+            archivo.write_bytes(b"%PDF-1.7\n" + relleno)
+            self.assertTrue(comprobar(archivo))

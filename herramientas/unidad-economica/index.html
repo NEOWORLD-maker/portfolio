@@ -48,6 +48,7 @@ svg text{fill:var(--suave);font:11px var(--cuerpo)}
 .vacio{padding:24px;text-align:center;color:var(--suave);border:1px dashed var(--borde);border-radius:var(--r)}
 footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
 @media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
+.aviso-miles{display:block;white-space:normal;min-width:9em;font-weight:600}
 input[aria-invalid="true"]{outline:2px solid var(--error,#b42318)}
 .datos-invalidos :is(#res,#graf,#ranking,#plan,#eval,#sens){display:none!important}
 .datos-invalidos #tabla td strong,.datos-invalidos #tabla td:nth-last-child(2):not(:has(input,select)){visibility:hidden}
@@ -134,6 +135,20 @@ function validarNumeros(){
     const invalid=field.value.trim()!=='' && !Number.isFinite(num(field.value));
     field.setAttribute('aria-invalid',String(invalid));
     field.setCustomValidity(invalid?'Revisa el formato del número.':'');
+    // Muestra la interpretación junto al campo sin modificar el texto introducido.
+    const ambiguous=!invalid && /^[+-]?[1-9]\d{0,2}\.\d{3}\s*[€%]?$/.test(field.value.trim());
+    let hint=field.nextElementSibling;
+    if(!hint?.classList.contains('aviso-miles')) hint=null;
+    if(ambiguous){
+      if(!hint){
+        hint=document.createElement('small');
+        hint.className='aviso-miles';
+        hint.setAttribute('role','status');
+        field.after(hint);
+      }
+      const message='Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
+      if(hint.textContent!==message) hint.textContent=message;
+    }else if(hint) hint.remove();
     error ||= invalid;
   }
   document.body.classList.toggle('datos-invalidos',error);

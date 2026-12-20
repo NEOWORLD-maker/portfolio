@@ -5,7 +5,6 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-A78BFA?style=flat-square" alt="License: MIT"></a>
   <a href="https://github.com/NEOWORLD-maker/portfolio/actions/workflows/secret-scan.yml"><img src="https://img.shields.io/github/actions/workflow/status/NEOWORLD-maker/portfolio/secret-scan.yml?branch=main&label=security%20scan&style=flat-square" alt="Security scan"></a>
-
   <img src="https://img.shields.io/badge/powered%20by-Claude-D97757?style=flat-square&logo=anthropic&logoColor=white" alt="Powered by Claude">
 </p>
 
@@ -46,7 +45,7 @@ These checks reduce the risk of publishing sensitive information. Review the sta
 | 🚫 `.gitignore` | Excludes matching untracked files from ordinary Git staging |
 | 🛑 Pre-commit check | When installed, checks for patterns such as keys, passwords, IP addresses, personal paths or emails |
 | 🔎 Automatic scan | Every change is scanned with [Gitleaks](https://github.com/gitleaks/gitleaks), plus a **weekly** review |
-| 🛡️ GitHub protection | Check secret scanning and push protection in repository settings |
+| 🛡️ GitHub protection | Secret scanning and push protection are enabled (see [SECURITY.md](SECURITY.md)) |
 | 🔄 Dependabot | Weekly security updates for the tools used |
 | 💬 PR text check | PR titles, descriptions, reviews and comments are scanned too |
 | 🤝 Rules for AI agents | Claude and GPT follow [AGENTS.md](AGENTS.md): no private data, only the owner merges |

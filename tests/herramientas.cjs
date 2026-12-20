@@ -26,7 +26,9 @@ for(const path of tools){
   }
   const input={value:'12abc',setAttribute(){},setCustomValidity(v){this.error=v}};
   const button={dataset:{}}, alert={};
-  const document={querySelectorAll:s=>s==='input.num'?[input]:[button],
+  input.after=element=>{input.nextElementSibling=element};
+  const document={createElement:()=>({classList:{contains:()=>true},setAttribute(){},
+      remove(){input.nextElementSibling=null}}),querySelectorAll:s=>s==='input.num'?[input]:[button],
     getElementById:()=>alert,body:{classList:{toggle(){}}}};
   const validate = vm.runInNewContext(js.match(/function validarNumeros\(\)\{[\s\S]*?\n\}/)[0]
     +';validarNumeros',{document,num});
@@ -34,6 +36,13 @@ for(const path of tools){
   assert.ok(button.disabled && input.error && !alert.hidden);
   input.value='1.500';
   assert.ok(validate() && !button.disabled && !input.error && alert.hidden);
+  assert.match(input.nextElementSibling.textContent,/1500/);
+  input.value='1.125%';
+  validate();
+  assert.match(input.nextElementSibling.textContent,/1125/);
+  input.value='0.125';
+  validate();
+  assert.equal(input.nextElementSibling,null);
   if(path.includes('tesoreria')){
     const st={saldo:'1.500',filas:[{t:'c',v:['1,500.00']},{t:'p',v:['500,50']}]};
     const calc=vm.runInNewContext(js.match(/^function calc\(\).*$/m)[0]+';calc',

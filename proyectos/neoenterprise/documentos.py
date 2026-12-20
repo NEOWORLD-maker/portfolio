@@ -5,6 +5,20 @@ from zipfile import BadZipFile, ZipFile
 PARTES = {".xlsx": "xl/workbook.xml", ".docx": "word/document.xml", ".pptx": "ppt/presentation.xml"}
 
 
+def _fin_pdf(f, tam):
+    # Ignora el relleno en bloques de tamaño fijo, incluso si supera 1 KiB.
+    while tam:
+        inicio = max(0, tam - 4096)
+        f.seek(inicio)
+        bloque = f.read(tam - inicio).rstrip(b"\x00\t\n\f\r ")
+        if bloque:
+            fin = inicio + len(bloque)
+            f.seek(max(0, fin - 1024))
+            return b"%%EOF" in f.read(min(fin, 1024))
+        tam = inicio
+    return False
+
+
 def comprobar(ruta):
     """Devuelve el problema si se detecta una descarga vacía, truncada o de tipo incorrecto."""
     archivo = Path(ruta)
@@ -23,7 +37,6 @@ def comprobar(ruta):
     elif tipo == ".pdf":
         with archivo.open("rb") as f:
             inicio = f.read(1024)
-            f.seek(max(0, tam - 1024))
-            if b"%PDF-" not in inicio or b"%%EOF" not in f.read():
+            if b"%PDF-" not in inicio or not _fin_pdf(f, tam):
                 return "El PDF parece incompleto."
     return None

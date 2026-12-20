@@ -84,3 +84,12 @@ class Presupuesto(unittest.TestCase):
         self.assertGreater(saved[0]["spent"], .03)
         self.assertEqual(events.get_nowait()["type"], "error")
         self.assertIsNone(events.get_nowait())
+
+    def test_contexto_largo_sin_descuento_de_cache(self):
+        self.state["context_tokens"] = 200_000
+        limits = plan(self.state, 1.80, "", "", [], False)
+        self.assertEqual(limits.estimated_input, 200_256)
+        total = 1.60 + .00256 + limits.calls * .01 + limits.tokens * .00004
+        self.assertLessEqual(total, 1.80)
+        with self.assertRaises(ValueError):
+            plan(self.state, 1.60, "", "", [], False)

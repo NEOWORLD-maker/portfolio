@@ -24,7 +24,7 @@ Abre una copia local de [Tesorería](../herramientas/tesoreria-13-semanas/index.
 | Semanas por debajo de 15.000 € | 2 (8 y 12) |
 | Saldo final | 21.400 € |
 
-Usa coma decimal. Un punto entre grupos de tres cifras indica miles en formato español. Si guardaste decimales como `1.500` para indicar uno y medio, cámbialos a `1,5`. Se acepta también `1,500.00`. Prueba a escribir `12abc` y verifica que se marque el campo y se bloquee la exportación hasta corregirlo.
+Usa coma decimal. Un punto entre grupos de tres cifras indica miles en formato español. Si guardaste decimales como `1.500` para indicar uno y medio, cámbialos a `1,5`. Un aviso junto a la cifra muestra cómo se interpreta un punto ambiguo. Se acepta también `1,500.00`. Prueba a escribir `12abc` y verifica que se marque el campo y se bloquee la exportación hasta corregirlo.
 
 ## Evaluar una skill
 
@@ -39,4 +39,4 @@ Para [previsión de tesorería](../skills/finanzas/prevision-de-tesoreria/SKILL.
 
 La aplicación comprueba el tamaño y las partes principales de DOCX, PPTX y XLSX, así como las marcas inicial y final de PDF. Esto puede detectar archivos truncados. No verifica la exactitud de las cifras, la validez de cada fórmula ni la vigencia de una convocatoria. Contrasta los datos con los originales y revisa los enlaces antes de tomar decisiones.
 
-El presupuesto GPT usa los precios locales, el contexto conocido, una estimación de texto y 4096 tokens por adjunto. Si se interrumpe una respuesta sin métricas finales, se estima la entrada y el texto visible. Parte del consumo puede quedar fuera del cálculo. Las conversaciones antiguas sin registro de contexto recuperan ese dato tras la siguiente respuesta.
+El presupuesto GPT usa los precios locales, el contexto conocido, una estimación de texto y 4096 tokens por adjunto. Si se interrumpe una respuesta sin métricas finales, se estima la entrada y el texto visible. Parte del consumo puede quedar fuera del cálculo. El margen del 25 % se aplica a la entrada nueva estimada. Con la tarifa local de 8 dólares por millón, 200.000 tokens previos reservan 1,60 dólares sin anticipar descuentos de caché. Es una reserva para planificar el turno, no un cargo adicional. Las conversaciones antiguas sin registro de contexto recuperan ese dato tras la siguiente respuesta.

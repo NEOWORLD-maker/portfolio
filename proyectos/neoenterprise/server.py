@@ -79,7 +79,7 @@ _pending_confirm: dict[str, set] = {}
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024  # 32 MB por subida
 
-_state = {"claude": None, "gpt": None, "ids": agents.load_ids()}
+_state = {"sync_notice": None, "claude": None, "gpt": None, "ids": agents.load_ids()}
 _setup_lock = threading.Lock()
 
 
@@ -112,7 +112,10 @@ def claude_ready() -> bool:
             if agents.needs_sync(_state["ids"]):
                 try:
                     _state["ids"] = agents.sync(claude_client(), log=app.logger.info)
+                    _state["sync_notice"] = "Se han actualizado las instrucciones de los agentes de Claude."
                 except Exception:
+                    _state["sync_notice"] = ("No se completó la actualización de Claude. "
+                                             "Revisa el servidor y reinicia para volver a intentarlo.")
                     app.logger.exception("No se pudieron actualizar los agentes; se usan los actuales")
                     _state["ids"].update(config_version=agents.CONFIG_VERSION,  # no reintentar en bucle
                                          network_mode=agents.network_mode())
@@ -195,6 +198,7 @@ def _api_error(exc: Exception):
 def status():
     return {
         "has_key": claude_client() is not None,
+        "sync_notice": _state["sync_notice"],
         "provisioned": _state["ids"] is not None,
         "gpt_available": gpt_agent.available(),
         "gpt_ready": gpt_ready(),
