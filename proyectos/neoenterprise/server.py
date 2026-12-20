@@ -33,6 +33,9 @@ from werkzeug.utils import secure_filename
 
 import agents
 import config
+from presupuesto import budget_setting
+from documentos import comprobar
+from eventos import producir
 import gpt_agent
 import historial
 
@@ -41,10 +44,7 @@ ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 
 # Tope de gasto por conversación (en dólares, a precio de lista). Al alcanzarlo el agente
 # se detiene en vez de seguir gastando. Cámbialo con NEOENTERPRISE_BUDGET_USD en el .env.
-try:
-    BUDGET_USD = float(config.read_setting("NEOENTERPRISE_BUDGET_USD", "3").replace(",", "."))
-except ValueError:
-    BUDGET_USD = 3.0
+BUDGET_USD = budget_setting(config.read_setting("NEOENTERPRISE_BUDGET_USD", "3"))
 
 # Solo se descargan estos tipos (lista blanca). El agente lee webs de terceros y un texto
 # malicioso podría convencerle de generar un ejecutable, un documento con macros, un .html
@@ -507,16 +507,11 @@ def chat():
         # genera documentos largos sin que el navegador corte la conexión.
         events = queue.Queue()
 
-        def pull():
-            try:
-                for ev in source():
-                    events.put(ev)
-            except Exception as exc:
-                events.put(exc)
-            finally:
-                events.put(None)
+        def guardar_estado():
+            if gpt_agent.is_gpt_session(session_id):
+                historial.set_gpt_state(session_id, gpt_agent.export_state(session_id))
 
-        threading.Thread(target=pull, daemon=True).start()
+        threading.Thread(target=producir, args=(source, events, guardar_estado), daemon=True).start()
         if record and display:
             historial.add_message(session_id, "user", display, title_from=display)
         answer = []
@@ -524,8 +519,6 @@ def chat():
         def save_answer():
             if record:
                 historial.add_message(session_id, "assistant", "".join(answer))
-            if gpt_agent.is_gpt_session(session_id):
-                historial.set_gpt_state(session_id, gpt_agent.export_state(session_id))
 
         while True:
             try:
@@ -672,6 +665,9 @@ def download_file(file_id, filename):
             if not claude_ready():
                 return _not_ready("claude")
             claude_client().beta.files.download(file_id).write_to_file(tmp_path)
+        problema = comprobar(tmp_path)
+        if problema:
+            return {"error": problema + " Pide al agente que lo genere de nuevo."}, 422
         with open(tmp_path, "rb") as f:
             data = io.BytesIO(f.read())
     except Exception as exc:

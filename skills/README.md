@@ -1,8 +1,10 @@
 # 🧩 Skills
 
-**🇬🇧** A selection of 38 Claude Skills for business work, written in Spanish. Each one was scored from 1 to 10 for usefulness (how often it is needed, the impact of the result and how much better it is than Claude without the skill); only those scoring **7 or more** are published here, grouped by department and sorted by score.
+**🇬🇧** A selection of 38 Claude Skills for business work, written in Spanish. The author rated each skill from 1 to 10 for usefulness (how often it is needed, the impact of the result and how much better it is than Claude without the skill); only those scoring **7 or more** are published here, grouped by department and sorted by score.
 
-**🇪🇸** Selección de 38 Claude Skills para el trabajo de empresa. Cada una se puntuó del 1 al 10 en utilidad (frecuencia de uso, impacto del resultado y cuánto mejora a Claude sin la skill) y aquí solo están las que sacan **7 o más**, separadas por departamento y ordenadas por nota.
+**🇪🇸** Selección de 38 Claude Skills para el trabajo de empresa. El autor puntuó cada una del 1 al 10 en utilidad (frecuencia de uso, impacto del resultado y cuánto mejora a Claude sin la skill) y aquí solo están las que sacan **7 o más**, separadas por departamento y ordenadas por nota.
+
+Las notas son valoraciones editoriales. Falta medir la mejora frente al mismo modelo sin instrucciones adicionales. [Método de evaluación y caso de prueba](../docs/comprobaciones.md).
 
 ## Cómo instalarlas
 
