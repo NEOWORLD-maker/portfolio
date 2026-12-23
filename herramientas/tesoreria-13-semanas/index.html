@@ -99,7 +99,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){$('#avisoGuardado').textContent='No se pudo guardar en el navegador. Descarga una copia JSON antes de salir.';return false}}
 function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function descargar(nombre,texto,tipo='text/csv;charset=utf-8'){const b=new Blob(['\ufeff'+texto],{type:tipo}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
-const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
+const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
 async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado';setTimeout(()=>btn.textContent=o,1500)}}catch(e){prompt('Copia el texto:',t)}}
 
 const K='neoskills-tesoreria-13',S=13;
@@ -166,9 +166,11 @@ $('#vaciar').onclick=()=>sustituir({inicio:lunes(),saldo:'',colchon:'',filas:[{t
 const importeCSV=new Intl.NumberFormat('es-ES',{
   useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2
 }).format;
+// Un nombre importado no puede abrir otra celda con una fórmula, use Excel punto y coma o coma como separador.
+const textoCSV=s=>s.replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/([,;]["'\s]*)(?=[=+@-])/g,"$1'");
 $('#csv').onclick=()=>{
   const filas=st.filas.map(f=>[
-    (f.t==='c'?'Cobro: ':'Pago: ')+f.n,
+    (f.t==='c'?'Cobro: ':'Pago: ')+textoCSV(f.n),
     ...f.v.map(v=>importeCSV(num(v)||0))
   ]);
   descargar('tesoreria-13-semanas.csv',csv([

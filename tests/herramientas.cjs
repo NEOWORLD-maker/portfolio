@@ -38,6 +38,11 @@ for(const path of tools){
   validate();
   assert.equal(input.nextElementSibling,null);
   if(path.includes('tesoreria')){
+    const textoCSV=vm.runInNewContext(js.match(/^const textoCSV=.*$/m)[0]+';textoCSV');
+    for(const [nombre,esperado] of [['a\r=1+1','a =1+1'],['a\r\n=1+1','a =1+1'],['a,=1+1',"a,'=1+1"],
+        ['a; =1+1',"a; '=1+1"],['a,"=1+1',"a,\"'=1+1"],['a,\r@x',"a, '@x"],['Alquiler, luz y agua','Alquiler, luz y agua']]){
+      assert.equal(textoCSV(nombre),esperado);
+    }
     const st={saldo:'1.500',filas:[{t:'c',v:['1,500.00']},{t:'p',v:['500,50']}]};
     const calc=vm.runInNewContext(js.match(/^function calc\(\).*$/m)[0]+';calc',
       {num,st,z:()=>Array(13).fill('')});
