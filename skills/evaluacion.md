@@ -1,6 +1,6 @@
 # Casos de regresión · versión 1
 
-Usa cada entrada ficticia dos veces con el mismo modelo, primero sin la skill y después con ella en un chat vacío. Registra versión del modelo, fecha, segundos hasta una respuesta utilizable y cumplimiento del criterio (sí o no). Rechaza resultados con datos inventados. Repite tres veces y compara medianas antes de publicar cifras de ahorro. Estos son criterios de aceptación, pendientes de medición.
+Usa cada entrada ficticia dos veces con el mismo modelo, primero sin la skill y después con ella en un chat vacío. Registra versión del modelo, fecha, segundos hasta una respuesta utilizable y cumplimiento del criterio (sí o no). Rechaza resultados con datos inventados. Repite tres veces y compara medianas antes de publicar cifras de ahorro. Estos son criterios de aceptación. Hay [resultados medidos de 5 skills](evaluacion-resultados.md); las otras 33 están pendientes de medición.
 
 | Skill | Entrada de prueba | Resultado mínimo |
 |---|---|---|
