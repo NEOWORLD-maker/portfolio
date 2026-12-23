@@ -1,0 +1,92 @@
+[
+  {
+    "caso": "Factura correcta",
+    "archivo": "factura.pdf",
+    "respuesta_ia": "{\"proveedor\": \"Papelería Ejemplo, S.L.\", \"nif\": \"B00000000\", \"numero\": \"F-2026/014\", \"fecha\": \"2026-01-15\", \"vencimiento\": \"2026-02-14\", \"base\": 100, \"impuestos\": 21, \"retencion\": 0, \"total\": 121, \"moneda\": \"EUR\"}",
+    "ya_apuntadas": [],
+    "esperado": {
+      "se_lee": true,
+      "nombre": "2026-01-15_Papeleria-Ejemplo-S-L-_F-2026-014.pdf",
+      "estado": "Pendiente de aprobar"
+    }
+  },
+  {
+    "caso": "La IA envuelve la respuesta en un bloque de código",
+    "archivo": "FACTURA.PDF",
+    "respuesta_ia": "```json\n{\"proveedor\": \"Papelería Ejemplo, S.L.\", \"nif\": \"B00000000\", \"numero\": \"F-2026/014\", \"fecha\": \"2026-01-15\", \"vencimiento\": \"2026-02-14\", \"base\": 100, \"impuestos\": 21, \"retencion\": 0, \"total\": 121, \"moneda\": \"EUR\"}\n```",
+    "ya_apuntadas": [],
+    "esperado": {
+      "se_lee": true,
+      "nombre": "2026-01-15_Papeleria-Ejemplo-S-L-_F-2026-014.pdf",
+      "estado": "Pendiente de aprobar"
+    }
+  },
+  {
+    "caso": "Profesional con retención",
+    "archivo": "factura.pdf",
+    "respuesta_ia": "{\"proveedor\": \"Papelería Ejemplo, S.L.\", \"nif\": \"B00000000\", \"numero\": \"F-2026/014\", \"fecha\": \"2026-01-15\", \"vencimiento\": \"2026-02-14\", \"base\": 1000, \"impuestos\": 210, \"retencion\": 150, \"total\": 1060, \"moneda\": \"EUR\"}",
+    "ya_apuntadas": [],
+    "esperado": {
+      "se_lee": true,
+      "nombre": "2026-01-15_Papeleria-Ejemplo-S-L-_F-2026-014.pdf",
+      "estado": "Pendiente de aprobar"
+    }
+  },
+  {
+    "caso": "Llega dos veces",
+    "archivo": "factura.pdf",
+    "respuesta_ia": "{\"proveedor\": \"Papelería Ejemplo, S.L.\", \"nif\": \"B00000000\", \"numero\": \"F-2026/014\", \"fecha\": \"2026-01-15\", \"vencimiento\": \"2026-02-14\", \"base\": 100, \"impuestos\": 21, \"retencion\": 0, \"total\": 121, \"moneda\": \"EUR\"}",
+    "ya_apuntadas": [
+      "F-2026/014"
+    ],
+    "esperado": {
+      "se_lee": true,
+      "nombre": "2026-01-15_Papeleria-Ejemplo-S-L-_F-2026-014.pdf",
+      "estado": "POSIBLE DUPLICADA"
+    }
+  },
+  {
+    "caso": "Los importes no cuadran",
+    "archivo": "factura.pdf",
+    "respuesta_ia": "{\"proveedor\": \"Papelería Ejemplo, S.L.\", \"nif\": \"B00000000\", \"numero\": \"F-2026/014\", \"fecha\": \"2026-01-15\", \"vencimiento\": \"2026-02-14\", \"base\": 100, \"impuestos\": 21, \"retencion\": 0, \"total\": 211, \"moneda\": \"EUR\"}",
+    "ya_apuntadas": [],
+    "esperado": {
+      "se_lee": true,
+      "nombre": "2026-01-15_Papeleria-Ejemplo-S-L-_F-2026-014.pdf",
+      "estado": "REVISAR: no cuadra"
+    }
+  },
+  {
+    "caso": "Falta el número",
+    "archivo": "factura.pdf",
+    "respuesta_ia": "{\"proveedor\": \"Papelería Ejemplo, S.L.\", \"nif\": \"B00000000\", \"numero\": \"\", \"fecha\": \"2026-01-15\", \"vencimiento\": \"2026-02-14\", \"base\": 100, \"impuestos\": 21, \"retencion\": 0, \"total\": 121, \"moneda\": \"EUR\"}",
+    "ya_apuntadas": [],
+    "esperado": {
+      "se_lee": true,
+      "nombre": "2026-01-15_Papeleria-Ejemplo-S-L-_sin-numero.pdf",
+      "estado": "REVISAR: faltan datos"
+    }
+  },
+  {
+    "caso": "La IA responde con texto",
+    "archivo": "factura.pdf",
+    "respuesta_ia": "No puedo leer el documento.",
+    "ya_apuntadas": [],
+    "esperado": {
+      "se_lee": true,
+      "nombre": "sin-fecha_sin-proveedor_sin-numero.pdf",
+      "estado": "REVISAR: faltan datos"
+    }
+  },
+  {
+    "caso": "El adjunto no es un PDF",
+    "archivo": "logo.png",
+    "respuesta_ia": "",
+    "ya_apuntadas": [],
+    "esperado": {
+      "se_lee": false,
+      "nombre": "",
+      "estado": ""
+    }
+  }
+]

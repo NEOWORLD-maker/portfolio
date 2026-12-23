@@ -1,0 +1,184 @@
+[
+  {
+    "caso": "Pide presupuesto con plazo",
+    "formulario": {
+      "nombre": "Persona de ejemplo",
+      "email": "persona@example.com",
+      "empresa": "Tienda Ejemplo",
+      "telefono": "000 000 000",
+      "mensaje": "Necesitamos presupuesto para 12 uniformes antes del viernes.",
+      "privacidad": "si",
+      "web": ""
+    },
+    "respuesta_ia": {
+      "tipo": "venta",
+      "urgencia": "alta",
+      "resumen": "Pide presupuesto de 12 uniformes antes del viernes."
+    },
+    "esperado": {
+      "entra": true,
+      "correos": [
+        "cliente",
+        "comercial"
+      ]
+    }
+  },
+  {
+    "caso": "Cliente con un problema sin prisa",
+    "formulario": {
+      "nombre": "Persona de ejemplo",
+      "email": "persona@example.com",
+      "empresa": "Tienda Ejemplo",
+      "telefono": "000 000 000",
+      "mensaje": "La factura del mes pasado tiene mal la dirección.",
+      "privacidad": "si",
+      "web": ""
+    },
+    "respuesta_ia": {
+      "tipo": "soporte",
+      "urgencia": "baja",
+      "resumen": "Pide corregir la dirección de una factura."
+    },
+    "esperado": {
+      "entra": true,
+      "correos": [
+        "cliente"
+      ]
+    }
+  },
+  {
+    "caso": "Cliente con algo parado",
+    "formulario": {
+      "nombre": "Persona de ejemplo",
+      "email": "persona@example.com",
+      "empresa": "Tienda Ejemplo",
+      "telefono": "000 000 000",
+      "mensaje": "No podemos cobrar en tienda desde esta mañana.",
+      "privacidad": "si",
+      "web": ""
+    },
+    "respuesta_ia": {
+      "tipo": "soporte",
+      "urgencia": "alta",
+      "resumen": "No puede cobrar en tienda."
+    },
+    "esperado": {
+      "entra": true,
+      "correos": [
+        "cliente",
+        "comercial"
+      ]
+    }
+  },
+  {
+    "caso": "Publicidad",
+    "formulario": {
+      "nombre": "Persona de ejemplo",
+      "email": "persona@example.com",
+      "empresa": "Tienda Ejemplo",
+      "telefono": "000 000 000",
+      "mensaje": "Gane dinero sin moverse de casa.",
+      "privacidad": "si",
+      "web": ""
+    },
+    "respuesta_ia": {
+      "tipo": "spam",
+      "urgencia": "alta",
+      "resumen": "Publicidad."
+    },
+    "esperado": {
+      "entra": true,
+      "correos": []
+    }
+  },
+  {
+    "caso": "La IA no responde",
+    "formulario": {
+      "nombre": "Persona de ejemplo",
+      "email": "persona@example.com",
+      "empresa": "Tienda Ejemplo",
+      "telefono": "000 000 000",
+      "mensaje": "¿Tenéis cita el lunes?",
+      "privacidad": "si",
+      "web": ""
+    },
+    "respuesta_ia": {
+      "tipo": "sin clasificar",
+      "urgencia": "media",
+      "resumen": "La IA no respondió: leer el mensaje original."
+    },
+    "esperado": {
+      "entra": true,
+      "correos": [
+        "cliente",
+        "comercial"
+      ]
+    }
+  },
+  {
+    "caso": "Un robot rellena el campo trampa",
+    "formulario": {
+      "nombre": "Persona de ejemplo",
+      "email": "persona@example.com",
+      "empresa": "Tienda Ejemplo",
+      "telefono": "000 000 000",
+      "mensaje": "Hola",
+      "privacidad": "si",
+      "web": "spam"
+    },
+    "respuesta_ia": {
+      "tipo": "spam",
+      "urgencia": "baja",
+      "resumen": ""
+    },
+    "esperado": {
+      "entra": false,
+      "correos": []
+    }
+  },
+  {
+    "caso": "Correo mal escrito",
+    "formulario": {
+      "nombre": "Persona de ejemplo",
+      "email": "persona-sin-arroba",
+      "empresa": "Tienda Ejemplo",
+      "telefono": "000 000 000",
+      "mensaje": "Hola",
+      "privacidad": "si",
+      "web": ""
+    },
+    "respuesta_ia": {
+      "tipo": "venta",
+      "urgencia": "media",
+      "resumen": ""
+    },
+    "esperado": {
+      "entra": false,
+      "correos": []
+    }
+  },
+  {
+    "caso": "Intenta colar código en el nombre",
+    "formulario": {
+      "nombre": "<script>x</script>",
+      "email": "persona@example.com",
+      "empresa": "Tienda Ejemplo",
+      "telefono": "000 000 000",
+      "mensaje": "=1+1",
+      "privacidad": "si",
+      "web": ""
+    },
+    "respuesta_ia": {
+      "tipo": "venta",
+      "urgencia": "media",
+      "resumen": "Mensaje sin contenido claro."
+    },
+    "esperado": {
+      "entra": true,
+      "correos": [
+        "cliente",
+        "comercial"
+      ]
+    }
+  }
+]

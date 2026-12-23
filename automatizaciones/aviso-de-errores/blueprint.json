@@ -1,0 +1,241 @@
+{
+  "name": "Portfolio · Aviso de errores",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": 0,
+          "y": 0,
+          "name": "Llega un fallo"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:SetVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          {
+            "name": "escenario",
+            "value": "{{trim(substring(ifempty(1.escenario; \"Sin nombre\"); 0; 100))}}"
+          },
+          {
+            "name": "modulo",
+            "value": "{{trim(substring(ifempty(1.modulo; \"Sin módulo\"); 0; 100))}}"
+          },
+          {
+            "name": "mensaje",
+            "value": "{{trim(substring(ifempty(1.mensaje; \"Sin detalle\"); 0; 500))}}"
+          },
+          {
+            "name": "gravedad",
+            "value": "{{if(lower(1.gravedad) = \"alta\"; \"alta\"; \"media\")}}"
+          },
+          {
+            "name": "huella",
+            "value": "{{md5(join(add(emptyarray; 1.escenario; 1.modulo; formatDate(now; \"YYYY-MM-DD HH\")); \"|\"))}}"
+          }
+        ]
+      },
+      "metadata": {
+        "designer": {
+          "x": 300,
+          "y": 0,
+          "name": "Ordenar el fallo"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-sheets:filterRows",
+      "version": 2,
+      "parameters": {},
+      "mapper": {
+        "from": "drive",
+        "spreadsheetId": "PON-AQUI-EL-ID-DE-TU-HOJA",
+        "sheetId": "Errores",
+        "includesHeaders": true,
+        "tableFirstRow": "A1:Z1",
+        "filter": [
+          [
+            {
+              "a": "B",
+              "o": "text:equal",
+              "b": "{{2.huella}}"
+            }
+          ]
+        ],
+        "limit": 1
+      },
+      "metadata": {
+        "designer": {
+          "x": 600,
+          "y": 0,
+          "name": "Buscar si ya se avisó"
+        }
+      },
+      "onerror": [
+        {
+          "id": 20,
+          "module": "builtin:Resume",
+          "version": 1,
+          "parameters": {},
+          "mapper": {
+            "1": ""
+          },
+          "metadata": {
+            "designer": {
+              "x": 750,
+              "y": 250,
+              "name": "Avisar aunque falle la hoja"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "module": "builtin:BasicAggregator",
+      "version": 1,
+      "parameters": {
+        "feeder": 3
+      },
+      "mapper": {
+        "huella": "{{3.`1`}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": 900,
+          "y": 0,
+          "name": "Juntar coincidencias"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": null,
+      "metadata": {
+        "designer": {
+          "x": 1200,
+          "y": 0
+        }
+      },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 6,
+              "module": "google-sheets:addRow",
+              "version": 2,
+              "parameters": {},
+              "mapper": {
+                "mode": "map",
+                "spreadsheetId": "PON-AQUI-EL-ID-DE-TU-HOJA",
+                "sheetId": "Errores",
+                "tableFirstRow": "A1:Z1",
+                "insertUnformatted": false,
+                "valueInputOption": "RAW",
+                "insertDataOption": "INSERT_ROWS",
+                "values": {
+                  "0": "{{formatDate(now; \"YYYY-MM-DD HH:mm\")}}",
+                  "1": "{{2.huella}}",
+                  "2": "{{2.escenario}}",
+                  "3": "{{2.modulo}}",
+                  "4": "{{2.gravedad}}",
+                  "5": "{{2.mensaje}}",
+                  "6": "{{ifempty(1.ejecucion; \"\")}}",
+                  "7": "Abierto"
+                }
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": -250,
+                  "name": "Guardar en el registro"
+                }
+              },
+              "onerror": [
+                {
+                  "id": 21,
+                  "module": "builtin:Ignore",
+                  "version": 1,
+                  "parameters": {},
+                  "mapper": {},
+                  "metadata": {
+                    "designer": {
+                      "x": 1650,
+                      "y": 0
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "flow": [
+            {
+              "id": 7,
+              "module": "email:ActionSendMeEmail",
+              "version": 7,
+              "parameters": {},
+              "filter": {
+                "name": "Primer aviso de esta hora",
+                "conditions": [
+                  [
+                    {
+                      "a": "{{contains(map(4.array; \"huella\"); 2.huella)}}",
+                      "o": "boolean:equal",
+                      "b": "false"
+                    }
+                  ]
+                ]
+              },
+              "mapper": {
+                "to": "tu-correo@example.com",
+                "subject": "[Fallo {{2.gravedad}}] {{2.escenario}}",
+                "html": "<p>Ha fallado <b>{{escapeHTML(2.escenario)}}</b> en el paso «{{escapeHTML(2.modulo)}}».</p><p>{{escapeHTML(2.mensaje)}}</p><p>Ejecución: {{escapeHTML(ifempty(1.ejecucion; \"sin dato\"))}}</p><p>Si se repite, no recibirás otro correo hasta la próxima hora. Todos los fallos quedan en la hoja Errores.</p>"
+              },
+              "metadata": {
+                "designer": {
+                  "x": 1500,
+                  "y": 350,
+                  "name": "Avisarte por correo"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": true,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": {
+      "orphans": []
+    }
+  }
+}
