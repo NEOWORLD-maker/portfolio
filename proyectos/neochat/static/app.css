@@ -45,6 +45,13 @@ a { color: inherit; }
 .chat .remove.sure { color: var(--danger); font-weight: 600; }
 .foot p { font-size: 12.5px; color: var(--soft); padding: 8px 12px 0; }
 
+/* Modo demo */
+#demo { padding: 8px 22px; font-size: 14px; background: var(--ink); color: var(--ground); }
+.tag { display: inline-block; border: 1px dashed currentColor; border-radius: 4px; padding: 0 6px; margin-right: 8px; font-size: 12.5px; color: var(--ink); }
+.examples { margin-top: 26px; max-width: 620px; }
+.examples button { display: block; width: 100%; text-align: left; margin-top: 8px; border-color: var(--line); background: var(--sheet); }
+.examples small { display: block; color: var(--soft); font-size: 13.5px; }
+
 /* Cabecera */
 main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 header { display: flex; align-items: center; gap: 10px; padding: 10px 22px; border-bottom: 1px solid var(--line); }

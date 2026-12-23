@@ -15,6 +15,8 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_FILE = os.path.join(BASE_DIR, ".env")
 DATA_DIR = os.environ.get("NEOCHAT_DATOS") or os.path.join(BASE_DIR, "datos")
 
+DEMO = None      # demo.py pone aquí sus mensajes de ejemplo
+
 PROVIDERS = {"claude": ("ANTHROPIC_API_KEY", "sk-ant-", "Anthropic"),
              "gpt": ("OPENAI_API_KEY", "sk-", "OpenAI")}
 
