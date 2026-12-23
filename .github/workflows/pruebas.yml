@@ -1,0 +1,124 @@
+# Ejecuta en cada PR las pruebas que ya existen en el repositorio.
+# Cómo pasarlas en tu equipo: docs/comprobaciones.md
+#
+# Sin claves ni gasto: los proveedores de IA están simulados. El permiso es de
+# solo lectura y no se usa ningún secret, también en las PR de forks.
+#
+# El nombre de cada trabajo es el que se exige en la regla de main. Si se cambia
+# aquí, hay que cambiarlo también allí. Por eso no hay filtros por carpeta: una
+# comprobación obligatoria que no se ejecuta deja la PR esperando para siempre.
+name: Pruebas
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHON: "3.13"
+  NODE: "22"
+
+jobs:
+  catalogo:
+    name: Probar catálogo y herramientas
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE }}
+          package-manager-cache: false
+      # Recoge sola cualquier prueba nueva de tests/. Se saltan comprobar.py, que
+      # lanza la suite completa, y navegador.cjs, que tiene su propio trabajo.
+      - name: Pasar las pruebas de tests/
+        run: |
+          fallos=0
+          for prueba in tests/*.py tests/*.cjs; do
+            case "$prueba" in
+              tests/comprobar.py|tests/navegador.cjs) continue ;;
+              *.py) orden=python ;;
+              *) orden=node ;;
+            esac
+            echo "== $prueba"
+            "$orden" "$prueba" || { echo "::error file=$prueba::Falla $prueba"; fallos=1; }
+          done
+          exit "$fallos"
+
+  neochat:
+    name: Probar NeoChat
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: proyectos/neochat
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON }}
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --only-binary=:all: -r requirements.txt
+      - name: Pasar pruebas.py
+        run: python pruebas.py
+      - name: Pasar los test_*.py
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -v -p "test_*.py"
+
+  neoenterprise:
+    name: Probar NeoEnterprise
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: proyectos/neoenterprise
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON }}
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --only-binary=:all: -r requirements.txt
+      - name: Comprobar que todo el código compila
+        run: python -m compileall -q .
+      - name: Pasar los test_*.py
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -v -p "test_*.py"
+
+  navegador:
+    name: Probar las páginas en el navegador
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE }}
+          package-manager-cache: false
+      # Versión fija y sin scripts de instalación. Usa el Chrome que ya trae
+      # la máquina de GitHub, así que no descarga ningún navegador.
+      - name: Instalar Playwright
+        run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
+      - name: Pasar navegador.cjs
+        run: CHROME_BIN="$(command -v google-chrome)" node tests/navegador.cjs
