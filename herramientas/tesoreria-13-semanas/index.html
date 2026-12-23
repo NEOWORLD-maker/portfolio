@@ -65,7 +65,7 @@ input[aria-invalid="true"]{outline:2px solid var(--error,#b42318)}
 <div class="campo"><label for="saldo">Caja disponible hoy (€)</label><input class="num" id="saldo" inputmode="decimal"></div>
 <div class="campo"><label for="colchon">Colchón mínimo de caja (€)</label><input class="num" id="colchon" inputmode="decimal"><span class="ayuda">Por debajo de esto no quieres bajar nunca.</span></div>
 </div>
-<div class="acciones"><button id="ej">Cargar ejemplo</button><button id="vaciar">Empezar en blanco</button><button id="csv">Descargar CSV</button><button id="copiar">Copiar resumen</button></div>
+<div class="acciones"><button id="backup">Guardar JSON</button><button id="restore">Abrir JSON</button><input id="file" type="file" accept=".json" hidden><button id="undo">Recuperar anterior</button><button id="ej">Cargar ejemplo</button><button id="vaciar">Empezar en blanco</button><button id="csv">Descargar CSV</button><button id="copiar">Copiar resumen</button></div>
 </section>
 <section class="panel" aria-live="polite"><h2>Resultado</h2><div id="res"></div><div id="graf"></div></section>
 <section class="panel"><h2>Cobros y pagos previstos por semana</h2><p class="nota">Escribe importes sin IVA o con IVA, pero siempre igual. Los pagos en positivo; la herramienta los resta.</p>
@@ -74,7 +74,7 @@ input[aria-invalid="true"]{outline:2px solid var(--error,#b42318)}
 </section></main>
 
 <footer>Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
-<script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+<p id="avisoGuardado" role="status"></p><script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
 const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
 const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d})+' %':'—';
@@ -96,7 +96,7 @@ function num(value){
   return Number.isFinite(n)?n:NaN;
 }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){$('#avisoGuardado').textContent='No se pudo guardar en el navegador. Descarga una copia JSON antes de salir.';return false}}
 function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function descargar(nombre,texto,tipo='text/csv;charset=utf-8'){const b=new Blob(['\ufeff'+texto],{type:tipo}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
 const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
@@ -131,12 +131,39 @@ function resumen(){const r=calc(),col=num(st.colchon)||0,min=Math.min(...r.fin),
  $('#graf').innerHTML=g;return {r,min,im,bajo,neces,fin}}
 function todo(){guardar(K,st);tabla();resumen()}
 $('#tabla').addEventListener('change',e=>{const t=e.target;if(t.dataset.j===undefined)return;const f=st.filas[+t.dataset.j];if(t.dataset.k==='n')f.n=t.value;else f.v[+t.dataset.i]=t.value;todo()});
-$('#tabla').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){st.filas.splice(+d,1);todo()}});
+$('#tabla').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){sustituir({...st,filas:st.filas.filter((_,i)=>i!==+d)})}});
 ['inicio','saldo','colchon'].forEach(k=>{$('#'+k).value=st[k]||'';$('#'+k).addEventListener('input',e=>{st[k]=e.target.value;todo()})});
-$('#mas-cobro').onclick=()=>{st.filas.push({t:'c',n:'Nuevo cobro',v:z()});todo()};$('#mas-pago').onclick=()=>{st.filas.push({t:'p',n:'Nuevo pago',v:z()});todo()};
-$('#ej').onclick=()=>{st=EJ();['inicio','saldo','colchon'].forEach(k=>$('#'+k).value=st[k]);todo()};
-$('#vaciar').onclick=()=>{st={inicio:lunes(),saldo:'',colchon:'',filas:[{t:'c',n:'Cobros de clientes',v:z()},{t:'p',n:'Nóminas',v:z()},{t:'p',n:'Proveedores',v:z()}]};['inicio','saldo','colchon'].forEach(k=>$('#'+k).value=st[k]);todo()};
-$('#csv').onclick=()=>{const r=calc();descargar('tesoreria-13-semanas.csv',csv([['Concepto',...z().map((_,i)=>'S'+(i+1)+' '+fecha(i))],...st.filas.map(f=>[(f.t==='c'?'Cobro: ':'Pago: ')+f.n,...f.v.map(v=>num(v)||0)]),['Saldo final',...r.fin.map(v=>Math.round(v))]]))};
+$('#mas-cobro').onclick=()=>{if(st.filas.length>=1000)return alert('Máximo de 1000 filas');st.filas.push({t:'c',n:'Nuevo cobro',v:z()});todo()};$('#mas-pago').onclick=()=>{if(st.filas.length>=1000)return alert('Máximo de 1000 filas');st.filas.push({t:'p',n:'Nuevo pago',v:z()});todo()};
+let anterior=cargar(K+'-anterior');
+function valido(o){
+  const texto=x=>typeof x==='string';
+  return o && texto(o.inicio) && (!o.inicio || (/^\d{4}-\d{2}-\d{2}$/.test(o.inicio) && Number.isFinite(Date.parse(o.inicio))))
+    && texto(o.saldo) && texto(o.colchon) && Array.isArray(o.filas) && o.filas.length<=1000
+    && o.filas.every(f=>f && ['c','p'].includes(f.t) && texto(f.n) && Array.isArray(f.v) && f.v.length===S && f.v.every(texto));
+}
+function sustituir(nuevo){
+  if(!valido(nuevo))return alert('Copia no válida. Comprueba el formato y el límite de 1000 filas.');
+  if(!confirm('¿Sustituir la previsión actual? Se conservará una versión anterior.'))return;
+  anterior=st;
+  guardar(K+'-anterior',anterior);
+  st=nuevo;
+  for(const k of ['inicio','saldo','colchon'])$('#'+k).value=st[k];
+  todo();
+  validarNumeros();
+}
+$('#backup').onclick=()=>descargar('prevision.json',JSON.stringify(st),'application/json');
+$('#restore').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  const file=e.target.files[0];
+  e.target.value='';
+  if(!file)return;
+  try{sustituir(JSON.parse((await file.text()).replace(/^\uFEFF/,'')))}
+  catch{alert('No se pudo leer la copia JSON.')}
+};
+$('#undo').onclick=()=>anterior?sustituir(anterior):alert('Aún no hay versión anterior.');
+$('#ej').onclick=()=>sustituir(EJ());
+$('#vaciar').onclick=()=>sustituir({inicio:lunes(),saldo:'',colchon:'',filas:[{t:'c',n:'Cobros de clientes',v:z()},{t:'p',n:'Nóminas',v:z()},{t:'p',n:'Proveedores',v:z()}]});
+$('#csv').onclick=()=>{const r=calc();descargar('tesoreria-13-semanas.csv',csv([['Concepto',...z().map((_,i)=>'S'+(i+1)+' '+fecha(i))],...st.filas.map(f=>[(f.t==='c'?'Cobro: ':'Pago: ')+f.n,...f.v.map(v=>num(v)||0)]),['Saldo final',...r.fin.map(v=>v.toFixed(2).replace('.',','))]]))};
 $('#copiar').onclick=e=>{const s=resumen();copiar(`Tesorería 13 semanas (desde ${fecha(0)})\nCaja hoy: ${fmtE(num(st.saldo)||0)}\nPunto más bajo: ${fmtE(s.min)} en la semana ${s.im+1}\nSemanas bajo el colchón: ${s.bajo}\nCaja que falta: ${fmtE(s.neces)}\nCaja en la semana 13: ${fmtE(s.fin)}`,e.target)};
 todo();
 

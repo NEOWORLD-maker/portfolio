@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:4vw;max-width:1220px;background:#10152a;color:#f3f6ff;font:16px/1.5 system-ui}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(36px,6vw,76px);letter-spacing:-.055em;line-height:1.04;margin:32px 0 16px}
+h2{font-size:21px;margin:12px 0}p,small{color:#c3cae2}a{color:#71e6cc;text-underline-offset:4px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px;margin:22px 0}
+article,details{background:#1b223e;border:1px solid #343e63;border-radius:16px;padding:20px;overflow-wrap:anywhere}
+strong{font-size:26px;display:block}button,input,select,textarea{max-width:100%;padding:11px 16px;border:1px solid #667094;border-radius:10px;background:#151d38;color:white;font:inherit}
+button,summary,select{cursor:pointer}button,b{background:#73e4c6;color:#10152a;font-weight:700}
+b{padding:5px 10px;border-radius:8px;font-size:13px}textarea{width:100%;font:14px/1.6 monospace;margin:14px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid #343e63;padding:12px}td:first-child,th:first-child{text-align:left}
+meter{width:100%;height:18px;accent-color:#73e4c6}summary{font-weight:bold} [role=alert]{color:#ffbfa8}
+</style><title>NeoRetail · Rendimiento comercial</title>
+<header><b>NEO / RETAIL</b><a href="../../index.html">Ver portfolio</a></header>
+<h1>Rendimiento comercial</h1>
+<nav><span id="estado"></span><button id="editar">Importar o pegar datos</button></nav>
+<details id="panel"><summary>Datos de tiendas</summary>
+<p>Una fila por tienda para el mismo periodo. Pega desde Excel o abre un CSV separado por punto y coma. Conserva la cabecera y escribe cifras sin separador de miles. El coste es el de la mercancía vendida. Las horas son horas trabajadas.</p>
+<input type="file" id="archivo" accept=".csv,.tsv,.txt">
+<textarea id="datos" aria-label="Datos comerciales" rows="6"></textarea>
+<nav><button id="calcular">Actualizar informe</button><button id="demo">Usar ejemplo</button></nav>
+<p role="alert" id="error"></p></details>
+<main><section id="kpi"></section>
+<article><h2>Ventas frente al objetivo</h2><div id="barras"></div></article>
+<div style="overflow:auto"><table><thead><tr><th>Tienda</th><th>Ventas</th><th>Ticket medio</th><th>UPT</th><th>Conversión</th><th>Ventas/h</th><th>Margen bruto</th><th>Desviación</th></tr></thead><tbody></tbody></table></div>
+<p id="accion"></p></main>
+<small>Datos solo en esta pestaña. Al recargar se recupera el ejemplo. UPT equivale a unidades por ticket. Los ratios sin denominador se muestran con una raya.</small>
+<script>
+const $=id=>document.getElementById(id);
+const cabecera='Tienda;Ventas;Tickets;Unidades;Visitas;Horas;Coste;Objetivo';
+const ejemplo=cabecera+'\nNorte;28500;570;912;3800;420;16200;30000\nCentro;36000;600;1080;3000;480;19800;32000\nSur;19500;390;546;3250;350;11700;25000';
+const formato=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
+const euros=n=>formato.format(n)+' €';
+const ratio=(a,b,u='')=>b?formato.format(a/b)+u:'—';
+function leer(texto){
+  const [head,...rows]=texto.trim().replace(/^\uFEFF/,'').split(/\r?\n/);
+  const sep=head.includes('\t')?'\t':';';
+  if(head.split(sep).join(';')!==cabecera || !rows.length)throw Error('Usa la cabecera del ejemplo y añade al menos una tienda.');
+  const nombres=new Set();
+  return rows.map((row,i)=>{
+    const [nombre,...valores]=row.split(sep).map(x=>x.trim());
+    const numeros=valores.map(x=>Number(x.replace(',','.')));
+    const [v,t,u,vis,h,c,o]=numeros;
+    if(!nombre || nombres.has(nombre.toLowerCase()) || valores.length!==7 ||
+       valores.some(x=>!/^\d+([.,]\d{1,2})?$/.test(x)) ||
+       numeros.some(x=>x>1e12) || ![t,u,vis].every(Number.isInteger) || t>vis || !o)
+      throw Error('Fila '+(i+2)+': revisa el nombre único, las cifras, las visitas y el objetivo positivo.');
+    nombres.add(nombre.toLowerCase());
+    return {nombre,v,t,u,vis,h,c,o};
+  });
+}
+function mostrar(){
+  $('error').textContent='';
+  let tiendas;
+  try{tiendas=leer($('datos').value)}
+  catch(e){$('error').textContent=e.message;document.querySelector('main').hidden=true;$('estado').textContent='Informe pendiente de corrección';return}
+  document.querySelector('main').hidden=false;
+  $('estado').textContent=($('datos').value===ejemplo?'Ejemplo ficticio':'Datos importados')+' · '+tiendas.length+' tiendas';
+  const suma=k=>tiendas.reduce((s,x)=>s+x[k],0);
+  const v=suma('v');
+  $('kpi').replaceChildren();
+  for(const [titulo,valor] of [['Ventas',euros(v)],['Objetivo cubierto',ratio(v*100,suma('o'),' %')],['Conversión',ratio(suma('t')*100,suma('vis'),' %')],['Margen bruto',ratio(100*(v-suma('c')),v,' %')]]){
+    const card=document.createElement('article');
+    card.textContent=titulo;
+    const dato=document.createElement('strong');
+    dato.textContent=valor;card.append(dato);$('kpi').append(card);
+  }
+  const tabla=document.querySelector('tbody');
+  tabla.replaceChildren();$('barras').replaceChildren();
+  const max=tiendas.reduce((m,x)=>Math.max(m,x.v/x.o),1);
+  for(const {nombre,v,t,u,vis,h,c,o} of tiendas){
+    const fila=tabla.insertRow();
+    for(const valor of [nombre,euros(v),ratio(v,t,' €'),ratio(u,t),ratio(100*t,vis,' %'),ratio(v,h,' €'),ratio(100*(v-c),v,' %'),euros(v-o)])fila.insertCell().textContent=valor;
+    const label=document.createElement('label');
+    label.textContent=nombre+' · '+ratio(100*v,o,' %');
+    const barra=document.createElement('meter');
+    barra.max=max;barra.value=v/o;label.append(barra);$('barras').append(label);
+  }
+  const peor=tiendas.reduce((a,b)=>a.o-a.v>b.o-b.v?a:b);
+  $('accion').textContent=peor.o>peor.v?'Mayor brecha en '+peor.nombre+' · faltan '+euros(peor.o-peor.v)+'. Compara tráfico, conversión y ticket con el periodo anterior antes de intervenir.':'Todas las tiendas alcanzan su objetivo.';
+  $('panel').open=false;
+}
+$('editar').onclick=()=>{$('panel').open=true;$('datos').focus()};
+$('calcular').onclick=mostrar;
+$('archivo').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  try{$('datos').value=await file.text();mostrar()}catch{$('error').textContent='No se pudo leer el archivo.'}
+};
+$('demo').onclick=()=>{$('datos').value=ejemplo;mostrar()};
+$('demo').click();
+</script></html>

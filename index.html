@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:4vw;max-width:1220px;background:#10152a;color:#f3f6ff;font:16px/1.5 system-ui}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(36px,6vw,76px);letter-spacing:-.055em;line-height:1.04;margin:32px 0 16px}
+h2{font-size:21px;margin:12px 0}p,small{color:#c3cae2}a{color:#71e6cc;text-underline-offset:4px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px;margin:22px 0}
+article,details{background:#1b223e;border:1px solid #343e63;border-radius:16px;padding:20px;overflow-wrap:anywhere}
+strong{font-size:26px;display:block}button,input,select,textarea{max-width:100%;padding:11px 16px;border:1px solid #667094;border-radius:10px;background:#151d38;color:white;font:inherit}
+button,summary,select{cursor:pointer}button,b{background:#73e4c6;color:#10152a;font-weight:700}
+b{padding:5px 10px;border-radius:8px;font-size:13px}textarea{width:100%;font:14px/1.6 monospace;margin:14px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid #343e63;padding:12px}td:first-child,th:first-child{text-align:left}
+meter{width:100%;height:18px;accent-color:#73e4c6}summary{font-weight:bold} [role=alert]{color:#ffbfa8}
+</style><title>NEO · Portfolio</title>
+<header><b>NEO / PORTFOLIO</b><a href="https://github.com/NEOWORLD-maker/portfolio">Código en GitHub ↗</a></header>
+<h1>IA y herramientas<br>para dirigir empresas.</h1>
+<p>Prueba NeoRetail y las calculadoras en el navegador. Los asistentes y las skills incluyen instrucciones en GitHub.</p>
+<nav><input id="buscar" type="search" placeholder="Buscar por nombre o área" aria-label="Buscar"><select id="tipo" aria-label="Categoría"><option value="">Todo</option><option>Proyecto</option><option>Herramienta</option><option>Skill</option></select><span aria-live="polite" id="total"></span></nav>
+<section></section>
+<script>
+const catalogo=[
+ [
+  "NeoRetail",
+  "Proyecto",
+  "Compara tiendas, márgenes y objetivos con datos de Excel o CSV.",
+  "proyectos/neoretail/index.html"
+ ],
+ [
+  "NeoChat",
+  "Proyecto",
+  "Consulta a dos modelos y revisa cómo se reparte el gasto.",
+  "proyectos/neochat/"
+ ],
+ [
+  "NeoEnterprise",
+  "Proyecto",
+  "Explora ideas, escenarios de demanda y planes de negocio.",
+  "proyectos/neoenterprise/"
+ ],
+ [
+  "Tesorería a 13 semanas",
+  "Herramienta",
+  "Calculadora local sin registro.",
+  "herramientas/tesoreria-13-semanas/index.html"
+ ],
+ [
+  "Unidad económica",
+  "Herramienta",
+  "Calculadora local sin registro.",
+  "herramientas/unidad-economica/index.html"
+ ],
+ [
+  "Matriz de decisión",
+  "Herramienta",
+  "Calculadora local sin registro.",
+  "herramientas/matriz-de-decision/index.html"
+ ],
+ [
+  "Simulador de escenarios",
+  "Herramienta",
+  "Calculadora local sin registro.",
+  "herramientas/simulador-de-escenarios/index.html"
+ ],
+ [
+  "Priorizador de iniciativas",
+  "Herramienta",
+  "Calculadora local sin registro.",
+  "herramientas/priorizador/index.html"
+ ],
+ [
+  "Calculadora de test A/B",
+  "Herramienta",
+  "Calculadora local sin registro.",
+  "herramientas/test-ab/index.html"
+ ],
+ [
+  "Previsión de tesorería",
+  "Skill",
+  "finanzas",
+  "skills/finanzas/prevision-de-tesoreria/SKILL.md"
+ ],
+ [
+  "Precios y márgenes",
+  "Skill",
+  "finanzas",
+  "skills/finanzas/precios-y-margenes/SKILL.md"
+ ],
+ [
+  "Gestión de cobros",
+  "Skill",
+  "finanzas",
+  "skills/finanzas/gestion-de-cobros/SKILL.md"
+ ],
+ [
+  "Análisis de desviaciones",
+  "Skill",
+  "finanzas",
+  "skills/finanzas/analisis-de-desviaciones/SKILL.md"
+ ],
+ [
+  "Analista de viabilidad y estratega de comercialización",
+  "Skill",
+  "direccion",
+  "skills/direccion/analista-viabilidad-comercializacion/SKILL.md"
+ ],
+ [
+  "Memo de decisión",
+  "Skill",
+  "direccion",
+  "skills/direccion/memo-de-decision/SKILL.md"
+ ],
+ [
+  "Pronóstico calibrado",
+  "Skill",
+  "direccion",
+  "skills/direccion/pronostico-calibrado/SKILL.md"
+ ],
+ [
+  "Plan estratégico",
+  "Skill",
+  "direccion",
+  "skills/direccion/plan-estrategico/SKILL.md"
+ ],
+ [
+  "Cuadro de mando",
+  "Skill",
+  "direccion",
+  "skills/direccion/cuadro-de-mando/SKILL.md"
+ ],
+ [
+  "Teoría de juegos aplicada",
+  "Skill",
+  "direccion",
+  "skills/direccion/teoria-de-juegos/SKILL.md"
+ ],
+ [
+  "Lectura de poder",
+  "Skill",
+  "comercial",
+  "skills/comercial/lectura-de-poder/SKILL.md"
+ ],
+ [
+  "Propuesta comercial",
+  "Skill",
+  "comercial",
+  "skills/comercial/propuesta-comercial/SKILL.md"
+ ],
+ [
+  "Cualificación de oportunidades",
+  "Skill",
+  "comercial",
+  "skills/comercial/cualificacion-de-oportunidades/SKILL.md"
+ ],
+ [
+  "Posicionamiento",
+  "Skill",
+  "marketing",
+  "skills/marketing/posicionamiento/SKILL.md"
+ ],
+ [
+  "Optimización de conversión",
+  "Skill",
+  "marketing",
+  "skills/marketing/optimizacion-de-conversion/SKILL.md"
+ ],
+ [
+  "Entrevistas de descubrimiento",
+  "Skill",
+  "marketing",
+  "skills/marketing/entrevistas-de-descubrimiento/SKILL.md"
+ ],
+ [
+  "Traductor de cliente",
+  "Skill",
+  "marketing",
+  "skills/marketing/traductor-de-cliente/SKILL.md"
+ ],
+ [
+  "Rentabilidad de canales",
+  "Skill",
+  "marketing",
+  "skills/marketing/rentabilidad-de-canales/SKILL.md"
+ ],
+ [
+  "Nota de prensa futura",
+  "Skill",
+  "marketing",
+  "skills/marketing/nota-de-prensa-futura/SKILL.md"
+ ],
+ [
+  "Pre-mortem",
+  "Skill",
+  "pensamiento y decision",
+  "skills/pensamiento-y-decision/pre-mortem/SKILL.md"
+ ],
+ [
+  "Detector de supuestos",
+  "Skill",
+  "pensamiento y decision",
+  "skills/pensamiento-y-decision/detector-de-supuestos/SKILL.md"
+ ],
+ [
+  "Interrogatorio",
+  "Skill",
+  "pensamiento y decision",
+  "skills/pensamiento-y-decision/interrogatorio/SKILL.md"
+ ],
+ [
+  "Investigación con fuentes",
+  "Skill",
+  "pensamiento y decision",
+  "skills/pensamiento-y-decision/investigacion-con-fuentes/SKILL.md"
+ ],
+ [
+  "Abogado del diablo",
+  "Skill",
+  "pensamiento y decision",
+  "skills/pensamiento-y-decision/abogado-del-diablo/SKILL.md"
+ ],
+ [
+  "Consejo asesor",
+  "Skill",
+  "pensamiento y decision",
+  "skills/pensamiento-y-decision/consejo-asesor/SKILL.md"
+ ],
+ [
+  "Recortador",
+  "Skill",
+  "pensamiento y decision",
+  "skills/pensamiento-y-decision/recortador/SKILL.md"
+ ],
+ [
+  "Gestión de reclamaciones",
+  "Skill",
+  "atencion al cliente",
+  "skills/atencion-al-cliente/gestion-de-reclamaciones/SKILL.md"
+ ],
+ [
+  "Retención de clientes",
+  "Skill",
+  "atencion al cliente",
+  "skills/atencion-al-cliente/retencion-de-clientes/SKILL.md"
+ ],
+ [
+  "Diagnóstico ES / NO ES",
+  "Skill",
+  "operaciones",
+  "skills/operaciones/diagnostico-es-no-es/SKILL.md"
+ ],
+ [
+  "Mejora de procesos",
+  "Skill",
+  "operaciones",
+  "skills/operaciones/mejora-de-procesos/SKILL.md"
+ ],
+ [
+  "Selección por competencias",
+  "Skill",
+  "recursos humanos",
+  "skills/recursos-humanos/seleccion-por-competencias/SKILL.md"
+ ],
+ [
+  "Gestión del desempeño",
+  "Skill",
+  "recursos humanos",
+  "skills/recursos-humanos/gestion-del-desempeno/SKILL.md"
+ ],
+ [
+  "Respuesta a incidentes",
+  "Skill",
+  "tecnologia",
+  "skills/tecnologia/respuesta-a-incidentes/SKILL.md"
+ ],
+ [
+  "Automatización de procesos",
+  "Skill",
+  "tecnologia",
+  "skills/tecnologia/automatizacion-de-procesos/SKILL.md"
+ ],
+ [
+  "Revisión de artifact",
+  "Skill",
+  "artifacts",
+  "skills/artifacts/revision-de-artifact/SKILL.md"
+ ],
+ [
+  "Dirección de arte",
+  "Skill",
+  "artifacts",
+  "skills/artifacts/direccion-de-arte/SKILL.md"
+ ],
+ [
+  "Optimizador de skills",
+  "Skill",
+  "aprendizaje y skills",
+  "skills/aprendizaje-y-skills/optimizador-de-skills/SKILL.md"
+ ],
+ [
+  "Profesor particular",
+  "Skill",
+  "aprendizaje y skills",
+  "skills/aprendizaje-y-skills/profesor-particular/SKILL.md"
+ ]
+];
+const normal=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function pintar(){
+ const lista=document.querySelector('section');
+ lista.replaceChildren();
+ const tipo=document.querySelector('select').value;
+ const q=normal(document.querySelector('input').value.trim());
+ for(const [nombre,grupo,detalle,ruta] of catalogo){
+   if((tipo && tipo!==grupo)||!normal(nombre+' '+detalle+' '+ruta).includes(q))continue;
+   const card=document.createElement('article');
+   const local=ruta.endsWith('.html');
+   card.innerHTML='<small></small><h2></h2><p></p><a></a>';
+   const [tag,title,desc,link]=card.children;
+   tag.textContent=grupo;title.textContent=nombre;desc.textContent=detalle;
+   link.href=local?ruta:'https://github.com/NEOWORLD-maker/portfolio/'+(ruta.endsWith('/')?'tree':'blob')+'/main/'+ruta;
+   link.textContent=local?'Abrir herramienta →':'Ver en GitHub ↗';
+   lista.append(card);
+ }
+ document.getElementById('total').textContent=lista.childElementCount+' resultados';
+}
+document.addEventListener('input',pintar);pintar();
+</script></html>

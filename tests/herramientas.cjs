@@ -2,14 +2,8 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const tools = [
-  "herramientas/tesoreria-13-semanas/index.html",
-  "herramientas/unidad-economica/index.html",
-  "herramientas/matriz-de-decision/index.html",
-  "herramientas/simulador-de-escenarios/index.html",
-  "herramientas/priorizador/index.html",
-  "herramientas/test-ab/index.html"
-];
+const tools = fs.readdirSync('herramientas').map(name=>'herramientas/'+name+'/index.html').filter(p=>fs.existsSync(p));
+assert.ok(tools.length);
 for(const path of tools){
   const html = fs.readFileSync(path,'utf8');
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];

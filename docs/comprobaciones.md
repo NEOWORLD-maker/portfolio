@@ -12,6 +12,14 @@ python -m unittest -v test_presupuesto test_documentos
 
 El catálogo comprueba nombres y enlaces. Node ejecuta las funciones de los seis HTML y simula los controles de validación. Python usa clientes simulados y documentos de prueba. Estas comprobaciones no miden la calidad de las respuestas de un proveedor real.
 
+## Suite completa
+
+Desde la raíz, ejecuta `python tests/comprobar.py` con las dependencias de NeoChat instaladas en un entorno virtual y Playwright para Node con Chromium. Para instalar el navegador de pruebas sin modificar el manifiesto del proyecto, usa `npm install --no-save --package-lock=false playwright` y `npx playwright install chromium`. También puedes definir CHROME_BIN con la ruta del ejecutable de Chrome.
+
+El navegador usa ejemplos locales, bloquea solicitudes HTTP y comprueba la importación, la recuperación, los céntimos del CSV y los componentes de escenarios y costes de forma aislada. Para probarlos en la app abre «Comparar escenarios» en NeoEnterprise o el tope de gasto de NeoChat. Los costes de respuestas visibles no incluyen necesariamente las tareas auxiliares.
+
+[Casos de evaluación de las skills](../skills/evaluacion.md) · [NeoRetail](../proyectos/neoretail/)
+
 ## Tesorería en 13 semanas
 
 Abre una copia local de [Tesorería](../herramientas/tesoreria-13-semanas/index.html) y pulsa **Cargar ejemplo**. Guarda antes cualquier trabajo propio. Son datos ficticios.
