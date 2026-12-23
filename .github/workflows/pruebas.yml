@@ -57,6 +57,9 @@ jobs:
             "$orden" "$prueba" || { echo "::error file=$prueba::Falla $prueba"; fallos=1; }
           done
           exit "$fallos"
+      - name: Pasar las pruebas del escáner de datos, si existen
+        if: ${{ !cancelled() }}
+        run: if [ -f .githooks/probar-escaner.sh ]; then bash .githooks/probar-escaner.sh; fi
 
   neochat:
     name: Probar NeoChat
@@ -120,5 +123,15 @@ jobs:
       # la máquina de GitHub, así que no descarga ningún navegador.
       - name: Instalar Playwright
         run: npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
-      - name: Pasar navegador.cjs
-        run: CHROME_BIN="$(command -v google-chrome)" node tests/navegador.cjs
+      # Recoge solos los pruebas.cjs de las herramientas y de cada proyecto.
+      - name: Pasar las pruebas de navegador
+        run: |
+          CHROME_BIN="$(command -v google-chrome)"
+          export CHROME_BIN
+          fallos=0
+          for prueba in tests/navegador.cjs herramientas/pruebas.cjs proyectos/*/pruebas.cjs; do
+            [ -f "$prueba" ] || continue
+            echo "== $prueba"
+            node "$prueba" || { echo "::error file=$prueba::Falla $prueba"; fallos=1; }
+          done
+          exit "$fallos"
