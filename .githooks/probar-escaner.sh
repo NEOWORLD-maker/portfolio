@@ -93,6 +93,36 @@ probar 0 "marcador y Windows"     "SERVICIO_""KEY=$MARCA"$'\r'
 probar 0 "varios marcadores"      "UNA_""KEY=$MARCA OTRA_""KEY=$MARCA python app.py"
 probar 0 "texto normal"           "Una frase sin nada especial."
 
+# Nombres de archivo especiales, en los tres modos y en un repositorio temporal.
+probar_nombre() {
+  local modo codigo repo="$TMP/repo"
+  rm -rf "$repo"
+  mkdir -p "$repo/carpeta" && git -C "$repo" init -q || exit 1
+  printf '%s\n' "$3" > "$repo/$2"
+  git -C "$repo" add -f -- "$2"
+  for modo in --all "" --text; do
+    case "$modo" in
+      --all)  (cd "$repo" && bash "$ESCANER" --all) ;;
+      --text) (cd "$repo" && bash "$ESCANER" --text "$2") ;;
+      *)      (cd "$repo" && bash "$ESCANER") ;;
+    esac > /dev/null 2>&1
+    codigo=$?
+    total=$((total + 1))
+    if [ "$codigo" -ne "$1" ]; then
+      echo "❌ archivo «$2» en modo ${modo:-commit} (esperado $1, obtenido $codigo)"
+      fallos=$((fallos + 1))
+    fi
+  done
+}
+
+for archivo in "normal.txt" "con espacio.txt" "año y café.txt" "carpeta/dos  espacios.txt" "-guion.txt" "corchete[1]*.txt"; do
+  # Windows no admite asteriscos en los nombres.
+  case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) archivo=${archivo//\*/} ;; esac
+  probar_nombre 1 "$archivo" "$CORREO"
+  probar_nombre 0 "$archivo" "Una frase sin nada especial."
+done
+probar_nombre 1 "mi copia.env" "Una frase sin nada especial."
+
 if [ "$fallos" -ne 0 ]; then
   echo "$fallos de $total pruebas han fallado."
   exit 1

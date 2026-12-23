@@ -59,30 +59,34 @@ SKIP_HOOKS=1
 HIDE=0
 [ "${CI:-}" = "true" ] && HIDE=1
 if [ "${1:-}" = "--all" ]; then
-  FILES=$(git ls-files)
+  listar() { git ls-files -z; }
 elif [ "${1:-}" = "--text" ]; then
   shift
-  FILES="$*"
+  TEXTOS=("$@")
+  listar() { [ "${#TEXTOS[@]}" -eq 0 ] || printf '%s\0' "${TEXTOS[@]}"; }
   SKIP_HOOKS=0
   HIDE=1
 else
-  FILES=$(git diff --cached --name-only --diff-filter=ACM)
+  listar() { git diff --cached --name-only --diff-filter=ACM -z; }
 fi
 
 found=0
-for f in $FILES; do
+# Los nombres llegan separados por un byte nulo: así se revisan también los
+# archivos con espacios, tildes o eñes en el nombre.
+while IFS= read -r -d '' f; do
   if [ "$SKIP_HOOKS" -eq 1 ]; then
     case "$f" in
       .githooks/*) continue ;;   # Este propio script contiene los patrones
     esac
   fi
   [ -f "$f" ] || continue
+  nombre=${f//[[:cntrl:]]/?}   # Para mostrarlo sin saltos de línea ni códigos
   for p in "${PATTERNS[@]}"; do
     grep -qIE -- "$p" "$f" 2>/dev/null || continue
     # -o separa cada coincidencia para valorarla por su cuenta.
     hits=$(quitar_marcadores "$f" | grep -naoE -- "$p" | grep -avE "$ALLOW_RE")
     if [ -n "$hits" ]; then
-      echo "⚠️  Posible dato sensible en $f:"
+      echo "⚠️  Posible dato sensible en $nombre:"
       if [ "$HIDE" -eq 1 ]; then
         # En GitHub los registros son públicos: se muestra la línea, no el valor.
         echo "$hits" | cut -d: -f1 | sort -nu | sed 's/^/    línea /'
@@ -94,9 +98,9 @@ for f in $FILES; do
   done
   case "$f" in
     *.env|.env*|*.pem|*.key|*memoria*.json|*_ids.json)
-      echo "⛔ Archivo prohibido: $f"; found=1 ;;
+      echo "⛔ Archivo prohibido: $nombre"; found=1 ;;
   esac
-done
+done < <(listar)
 
 if [ "$found" -ne 0 ]; then
   echo ""
