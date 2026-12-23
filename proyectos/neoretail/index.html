@@ -12,7 +12,10 @@ strong{font-size:26px;display:block}button,input,select,textarea{max-width:100%;
 button,summary,select{cursor:pointer}button,b{background:#73e4c6;color:#10152a;font-weight:700}
 b{padding:5px 10px;border-radius:8px;font-size:13px}textarea{width:100%;font:14px/1.6 monospace;margin:14px 0}
 table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid #343e63;padding:12px}td:first-child,th:first-child{text-align:left}
-meter{width:100%;height:18px;accent-color:#73e4c6}summary{font-weight:bold} [role=alert]{color:#ffbfa8}
+meter{width:100%;height:9px;display:block;margin:6px 0 14px;appearance:none;background:#343e63;border:0;border-radius:6px;overflow:hidden}
+meter::-webkit-meter-bar{background:#343e63;border:0}
+meter::-webkit-meter-optimum-value{background:#73e4c6}
+meter::-moz-meter-bar{background:#73e4c6}summary{font-weight:bold} [role=alert]{color:#ffbfa8}
 </style><title>NeoRetail · Rendimiento comercial</title>
 <header><b>NEO / RETAIL</b><a href="../../index.html">Ver portfolio</a></header>
 <h1>Rendimiento comercial</h1>
@@ -32,7 +35,7 @@ meter{width:100%;height:18px;accent-color:#73e4c6}summary{font-weight:bold} [rol
 const $=id=>document.getElementById(id);
 const cabecera='Tienda;Ventas;Tickets;Unidades;Visitas;Horas;Coste;Objetivo';
 const ejemplo=cabecera+'\nNorte;28500;570;912;3800;420;16200;30000\nCentro;36000;600;1080;3000;480;19800;32000\nSur;19500;390;546;3250;350;11700;25000';
-const formato=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2});
+const formato=new Intl.NumberFormat('es-ES',{maximumFractionDigits:2,useGrouping:'always'});
 const euros=n=>formato.format(n)+' €';
 const ratio=(a,b,u='')=>b?formato.format(a/b)+u:'—';
 function leer(texto){

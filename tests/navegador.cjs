@@ -16,6 +16,7 @@ async function run(){
   await page.click('article a');
   assert.match(await page.innerText('#kpi'),/84[. ]?000/);
   assert.match(await page.innerText('#accion'),/Sur/);
+  assert.equal(await page.locator('tbody tr:first-child td:last-child').innerText(),'-1.500 €');
   if(process.env.CAPTURA)await page.screenshot({path:'assets/neoretail.png'});
   await page.click('#editar');
   const head=(await page.inputValue('#datos')).split('\n')[0];
@@ -28,7 +29,11 @@ async function run(){
   assert.match(await page.innerText('#error'),/Fila 2/);
   await page.goto(pathToFileURL('herramientas/tesoreria-13-semanas/index.html').href);
   let aceptar=false;
-  page.on('dialog',d=>aceptar?d.accept():d.dismiss());
+  let mensaje;
+  page.on('dialog',d=>{
+    mensaje=d.message();
+    return aceptar?d.accept():d.dismiss();
+  });
   await page.fill('#saldo','123,45');
   await page.click('#vaciar');
   assert.equal(await page.inputValue('#saldo'),'123,45');
@@ -40,6 +45,12 @@ async function run(){
   const copia=await download('#backup');
   assert.match((await download('#csv')).toString(),/Saldo final;5623,45/);
   await page.click('#vaciar');
+  const borrar=page.locator('[data-del="0"]');
+  aceptar=false;
+  await borrar.click();
+  assert.match(mensaje,/^¿Borrar esta fila\?/);
+  assert.equal(await page.locator('[data-del]').count(),3);
+  aceptar=true;
   await page.reload();
   await page.click('#undo');
   assert.equal(await page.inputValue('#saldo'),'123,45');
@@ -49,6 +60,24 @@ async function run(){
   assert.equal(await page.inputValue('#saldo'),'28000');
   await importar(copia);
   await page.waitForFunction(()=>document.querySelector('#saldo').value==='123,45');
+  await page.click('#vaciar');
+  await page.fill('#saldo','100');
+  for(const [j,valor] of [[0,'1500,50'],[1,'20,25']]){
+    const campo=page.locator('[data-j="'+j+'"][data-i="0"]');
+    await campo.fill(valor);
+    await campo.press('Tab');
+  }
+  const filas=(await download('#csv')).toString().trim().split(/\r?\n/).slice(1)
+    .map(linea=>linea.split(';').slice(1));
+  assert.deepEqual(filas.map(f=>f[0]),['1500,50','20,25','0,00','1580,25']);
+  for(const fila of filas){
+    assert.equal(fila.length,13);
+    for(const importe of fila)assert.match(importe,/^-?\d+,\d{2}$/);
+  }
+  await borrar.click();
+  assert.equal(await page.locator('[data-del]').count(),2);
+  await page.click('#undo');
+  assert.equal(await page.inputValue('[data-j="0"][data-i="0"]'),'1500,50');
   const enterprise=fs.readFileSync('proyectos/neoenterprise/chat.html','utf8');
   await page.setContent(enterprise.slice(enterprise.indexOf('<dialog id="escenarios"')));
   assert.match(await page.textContent('#resultados'),/Base · 100 uds. · resultado 600/);

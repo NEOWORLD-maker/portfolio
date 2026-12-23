@@ -131,7 +131,7 @@ function resumen(){const r=calc(),col=num(st.colchon)||0,min=Math.min(...r.fin),
  $('#graf').innerHTML=g;return {r,min,im,bajo,neces,fin}}
 function todo(){guardar(K,st);tabla();resumen()}
 $('#tabla').addEventListener('change',e=>{const t=e.target;if(t.dataset.j===undefined)return;const f=st.filas[+t.dataset.j];if(t.dataset.k==='n')f.n=t.value;else f.v[+t.dataset.i]=t.value;todo()});
-$('#tabla').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){sustituir({...st,filas:st.filas.filter((_,i)=>i!==+d)})}});
+$('#tabla').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){sustituir({...st,filas:st.filas.filter((_,i)=>i!==+d)},'¿Borrar esta fila?')}});
 ['inicio','saldo','colchon'].forEach(k=>{$('#'+k).value=st[k]||'';$('#'+k).addEventListener('input',e=>{st[k]=e.target.value;todo()})});
 $('#mas-cobro').onclick=()=>{if(st.filas.length>=1000)return alert('Máximo de 1000 filas');st.filas.push({t:'c',n:'Nuevo cobro',v:z()});todo()};$('#mas-pago').onclick=()=>{if(st.filas.length>=1000)return alert('Máximo de 1000 filas');st.filas.push({t:'p',n:'Nuevo pago',v:z()});todo()};
 let anterior=cargar(K+'-anterior');
@@ -141,9 +141,9 @@ function valido(o){
     && texto(o.saldo) && texto(o.colchon) && Array.isArray(o.filas) && o.filas.length<=1000
     && o.filas.every(f=>f && ['c','p'].includes(f.t) && texto(f.n) && Array.isArray(f.v) && f.v.length===S && f.v.every(texto));
 }
-function sustituir(nuevo){
+function sustituir(nuevo,pregunta='¿Sustituir la previsión actual?'){
   if(!valido(nuevo))return alert('Copia no válida. Comprueba el formato y el límite de 1000 filas.');
-  if(!confirm('¿Sustituir la previsión actual? Se conservará una versión anterior.'))return;
+  if(!confirm(pregunta+' Se conservará una versión anterior.'))return;
   anterior=st;
   guardar(K+'-anterior',anterior);
   st=nuevo;
@@ -163,7 +163,20 @@ $('#file').onchange=async e=>{
 $('#undo').onclick=()=>anterior?sustituir(anterior):alert('Aún no hay versión anterior.');
 $('#ej').onclick=()=>sustituir(EJ());
 $('#vaciar').onclick=()=>sustituir({inicio:lunes(),saldo:'',colchon:'',filas:[{t:'c',n:'Cobros de clientes',v:z()},{t:'p',n:'Nóminas',v:z()},{t:'p',n:'Proveedores',v:z()}]});
-$('#csv').onclick=()=>{const r=calc();descargar('tesoreria-13-semanas.csv',csv([['Concepto',...z().map((_,i)=>'S'+(i+1)+' '+fecha(i))],...st.filas.map(f=>[(f.t==='c'?'Cobro: ':'Pago: ')+f.n,...f.v.map(v=>num(v)||0)]),['Saldo final',...r.fin.map(v=>v.toFixed(2).replace('.',','))]]))};
+const importeCSV=new Intl.NumberFormat('es-ES',{
+  useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2
+}).format;
+$('#csv').onclick=()=>{
+  const filas=st.filas.map(f=>[
+    (f.t==='c'?'Cobro: ':'Pago: ')+f.n,
+    ...f.v.map(v=>importeCSV(num(v)||0))
+  ]);
+  descargar('tesoreria-13-semanas.csv',csv([
+    ['Concepto',...z().map((_,i)=>'S'+(i+1)+' '+fecha(i))],
+    ...filas,
+    ['Saldo final',...calc().fin.map(importeCSV)]
+  ]));
+};
 $('#copiar').onclick=e=>{const s=resumen();copiar(`Tesorería 13 semanas (desde ${fecha(0)})\nCaja hoy: ${fmtE(num(st.saldo)||0)}\nPunto más bajo: ${fmtE(s.min)} en la semana ${s.im+1}\nSemanas bajo el colchón: ${s.bajo}\nCaja que falta: ${fmtE(s.neces)}\nCaja en la semana 13: ${fmtE(s.fin)}`,e.target)};
 todo();
 
