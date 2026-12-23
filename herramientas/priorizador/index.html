@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- Copyright (c) 2026 NEOWORLD-maker. MIT License. https://github.com/NEOWORLD-maker/portfolio -->
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Priorizador de iniciativas · NEOSKILLS</title><meta name="description" content="Ordena proyectos, funciones o ideas con RICE o ICE y ve en un mapa cuáles dan más valor con menos esfuerzo.">
-<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+<title data-en="Initiative prioritiser · NEOSKILLS">Priorizador de iniciativas · NEOSKILLS</title><meta name="description" content="Ordena proyectos, funciones o ideas con RICE o ICE y ve en un mapa cuáles dan más valor con menos esfuerzo.">
+<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--control:light-dark(#7b847f,#748079);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 var(--cuerpo);font-variant-numeric:tabular-nums}
 header.cab{border-bottom:1px solid var(--borde);background:var(--sup)}
@@ -50,36 +50,71 @@ svg text{fill:var(--suave);font:11px var(--cuerpo)}
 footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
 @media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
 .aviso-miles{display:block;white-space:normal;min-width:9em;font-weight:600}
-input[aria-invalid="true"]{outline:2px solid var(--error,#b42318)}
+input[aria-invalid="true"]{border-color:var(--error);box-shadow:inset 0 0 0 1px var(--error)}
 .datos-invalidos :is(#res,#graf,#ranking,#plan,#eval,#sens){display:none!important}
 .datos-invalidos #tabla td strong,.datos-invalidos #tabla td:nth-last-child(2):not(:has(input,select)){visibility:hidden}
 #error-numero{color:var(--error,#b42318);font-weight:bold}
+.tabla-scroll{position:relative}
+.solo-lector{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.saltar{position:absolute;left:8px;top:-60px;z-index:5;background:var(--sup);color:var(--acento);border:2px solid var(--acento);border-radius:var(--r);padding:8px 14px}
+.saltar:focus{top:8px}
+input,select,textarea,button{border-color:var(--control)}
+a{color:var(--acento)}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+main:focus{outline:none}
+button.min{min-height:28px;min-width:28px}
+fieldset{min-width:0}
+@media(max-width:640px){
+h1{font-size:24px}
+.cab .in{padding:14px 16px 12px}
+main{padding:12px;gap:16px}
+.panel{padding:14px}
+input,select,textarea{font-size:16px}
+button,button.min{min-height:44px;min-width:44px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+.kpi b{font-size:21px;overflow-wrap:anywhere}
+.fija th:first-child,.fija td:first-child{position:sticky;left:0;z-index:1;background:var(--sup)}
+.fija{scroll-padding-left:140px}
+.fija :is(th,td):first-child:not([colspan]){min-width:132px;max-width:132px;white-space:normal}
+.fija td:first-child input{min-width:0!important}
+footer{padding:0 16px 24px}
+.fichas table,.fichas tbody{display:block}
+.fichas thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fichas tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;border:1px solid var(--borde);border-radius:var(--r);padding:12px;margin-bottom:12px}
+.fichas td{border:0;padding:0;text-align:left;white-space:normal;min-width:0}
+.fichas td:first-child,.fichas td[colspan]{grid-column:1/-1}
+.fichas td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--suave)}
+.fichas td :is(input,select){min-width:0!important;width:100%}
+.fichas td:last-child{align-self:end;justify-self:end}
+}
 </style></head><body>
-<header class="cab"><div class="in"><div><small><a href="../index.html">Herramientas NEOSKILLS</a></small><h1>Priorizador de iniciativas</h1><p>Ordena proyectos, funciones o ideas con RICE o ICE y ve en un mapa cuáles dan más valor con menos esfuerzo.</p></div>
-<div class="acciones" id="acciones-cab"></div></div></header>
-<main>
-<p class="nota">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
-<p id="error-numero" role="alert" hidden>Corrige las cifras marcadas para ver o exportar los resultados.</p>
-<section class="panel"><h2>Método</h2>
-<div class="acciones" role="radiogroup" aria-label="Método de puntuación"><button id="m-rice" role="radio">RICE (alcance × impacto × confianza ÷ esfuerzo)</button><button id="m-ice" role="radio">ICE (impacto × confianza × facilidad)</button></div>
+<a class="saltar" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
+<header class="cab"><div class="in"><div><small><a href="../index.html" data-en="NEOSKILLS tools">Herramientas NEOSKILLS</a></small><h1 data-en="Initiative prioritiser">Priorizador de iniciativas</h1><p data-en="Rank projects, features or ideas with RICE or ICE and see on a map which ones give the most value for the least effort.">Ordena proyectos, funciones o ideas con RICE o ICE y ve en un mapa cuáles dan más valor con menos esfuerzo.</p></div>
+<div class="acciones" id="acciones-cab"><button id="idioma" lang="en">English</button></div></div></header>
+<main id="contenido" tabindex="-1">
+<p class="nota" data-en="English number format. 1,500 means 1500 and 1.500 means 1.5. Use a point for decimals. 1.500,00 is also accepted.">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
+<p id="error-numero" role="alert" hidden data-en="Fix the highlighted numbers to see or export the results.">Corrige las cifras marcadas para ver o exportar los resultados.</p>
+<section class="panel"><h2 data-en="Method">Método</h2>
+<div class="acciones" role="radiogroup" aria-label="Método de puntuación" data-en-aria="Scoring method"><button id="m-rice" role="radio" aria-describedby="ayuda-metodo" data-en="RICE (reach × impact × confidence ÷ effort)">RICE (alcance × impacto × confianza ÷ esfuerzo)</button><button id="m-ice" role="radio" aria-describedby="ayuda-metodo" data-en="ICE (impact × confidence × ease)">ICE (impacto × confianza × facilidad)</button></div>
 <p class="nota" id="ayuda-metodo"></p>
-<div class="tabla-scroll"><table id="tabla"></table></div>
-<div class="acciones" style="margin-top:12px"><button class="min" id="mas">+ Iniciativa</button><button class="min" id="ej">Cargar ejemplo</button><button class="min" id="vaciar">Vaciar</button><button class="min" id="csv">Descargar CSV</button><button class="min" id="copiar">Copiar ranking</button></div>
+<div class="tabla-scroll fichas"><table id="tabla" aria-label="Iniciativas" data-en-aria="Initiatives"></table></div>
+<div class="acciones" style="margin-top:12px"><button class="min" id="mas" data-en="+ Initiative">+ Iniciativa</button><button class="min" id="ej" data-en="Load example">Cargar ejemplo</button><button class="min" id="vaciar" data-en="Clear">Vaciar</button><button class="min" id="csv" data-en="Download CSV">Descargar CSV</button><button class="min" id="copiar" data-en="Copy ranking">Copiar ranking</button></div>
 </section>
 <div class="rej dos">
-<section class="panel" aria-live="polite"><h2>Ranking</h2><div id="ranking"></div></section>
-<section class="panel"><h2>Valor frente a esfuerzo</h2><div id="graf"></div><p class="nota">Arriba a la izquierda, las victorias rápidas: mucho valor y poco esfuerzo. Abajo a la derecha, lo que conviene descartar.</p></section>
-</div></main>
+<section class="panel"><h2 data-en="Ranking">Ranking</h2><div id="ranking"></div></section>
+<section class="panel"><h2 data-en="Value versus effort">Valor frente a esfuerzo</h2><div id="graf"></div><p class="nota" data-en="Top left are the quick wins: high value, low effort. Bottom right is what you should probably drop.">Arriba a la izquierda, las victorias rápidas: mucho valor y poco esfuerzo. Abajo a la derecha, lo que conviene descartar.</p></section>
+</div><p id="anuncio" class="solo-lector" role="status"></p></main>
 
-<footer>Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
+<footer data-en="Works offline and sends no data anywhere: what you type is stored only in this browser. Made by NEOWORLD-maker.">Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
 <script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d})+' %':'—';
-// Formato español por defecto. Un punto entre grupos de tres indica miles.
+const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d})+L(' %','%'):'—';
+// Formato español por defecto. Un punto entre grupos de tres indica miles. En inglés, punto y coma se leen al revés.
 function num(value){
   if(typeof value==='number') return Number.isFinite(value)?value:NaN;
-  let s=String(value??'').trim().replace(/\s*[€%]$/,'').trim();
+  let s=String(value??'').trim().replace(/^€\s*/,'').replace(/\s*[€%]$/,'').trim();
+  if(typeof idioma!=='undefined'&&idioma==='en') s=s.replace(/[.,]/g,c=>c==='.'?',':'.');
   if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/.test(s)){
     s=s.replace(/[ \u00a0\u202f]/g,'');
   }
@@ -97,11 +132,99 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function descargar(nombre,texto,tipo='text/csv;charset=utf-8'){const b=new Blob(['\ufeff'+texto],{type:tipo}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
-const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
-async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado';setTimeout(()=>btn.textContent=o,1500)}}catch(e){prompt('Copia el texto:',t)}}
+const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\r\n]/.test(s)||s.includes(L(";",","))?'"'+s.replace(/"/g,'""')+'"':s}).join(L(';',','))).join('\n');
+async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent=$('#anuncio').textContent=L('Copiado','Copied');setTimeout(()=>btn.textContent=btn.dataset.en?L(btn.dataset.es,btn.dataset.en):o,1500)}}catch(e){prompt(L('Copia el texto:','Copy the text:'),t)}}
+
+// Idioma: español por defecto. Manda ?lang=es|en y, si no está, lo último que se eligió.
+let idioma=(l=>l==='es'||l==='en'?l:cargar('neoskills-idioma')==='en'?'en':'es')(new URLSearchParams(location.search).get('lang'));
+const L=(es,en)=>idioma==='en'?en:es,LOC=()=>L('es-ES','en-GB');
+// Traduce el texto fijo: el español está en el HTML y el inglés en data-en y data-en-aria.
+function traducirFijo(){
+  document.documentElement.lang=idioma;
+  for(const e of $$('[data-en]')){e.dataset.es??=e.textContent;e.textContent=L(e.dataset.es,e.dataset.en)}
+  for(const e of $$('[data-en-aria]')){e.dataset.esAria??=e.getAttribute('aria-label');e.setAttribute('aria-label',L(e.dataset.esAria,e.dataset.enAria))}
+  for(const a of $$('a[href*="index.html"]'))a.setAttribute('href',a.getAttribute('href').split('?')[0]+'?lang='+idioma);
+  const b=$('#idioma');b.textContent=L('English','Español');b.lang=L('en','es');
+}
+function elegirIdioma(){
+  idioma=L('en','es');
+  guardar('neoskills-idioma',idioma);
+  try{const u=new URL(location.href);u.searchParams.set('lang',idioma);history.replaceState(null,'',u)}catch(e){}
+  traducirFijo();
+}
+traducirFijo();
+const NOMBRES=[['Programa de recomendación de clientes','Customer referral programme'],['Rediseñar la página de precios','Redesign the pricing page'],['App móvil propia','Own mobile app'],['Chat de soporte en la web','Support chat on the website'],['Entrar en Portugal','Enter Portugal'],['Automatizar la facturación','Automate invoicing'],['Nueva iniciativa','New initiative']];
+const pasarEstado=(o,n,t)=>({...o,filas:o.filas.map(f=>({...f,n:t(f.n),a:n(f.a),e:n(f.e),ii:n(f.ii),ci:n(f.ci),f:n(f.f)}))});
+// Pasa una cifra escrita en un idioma a la notación del otro sin cambiar su valor (1.500 en español es 1500 en inglés).
+function pasar(s,de,a){
+  if(de===a||typeof s!=='string'||!/[.,]/.test(s))return s;
+  const v=num(de===idioma?s:s.replace(/[.,]/g,c=>c==='.'?',':'.'));
+  return Number.isFinite(v)?v.toLocaleString(a==='en'?'en-US':'es-ES',{useGrouping:false,maximumFractionDigits:20}):s;
+}
+// Los nombres de ejemplo que nadie ha cambiado se traducen; los escritos por el usuario se respetan.
+const nombre=(s,a)=>{const p=NOMBRES.find(p=>p.includes(s));return p?p[a==='en'?1:0]:s};
+const convertir=(o,de,a)=>pasarEstado(o,s=>pasar(s,de,a),s=>nombre(s,a));
+// Las cifras se guardan siempre en notación española: los datos anteriores siguen valiendo y cambiar de idioma no los altera.
+const canonico=o=>idioma==='es'?o:pasarEstado(o,s=>pasar(s,'en','es'),s=>s);
+function guardarEstado(k,o){guardar(k+'-idioma',idioma);return guardar(k,canonico(o))}
+function cargarEstado(k){
+  const o=cargar(k);
+  if(!o)return o;
+  const de=cargar(k+'-idioma')==='en'?'en':'es';
+  return pasarEstado(o,s=>pasar(s,'es',idioma),s=>de===idioma?s:nombre(s,idioma));
+}
+$('#idioma').onclick=()=>{
+  const de=idioma;
+  // Se convierte antes de cambiar: num() lee siempre en el idioma activo.
+  alCambiarIdioma(o=>convertir(o,de,de==='en'?'es':'en'),elegirIdioma);
+  validarNumeros();
+};
+// Lee en voz alta solo la conclusión, cuando se deja de escribir.
+let espera,ultimo;
+function anunciar(){
+  clearTimeout(espera);
+  espera=setTimeout(()=>{
+    if(document.body.classList.contains('datos-invalidos'))return;
+    const primera=$('#ranking li');
+    const t=primera?L('Primera del ranking: ','Top of the ranking: ')+primera.textContent:$$('.veredicto,.vacio').map(e=>e.textContent).join(' ');
+    if(t!==ultimo)$('#anuncio').textContent=ultimo=t;
+  },700);
+}
+for(const e of ['input','change','click'])document.addEventListener(e,anunciar);
+// Ancho real disponible, para que el texto de los gráficos se lea también en el móvil.
+const ancho=(s,max)=>Math.max(240,Math.min(max,$(s).closest('.panel').clientWidth-28));
+function alRedimensionar(f){let w=innerWidth,t;addEventListener('resize',()=>{if(innerWidth===w)return;w=innerWidth;clearTimeout(t);t=setTimeout(f,150)})}
+// Actualiza la tabla sin perder el foco: si no cambian filas ni columnas, solo toca lo que es distinto.
+function pintarTabla(html){
+  const t=$('#tabla'),n=document.createElement('table'),ctl='input,select,button';
+  n.innerHTML=html;
+  const celdas=x=>[...x.rows].flatMap(r=>[...r.cells]);
+  const forma=x=>[...x.rows].map(r=>[...r.cells].map(c=>c.colSpan+[...c.querySelectorAll(ctl)].map(e=>JSON.stringify(e.dataset)).join()).join('|')).join('\n');
+  if(forma(t)===forma(n)){
+    const nuevas=celdas(n);
+    celdas(t).forEach((c,i)=>{
+      const d=nuevas[i],viejos=[...c.querySelectorAll(ctl)];
+      c.className=d.className;
+      if(!viejos.length){if(c.innerHTML!==d.innerHTML)c.innerHTML=d.innerHTML;return}
+      [...d.querySelectorAll(ctl)].forEach((e,j)=>{
+        const v=viejos[j];
+        if(v.value!==e.value)v.value=e.value;
+        if(e.hasAttribute('aria-label'))v.setAttribute('aria-label',e.getAttribute('aria-label'));
+      });
+    });
+    return;
+  }
+  const foco=t.contains(document.activeElement)?{...document.activeElement.dataset}:null;
+  t.innerHTML=n.innerHTML;
+  if(!foco)return;
+  // Tras borrar, el foco pasa a la fila que ocupa el hueco, a la última o al primer botón del panel.
+  const claves=Object.keys(foco),iguales=[...t.querySelectorAll(ctl)].filter(e=>claves.every(k=>k in e.dataset));
+  (iguales.find(e=>claves.every(k=>e.dataset[k]===foco[k]))||iguales.at(-1)||t.closest('.panel').querySelector('button')).focus();
+}
+function enfocar(s){const e=$(s);if(e){e.focus();e.select()}}
 
 const K='neoskills-priorizador';
-const IMP=[[3,'3 · enorme'],[2,'2 · alto'],[1,'1 · medio'],[0.5,'0,5 · bajo'],[0.25,'0,25 · mínimo']],CONF=[[100,'100 % · datos'],[80,'80 % · indicios'],[50,'50 % · intuición']];
+const IMP=()=>L([[3,'3 · enorme'],[2,'2 · alto'],[1,'1 · medio'],[0.5,'0,5 · bajo'],[0.25,'0,25 · mínimo']],[[3,'3 · massive'],[2,'2 · high'],[1,'1 · medium'],[0.5,'0.5 · low'],[0.25,'0.25 · minimal']]),CONF=()=>L([[100,'100 % · datos'],[80,'80 % · indicios'],[50,'50 % · intuición']],[[100,'100% · data'],[80,'80% · evidence'],[50,'50% · gut feeling']]);
 const EJ=()=>({m:'rice',filas:[
 {n:'Programa de recomendación de clientes',a:'1200',i:2,c:80,e:'3',ii:'7',ci:'6',f:'7'},
 {n:'Rediseñar la página de precios',a:'8000',i:1,c:80,e:'2',ii:'6',ci:'7',f:'8'},
@@ -109,39 +232,46 @@ const EJ=()=>({m:'rice',filas:[
 {n:'Chat de soporte en la web',a:'5000',i:0.5,c:100,e:'1',ii:'4',ci:'8',f:'9'},
 {n:'Entrar en Portugal',a:'2500',i:3,c:50,e:'16',ii:'9',ci:'3',f:'3'},
 {n:'Automatizar la facturación',a:'400',i:1,c:100,e:'4',ii:'5',ci:'9',f:'6'}]});
-let st=cargar(K)||EJ();
+let st=cargarEstado(K)||convertir(EJ(),'es',idioma);
+const alCambiarIdioma=(conv,elegir)=>{st=conv(st);elegir();$('#tabla').innerHTML='';todo()};
+alRedimensionar(ranking);
 const sel=(arr,v,j,k,l)=>`<select data-j="${j}" data-k="${k}" aria-label="${l}">${arr.map(([x,t])=>`<option value="${x}" ${+v===x?'selected':''}>${t}</option>`).join('')}</select>`;
 const inp=(v,j,k,l,w=70)=>`<input class="num" data-j="${j}" data-k="${k}" value="${esc(v)}" inputmode="decimal" aria-label="${l}" style="min-width:${w}px">`;
 function punt(f){if(st.m==='rice'){const v=(num(f.a)||0)*(+f.i)*(+f.c/100),e=num(f.e);return {s:e>0?v/e:NaN,valor:v,esf:e}}const i=num(f.ii),c=num(f.ci),fa=num(f.f);return {s:i*c*fa,valor:i*c,esf:11-fa}}
-function tabla(){const r=st.m==='rice';$('#m-rice').className=r?'pri':'';$('#m-ice').className=r?'':'pri';$('#m-rice').setAttribute('aria-checked',r);$('#m-ice').setAttribute('aria-checked',!r);
- $('#ayuda-metodo').textContent=r?'Alcance: personas o clientes afectados por trimestre. Impacto: cuánto mueve a cada uno. Confianza: cuánto sabes de verdad. Esfuerzo: personas-semana de trabajo.':'Puntúa del 1 al 10. Impacto: cuánto mueve el objetivo. Confianza: cuánta evidencia tienes. Facilidad: 10 es trivial, 1 es enorme. Más rápido que RICE, menos preciso.';
- let h='<thead><tr><th>Iniciativa</th>'+(r?'<th>Alcance</th><th>Impacto</th><th>Confianza</th><th>Esfuerzo</th>':'<th>Impacto</th><th>Confianza</th><th>Facilidad</th>')+'<th>Puntuación</th><th></th></tr></thead><tbody>';
- st.filas.forEach((f,j)=>{const p=punt(f);h+=`<tr><td><input data-j="${j}" data-k="n" value="${esc(f.n)}" aria-label="Iniciativa" style="min-width:220px"></td>`+(r?`<td>${inp(f.a,j,'a','Alcance')}</td><td>${sel(IMP,f.i,j,'i','Impacto')}</td><td>${sel(CONF,f.c,j,'c','Confianza')}</td><td>${inp(f.e,j,'e','Esfuerzo')}</td>`:`<td>${inp(f.ii,j,'ii','Impacto',50)}</td><td>${inp(f.ci,j,'ci','Confianza',50)}</td><td>${inp(f.f,j,'f','Facilidad',50)}</td>`)+`<td><strong>${fmtN(p.s,r?0:0)}</strong></td><td><button class="min" data-del="${j}" aria-label="Borrar ${esc(f.n)}">✕</button></td></tr>`});
- if(!st.filas.length)h+=`<tr><td colspan="8"><div class="vacio">Añade iniciativas para compararlas.</div></td></tr>`;$('#tabla').innerHTML=h+'</tbody>'}
+function tabla(){const r=st.m==='rice';$('#m-rice').className=r?'pri':'';$('#m-ice').className=r?'':'pri';$('#m-rice').setAttribute('aria-checked',r);$('#m-ice').setAttribute('aria-checked',!r);$('#m-rice').tabIndex=r?0:-1;$('#m-ice').tabIndex=r?-1:0;
+ $('#ayuda-metodo').textContent=r?L('Alcance: personas o clientes afectados por trimestre. Impacto: cuánto mueve a cada uno. Confianza: cuánto sabes de verdad. Esfuerzo: personas-semana de trabajo.','Reach: people or customers affected per quarter. Impact: how much it moves each one. Confidence: how much you really know. Effort: person-weeks of work.'):L('Puntúa del 1 al 10. Impacto: cuánto mueve el objetivo. Confianza: cuánta evidencia tienes. Facilidad: 10 es trivial, 1 es enorme. Más rápido que RICE, menos preciso.','Score from 1 to 10. Impact: how much it moves the goal. Confidence: how much evidence you have. Ease: 10 is trivial, 1 is huge. Faster than RICE, less precise.');
+ const [al,im,co,es,fa,pu]=L(['Alcance','Impacto','Confianza','Esfuerzo','Facilidad','Puntuación'],['Reach','Impact','Confidence','Effort','Ease','Score']);
+ let h='<thead><tr>'+[L('Iniciativa','Initiative'),...(r?[al,im,co,es]:[im,co,fa]),pu,`<span class="solo-lector">${L('Borrar','Delete')}</span>`].map(x=>`<th scope="col">${x}</th>`).join('')+'</tr></thead><tbody>';
+ st.filas.forEach((f,j)=>{const p=punt(f),de=x=>`${x}, ${esc(f.n)}`;h+=`<tr><td><input data-j="${j}" data-k="n" value="${esc(f.n)}" aria-label="${L('Iniciativa','Initiative')} ${j+1}" style="min-width:220px"></td>`+(r?`<td data-l="${al}">${inp(f.a,j,'a',de(al))}</td><td data-l="${im}">${sel(IMP(),f.i,j,'i',de(im))}</td><td data-l="${co}">${sel(CONF(),f.c,j,'c',de(co))}</td><td data-l="${es}">${inp(f.e,j,'e',de(es))}</td>`:`<td data-l="${im}">${inp(f.ii,j,'ii',de(im),50)}</td><td data-l="${co}">${inp(f.ci,j,'ci',de(co),50)}</td><td data-l="${fa}">${inp(f.f,j,'f',de(fa),50)}</td>`)+`<td data-l="${pu}"><strong>${fmtN(p.s,r?0:0)}</strong></td><td><button class="min" data-del="${j}" aria-label="${L('Borrar','Delete')} ${esc(f.n)}">✕</button></td></tr>`});
+ if(!st.filas.length)h+=`<tr><td colspan="8"><div class="vacio">${L('Añade iniciativas para compararlas.','Add initiatives to compare them.')}</div></td></tr>`;pintarTabla(h+'</tbody>')}
 function orden(){return st.filas.map(f=>({f,...punt(f)})).filter(x=>isFinite(x.s)).sort((a,b)=>b.s-a.s)}
-function ranking(){const o=orden();if(!o.length){$('#ranking').innerHTML='<div class="vacio">Sin datos suficientes.</div>';$('#graf').innerHTML='';return}const mx=o[0].s||1;
- $('#ranking').innerHTML='<ol style="padding-left:20px;margin:0">'+o.map((x,i)=>`<li style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(x.f.n)}</span><strong>${fmtN(x.s)}</strong></div><div style="height:6px;background:var(--acento-f);border-radius:3px"><div style="height:6px;width:${Math.max(2,100*x.s/mx)}%;background:${i<3?'var(--acento)':'var(--suave)'};border-radius:3px"></div></div></li>`).join('')+'</ol><p class="nota">Las 3 primeras, en color: empieza por ellas. Revisa las que tienen confianza baja antes de comprometer recursos.</p>';
- const W=460,H=320,P=36,vs=o.map(x=>x.valor),es=o.map(x=>x.esf),vmx=Math.max(...vs)*1.1||1,emx=Math.max(...es)*1.1||1,mv=[...vs].sort((a,b)=>a-b)[vs.length>>1],me=[...es].sort((a,b)=>a-b)[es.length>>1];
+function ranking(){const o=orden();if(!o.length){$('#ranking').innerHTML='<div class="vacio">'+L('Sin datos suficientes.','Not enough data.')+'</div>';$('#graf').innerHTML='';return}const mx=o[0].s||1;
+ $('#ranking').innerHTML='<ol style="padding-left:20px;margin:0">'+o.map((x,i)=>`<li style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(x.f.n)}</span><strong>${fmtN(x.s)}</strong></div><div style="height:6px;background:var(--acento-f);border-radius:3px"><div style="height:6px;width:${Math.max(2,100*x.s/mx)}%;background:${i<3?'var(--acento)':'var(--suave)'};border-radius:3px"></div></div></li>`).join('')+'</ol><p class="nota">'+L('Las 3 primeras, en color: empieza por ellas. Revisa las que tienen confianza baja antes de comprometer recursos.','The top 3 are in colour: start with them. Review the ones with low confidence before committing resources.')+'</p>';
+ const W=ancho('#graf',460),H=320,P=36,vs=o.map(x=>x.valor),es=o.map(x=>x.esf),vmx=Math.max(...vs)*1.1||1,emx=Math.max(...es)*1.1||1,mv=[...vs].sort((a,b)=>a-b)[vs.length>>1],me=[...es].sort((a,b)=>a-b)[es.length>>1];
  const X=e=>P+(W-P-10)*e/emx,Y=v=>H-P-(H-P-10)*v/vmx;
- let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Valor frente a esfuerzo"><rect x="${P}" y="10" width="${X(me)-P}" height="${Y(mv)-10}" fill="var(--acento-f)"/><line x1="${X(me)}" x2="${X(me)}" y1="10" y2="${H-P}" stroke="var(--borde)" stroke-dasharray="4 3"/><line x1="${P}" x2="${W-10}" y1="${Y(mv)}" y2="${Y(mv)}" stroke="var(--borde)" stroke-dasharray="4 3"/><line x1="${P}" x2="${W-10}" y1="${H-P}" y2="${H-P}" stroke="var(--borde)"/><line x1="${P}" x2="${P}" y1="10" y2="${H-P}" stroke="var(--borde)"/><text x="${P+6}" y="24">Victorias rápidas</text><text x="${W-14}" y="24" text-anchor="end">Grandes apuestas</text><text x="${W-14}" y="${H-P-6}" text-anchor="end">Descartar</text><text x="${P+6}" y="${H-P-6}">Relleno</text><text x="${(W+P)/2}" y="${H-8}" text-anchor="middle">Esfuerzo →</text><text x="12" y="${H/2}" transform="rotate(-90 12 ${H/2})" text-anchor="middle">Valor →</text>`;
- g+=o.map((x,i)=>`<circle cx="${X(x.esf)}" cy="${Y(x.valor)}" r="7" fill="${i<3?'var(--acento)':'var(--suave)'}"><title>${esc(x.f.n)}: puntuación ${fmtN(x.s)}</title></circle><text x="${X(x.esf)+10}" y="${Y(x.valor)+4}" style="fill:var(--texto)">${i+1}</text>`).join('')+'</svg>';$('#graf').innerHTML=g}
-function todo(){guardar(K,st);tabla();ranking()}
+ let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${L('Mapa de valor frente a esfuerzo. El orden está en el ranking.','Map of value versus effort. The order is in the ranking.')}"><rect x="${P}" y="10" width="${X(me)-P}" height="${Y(mv)-10}" fill="var(--acento-f)"/><line x1="${X(me)}" x2="${X(me)}" y1="10" y2="${H-P}" stroke="var(--borde)" stroke-dasharray="4 3"/><line x1="${P}" x2="${W-10}" y1="${Y(mv)}" y2="${Y(mv)}" stroke="var(--borde)" stroke-dasharray="4 3"/><line x1="${P}" x2="${W-10}" y1="${H-P}" y2="${H-P}" stroke="var(--borde)"/><line x1="${P}" x2="${P}" y1="10" y2="${H-P}" stroke="var(--borde)"/><text x="${P+6}" y="24">${L('Victorias rápidas','Quick wins')}</text><text x="${W-14}" y="24" text-anchor="end">${L('Grandes apuestas','Big bets')}</text><text x="${W-14}" y="${H-P-6}" text-anchor="end">${L('Descartar','Drop')}</text><text x="${P+6}" y="${H-P-6}">${L('Relleno','Fillers')}</text><text x="${(W+P)/2}" y="${H-8}" text-anchor="middle">${L('Esfuerzo','Effort')} →</text><text x="12" y="${H/2}" transform="rotate(-90 12 ${H/2})" text-anchor="middle">${L('Valor','Value')} →</text>`;
+ g+=o.map((x,i)=>`<circle cx="${X(x.esf)}" cy="${Y(x.valor)}" r="7" fill="${i<3?'var(--acento)':'var(--suave)'}"><title>${esc(x.f.n)}: ${L('puntuación','score')} ${fmtN(x.s)}</title></circle><text x="${X(x.esf)+10}" y="${Y(x.valor)+4}" style="fill:var(--texto)">${i+1}</text>`).join('')+'</svg>';$('#graf').innerHTML=g}
+function todo(){guardarEstado(K,st);tabla();ranking()}
 $('#tabla').addEventListener('change',e=>{const t=e.target;if(t.dataset.j===undefined)return;const f=st.filas[+t.dataset.j],k=t.dataset.k;f[k]=(k==='i'||k==='c')?+t.value:t.value;todo()});
 $('#tabla').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){st.filas.splice(+d,1);todo()}});
 $('#m-rice').onclick=()=>{st.m='rice';todo()};$('#m-ice').onclick=()=>{st.m='ice';todo()};
-$('#mas').onclick=()=>{st.filas.push({n:'Nueva iniciativa',a:'',i:1,c:80,e:'',ii:'',ci:'',f:''});todo()};
-$('#ej').onclick=()=>{const m=st.m;st=EJ();st.m=m;todo()};$('#vaciar').onclick=()=>{st.filas=[];todo()};
-$('#csv').onclick=()=>{const r=st.m==='rice';descargar('priorizacion.csv',csv([r?['Iniciativa','Alcance','Impacto','Confianza %','Esfuerzo','RICE']:['Iniciativa','Impacto','Confianza','Facilidad','ICE'],...orden().map(x=>r?[x.f.n,x.f.a,x.f.i,x.f.c,x.f.e,Math.round(x.s)]:[x.f.n,x.f.ii,x.f.ci,x.f.f,Math.round(x.s)])]))};
-$('#copiar').onclick=e=>copiar('Prioridades ('+st.m.toUpperCase()+')\n'+orden().map((x,i)=>`${i+1}. ${x.f.n} (${fmtN(x.s)})`).join('\n'),e.target);
+// Grupo de opciones: se cambia con las flechas, como en cualquier formulario.
+$('#m-rice').parentElement.addEventListener('keydown',e=>{if(!/^Arrow/.test(e.key))return;e.preventDefault();const b=$(st.m==='rice'?'#m-ice':'#m-rice');b.click();b.focus()});
+$('#mas').onclick=()=>{st.filas.push({n:L('Nueva iniciativa','New initiative'),a:'',i:1,c:80,e:'',ii:'',ci:'',f:''});todo();enfocar(`[data-j="${st.filas.length-1}"][data-k="n"]`)};
+$('#ej').onclick=()=>{const m=st.m;st=convertir(EJ(),'es',idioma);st.m=m;todo()};$('#vaciar').onclick=()=>{st.filas=[];todo()};
+$('#csv').onclick=()=>{const r=st.m==='rice';descargar(L('priorizacion.csv','prioritisation.csv'),csv([r?L(['Iniciativa','Alcance','Impacto','Confianza %','Esfuerzo','RICE'],['Initiative','Reach','Impact','Confidence %','Effort','RICE']):L(['Iniciativa','Impacto','Confianza','Facilidad','ICE'],['Initiative','Impact','Confidence','Ease','ICE']),...orden().map(x=>r?[x.f.n,x.f.a,x.f.i,x.f.c,x.f.e,Math.round(x.s)]:[x.f.n,x.f.ii,x.f.ci,x.f.f,Math.round(x.s)])]))};
+$('#copiar').onclick=e=>copiar(L('Prioridades (','Priorities (')+st.m.toUpperCase()+')\n'+orden().map((x,i)=>`${i+1}. ${x.f.n} (${fmtN(x.s)})`).join('\n'),e.target);
 todo();
 
 // Validar también las filas regeneradas y los valores restaurados del navegador.
 function validarNumeros(){
   let error=false;
+  const en=document.documentElement?.lang==='en';
   for(const field of document.querySelectorAll('input.num')){
     const invalid=field.value.trim()!=='' && !Number.isFinite(num(field.value));
     field.setAttribute('aria-invalid',String(invalid));
-    field.setCustomValidity(invalid?'Revisa el formato del número.':'');
+    field.setAttribute('aria-errormessage','error-numero');
+    field.setCustomValidity(invalid?(en?'Check the number format.':'Revisa el formato del número.'):'');
     // Muestra la interpretación junto al campo sin modificar el texto introducido.
     const ambiguous=!invalid && /^[+-]?[1-9]\d{0,2}\.\d{3}\s*[€%]?$/.test(field.value.trim());
     let hint=field.nextElementSibling;
@@ -153,7 +283,7 @@ function validarNumeros(){
         hint.setAttribute('role','status');
         field.after(hint);
       }
-      const message='Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
+      const message=en?'Read as '+num(field.value)+'. For thousands use a comma.':'Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
       if(hint.textContent!==message) hint.textContent=message;
     }else if(hint) hint.remove();
     error ||= invalid;

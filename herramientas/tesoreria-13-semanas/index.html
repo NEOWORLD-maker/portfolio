@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- Copyright (c) 2026 NEOWORLD-maker. MIT License. https://github.com/NEOWORLD-maker/portfolio -->
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tesorería a 13 semanas · NEOSKILLS</title><meta name="description" content="Previsión de caja semana a semana: ve con tiempo cuándo bajas del colchón y cuánto necesitas.">
-<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+<title data-en="13-week cash flow · NEOSKILLS">Tesorería a 13 semanas · NEOSKILLS</title><meta name="description" content="Previsión de caja semana a semana: ve con tiempo cuándo bajas del colchón y cuánto necesitas.">
+<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--control:light-dark(#7b847f,#748079);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 var(--cuerpo);font-variant-numeric:tabular-nums}
 header.cab{border-bottom:1px solid var(--borde);background:var(--sup)}
@@ -49,39 +49,66 @@ svg text{fill:var(--suave);font:11px var(--cuerpo)}
 footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
 @media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
 .aviso-miles{display:block;white-space:normal;min-width:9em;font-weight:600}
-input[aria-invalid="true"]{outline:2px solid var(--error,#b42318)}
+input[aria-invalid="true"]{border-color:var(--error);box-shadow:inset 0 0 0 1px var(--error)}
 .datos-invalidos :is(#res,#graf,#ranking,#plan,#eval,#sens){display:none!important}
 .datos-invalidos #tabla td strong,.datos-invalidos #tabla td:nth-last-child(2):not(:has(input,select)){visibility:hidden}
 #error-numero{color:var(--error,#b42318);font-weight:bold}
+.tabla-scroll{position:relative}
+.solo-lector{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.saltar{position:absolute;left:8px;top:-60px;z-index:5;background:var(--sup);color:var(--acento);border:2px solid var(--acento);border-radius:var(--r);padding:8px 14px}
+.saltar:focus{top:8px}
+input,select,textarea,button{border-color:var(--control)}
+a{color:var(--acento)}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+main:focus{outline:none}
+button.min{min-height:28px;min-width:28px}
+fieldset{min-width:0}
+@media(max-width:640px){
+h1{font-size:24px}
+.cab .in{padding:14px 16px 12px}
+main{padding:12px;gap:16px}
+.panel{padding:14px}
+input,select,textarea{font-size:16px}
+button,button.min{min-height:44px;min-width:44px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+.kpi b{font-size:21px;overflow-wrap:anywhere}
+.fija th:first-child,.fija td:first-child{position:sticky;left:0;z-index:1;background:var(--sup)}
+.fija{scroll-padding-left:140px}
+.fija :is(th,td):first-child:not([colspan]){min-width:132px;max-width:132px;white-space:normal}
+.fija td:first-child input{min-width:0!important}
+footer{padding:0 16px 24px}
+}
 </style></head><body>
-<header class="cab"><div class="in"><div><small><a href="../index.html">Herramientas NEOSKILLS</a></small><h1>Tesorería a 13 semanas</h1><p>Previsión de caja semana a semana: ve con tiempo cuándo bajas del colchón y cuánto necesitas.</p></div>
-<div class="acciones" id="acciones-cab"></div></div></header>
-<main>
-<p class="nota">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
-<p id="error-numero" role="alert" hidden>Corrige las cifras marcadas para ver o exportar los resultados.</p>
-<section class="panel"><h2>Punto de partida</h2>
-<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));align-items:start">
-<div class="campo"><label for="inicio">Lunes de la semana 1</label><input type="date" id="inicio"></div>
-<div class="campo"><label for="saldo">Caja disponible hoy (€)</label><input class="num" id="saldo" inputmode="decimal"></div>
-<div class="campo"><label for="colchon">Colchón mínimo de caja (€)</label><input class="num" id="colchon" inputmode="decimal"><span class="ayuda">Por debajo de esto no quieres bajar nunca.</span></div>
+<a class="saltar" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
+<header class="cab"><div class="in"><div><small><a href="../index.html" data-en="NEOSKILLS tools">Herramientas NEOSKILLS</a></small><h1 data-en="13-week cash flow">Tesorería a 13 semanas</h1><p data-en="Week-by-week cash forecast: see in advance when you drop below your buffer and how much you need.">Previsión de caja semana a semana: ve con tiempo cuándo bajas del colchón y cuánto necesitas.</p></div>
+<div class="acciones" id="acciones-cab"><button id="idioma" lang="en">English</button></div></div></header>
+<main id="contenido" tabindex="-1">
+<p class="nota" data-en="English number format. 1,500 means 1500 and 1.500 means 1.5. Use a point for decimals. 1.500,00 is also accepted.">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
+<p id="error-numero" role="alert" hidden data-en="Fix the highlighted numbers to see or export the results.">Corrige las cifras marcadas para ver o exportar los resultados.</p>
+<section class="panel"><h2 data-en="Starting point">Punto de partida</h2>
+<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:start">
+<div class="campo"><label for="inicio" data-en="Monday of week 1">Lunes de la semana 1</label><input type="date" id="inicio"></div>
+<div class="campo"><label for="saldo" data-en="Cash available today (€)">Caja disponible hoy (€)</label><input class="num" id="saldo" inputmode="decimal"></div>
+<div class="campo"><label for="colchon" data-en="Minimum cash buffer (€)">Colchón mínimo de caja (€)</label><input class="num" id="colchon" inputmode="decimal" aria-describedby="a-colchon"><span class="ayuda" id="a-colchon" data-en="You never want to go below this.">Por debajo de esto no quieres bajar nunca.</span></div>
 </div>
-<div class="acciones"><button id="backup">Guardar JSON</button><button id="restore">Abrir JSON</button><input id="file" type="file" accept=".json" hidden><button id="undo">Recuperar anterior</button><button id="ej">Cargar ejemplo</button><button id="vaciar">Empezar en blanco</button><button id="csv">Descargar CSV</button><button id="copiar">Copiar resumen</button></div>
+<div class="acciones"><button id="backup" data-en="Save JSON">Guardar JSON</button><button id="restore" data-en="Open JSON">Abrir JSON</button><input id="file" type="file" accept=".json" hidden><button id="undo" data-en="Restore previous">Recuperar anterior</button><button id="ej" data-en="Load example">Cargar ejemplo</button><button id="vaciar" data-en="Start blank">Empezar en blanco</button><button id="csv" data-en="Download CSV">Descargar CSV</button><button id="copiar" data-en="Copy summary">Copiar resumen</button></div>
 </section>
-<section class="panel" aria-live="polite"><h2>Resultado</h2><div id="res"></div><div id="graf"></div></section>
-<section class="panel"><h2>Cobros y pagos previstos por semana</h2><p class="nota">Escribe importes sin IVA o con IVA, pero siempre igual. Los pagos en positivo; la herramienta los resta.</p>
-<div class="tabla-scroll"><table id="tabla"></table></div>
-<div class="acciones" style="margin-top:12px"><button class="min" id="mas-cobro">+ Línea de cobro</button><button class="min" id="mas-pago">+ Línea de pago</button></div>
-</section></main>
+<section class="panel"><h2 data-en="Result">Resultado</h2><div id="res"></div><div id="graf"></div></section>
+<section class="panel"><h2 data-en="Expected receipts and payments by week">Cobros y pagos previstos por semana</h2><p class="nota" data-en="Enter amounts with or without VAT, but always the same way. Enter payments as positive numbers; the tool subtracts them.">Escribe importes sin IVA o con IVA, pero siempre igual. Los pagos en positivo; la herramienta los resta.</p>
+<div class="tabla-scroll fija"><table id="tabla" aria-label="Cobros y pagos por semana" data-en-aria="Receipts and payments by week"></table></div>
+<div class="acciones" style="margin-top:12px"><button class="min" id="mas-cobro" data-en="+ Receipt line">+ Línea de cobro</button><button class="min" id="mas-pago" data-en="+ Payment line">+ Línea de pago</button></div>
+</section><p id="anuncio" class="solo-lector" role="status"></p></main>
 
-<footer>Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
+<footer data-en="Works offline and sends no data anywhere: what you type is stored only in this browser. Made by NEOWORLD-maker.">Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
 <p id="avisoGuardado" role="status"></p><script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d})+' %':'—';
-// Formato español por defecto. Un punto entre grupos de tres indica miles.
+const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d})+L(' %','%'):'—';
+// Formato español por defecto. Un punto entre grupos de tres indica miles. En inglés, punto y coma se leen al revés.
 function num(value){
   if(typeof value==='number') return Number.isFinite(value)?value:NaN;
-  let s=String(value??'').trim().replace(/\s*[€%]$/,'').trim();
+  let s=String(value??'').trim().replace(/^€\s*/,'').replace(/\s*[€%]$/,'').trim();
+  if(typeof idioma!=='undefined'&&idioma==='en') s=s.replace(/[.,]/g,c=>c==='.'?',':'.');
   if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/.test(s)){
     s=s.replace(/[ \u00a0\u202f]/g,'');
   }
@@ -96,11 +123,99 @@ function num(value){
   return Number.isFinite(n)?n:NaN;
 }
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){$('#avisoGuardado').textContent='No se pudo guardar en el navegador. Descarga una copia JSON antes de salir.';return false}}
+function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){$('#avisoGuardado').textContent=L('No se pudo guardar en el navegador. Descarga una copia JSON antes de salir.','Could not save in the browser. Download a JSON copy before leaving.');return false}}
 function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function descargar(nombre,texto,tipo='text/csv;charset=utf-8'){const b=new Blob(['\ufeff'+texto],{type:tipo}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
-const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
-async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado';setTimeout(()=>btn.textContent=o,1500)}}catch(e){prompt('Copia el texto:',t)}}
+const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\r\n]/.test(s)||s.includes(L(";",","))?'"'+s.replace(/"/g,'""')+'"':s}).join(L(';',','))).join('\n');
+async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent=$('#anuncio').textContent=L('Copiado','Copied');setTimeout(()=>btn.textContent=btn.dataset.en?L(btn.dataset.es,btn.dataset.en):o,1500)}}catch(e){prompt(L('Copia el texto:','Copy the text:'),t)}}
+
+// Idioma: español por defecto. Manda ?lang=es|en y, si no está, lo último que se eligió.
+let idioma=(l=>l==='es'||l==='en'?l:cargar('neoskills-idioma')==='en'?'en':'es')(new URLSearchParams(location.search).get('lang'));
+const L=(es,en)=>idioma==='en'?en:es,LOC=()=>L('es-ES','en-GB');
+// Traduce el texto fijo: el español está en el HTML y el inglés en data-en y data-en-aria.
+function traducirFijo(){
+  document.documentElement.lang=idioma;
+  for(const e of $$('[data-en]')){e.dataset.es??=e.textContent;e.textContent=L(e.dataset.es,e.dataset.en)}
+  for(const e of $$('[data-en-aria]')){e.dataset.esAria??=e.getAttribute('aria-label');e.setAttribute('aria-label',L(e.dataset.esAria,e.dataset.enAria))}
+  for(const a of $$('a[href*="index.html"]'))a.setAttribute('href',a.getAttribute('href').split('?')[0]+'?lang='+idioma);
+  const b=$('#idioma');b.textContent=L('English','Español');b.lang=L('en','es');
+}
+function elegirIdioma(){
+  idioma=L('en','es');
+  guardar('neoskills-idioma',idioma);
+  try{const u=new URL(location.href);u.searchParams.set('lang',idioma);history.replaceState(null,'',u)}catch(e){}
+  traducirFijo();
+}
+traducirFijo();
+const NOMBRES=[['Cobros de clientes','Customer receipts'],['Otros cobros','Other receipts'],['Nóminas y seguros sociales','Payroll and social security'],['Nóminas','Payroll'],['Proveedores','Suppliers'],['Alquiler y suministros','Rent and utilities'],['Impuestos (IVA, retenciones)','Taxes (VAT, withholdings)'],['Cuota de préstamo','Loan repayment'],['Nuevo cobro','New receipt'],['Nuevo pago','New payment']];
+const pasarEstado=(o,n,t)=>({...o,saldo:n(o.saldo),colchon:n(o.colchon),filas:o.filas.map(f=>({...f,n:t(f.n),v:f.v.map(n)}))});
+// Pasa una cifra escrita en un idioma a la notación del otro sin cambiar su valor (1.500 en español es 1500 en inglés).
+function pasar(s,de,a){
+  if(de===a||typeof s!=='string'||!/[.,]/.test(s))return s;
+  const v=num(de===idioma?s:s.replace(/[.,]/g,c=>c==='.'?',':'.'));
+  return Number.isFinite(v)?v.toLocaleString(a==='en'?'en-US':'es-ES',{useGrouping:false,maximumFractionDigits:20}):s;
+}
+// Los nombres de ejemplo que nadie ha cambiado se traducen; los escritos por el usuario se respetan.
+const nombre=(s,a)=>{const p=NOMBRES.find(p=>p.includes(s));return p?p[a==='en'?1:0]:s};
+const convertir=(o,de,a)=>pasarEstado(o,s=>pasar(s,de,a),s=>nombre(s,a));
+// Las cifras se guardan siempre en notación española: los datos anteriores siguen valiendo y cambiar de idioma no los altera.
+const canonico=o=>idioma==='es'?o:pasarEstado(o,s=>pasar(s,'en','es'),s=>s);
+function guardarEstado(k,o){guardar(k+'-idioma',idioma);return guardar(k,canonico(o))}
+function cargarEstado(k){
+  const o=cargar(k);
+  if(!o)return o;
+  const de=cargar(k+'-idioma')==='en'?'en':'es';
+  return pasarEstado(o,s=>pasar(s,'es',idioma),s=>de===idioma?s:nombre(s,idioma));
+}
+$('#idioma').onclick=()=>{
+  const de=idioma;
+  // Se convierte antes de cambiar: num() lee siempre en el idioma activo.
+  alCambiarIdioma(o=>convertir(o,de,de==='en'?'es':'en'),elegirIdioma);
+  validarNumeros();
+};
+// Lee en voz alta solo la conclusión, cuando se deja de escribir.
+let espera,ultimo;
+function anunciar(){
+  clearTimeout(espera);
+  espera=setTimeout(()=>{
+    if(document.body.classList.contains('datos-invalidos'))return;
+    const primera=$('#ranking li');
+    const t=primera?L('Primera del ranking: ','Top of the ranking: ')+primera.textContent:$$('.veredicto,.vacio').map(e=>e.textContent).join(' ');
+    if(t!==ultimo)$('#anuncio').textContent=ultimo=t;
+  },700);
+}
+for(const e of ['input','change','click'])document.addEventListener(e,anunciar);
+// Ancho real disponible, para que el texto de los gráficos se lea también en el móvil.
+const ancho=(s,max)=>Math.max(240,Math.min(max,$(s).closest('.panel').clientWidth-28));
+function alRedimensionar(f){let w=innerWidth,t;addEventListener('resize',()=>{if(innerWidth===w)return;w=innerWidth;clearTimeout(t);t=setTimeout(f,150)})}
+// Actualiza la tabla sin perder el foco: si no cambian filas ni columnas, solo toca lo que es distinto.
+function pintarTabla(html){
+  const t=$('#tabla'),n=document.createElement('table'),ctl='input,select,button';
+  n.innerHTML=html;
+  const celdas=x=>[...x.rows].flatMap(r=>[...r.cells]);
+  const forma=x=>[...x.rows].map(r=>[...r.cells].map(c=>c.colSpan+[...c.querySelectorAll(ctl)].map(e=>JSON.stringify(e.dataset)).join()).join('|')).join('\n');
+  if(forma(t)===forma(n)){
+    const nuevas=celdas(n);
+    celdas(t).forEach((c,i)=>{
+      const d=nuevas[i],viejos=[...c.querySelectorAll(ctl)];
+      c.className=d.className;
+      if(!viejos.length){if(c.innerHTML!==d.innerHTML)c.innerHTML=d.innerHTML;return}
+      [...d.querySelectorAll(ctl)].forEach((e,j)=>{
+        const v=viejos[j];
+        if(v.value!==e.value)v.value=e.value;
+        if(e.hasAttribute('aria-label'))v.setAttribute('aria-label',e.getAttribute('aria-label'));
+      });
+    });
+    return;
+  }
+  const foco=t.contains(document.activeElement)?{...document.activeElement.dataset}:null;
+  t.innerHTML=n.innerHTML;
+  if(!foco)return;
+  // Tras borrar, el foco pasa a la fila que ocupa el hueco, a la última o al primer botón del panel.
+  const claves=Object.keys(foco),iguales=[...t.querySelectorAll(ctl)].filter(e=>claves.every(k=>k in e.dataset));
+  (iguales.find(e=>claves.every(k=>e.dataset[k]===foco[k]))||iguales.at(-1)||t.closest('.panel').querySelector('button')).focus();
+}
+function enfocar(s){const e=$(s);if(e){e.focus();e.select()}}
 
 const K='neoskills-tesoreria-13',S=13;
 function lunes(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)}
@@ -113,82 +228,97 @@ const EJ=()=>({inicio:lunes(),saldo:'28000',colchon:'15000',filas:[
 {t:'p',n:'Alquiler y suministros',v:['3500','','','','3500','','','','3500','','','','3500']},
 {t:'p',n:'Impuestos (IVA, retenciones)',v:['','','','','','','18000','','','','','','']},
 {t:'p',n:'Cuota de préstamo',v:['','2200','','','','2200','','','','2200','','','']}]});
-let st=cargar(K)||EJ();
-const fecha=i=>{const d=new Date(st.inicio||lunes());d.setDate(d.getDate()+7*i);return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
+let st=cargarEstado(K)||convertir(EJ(),'es',idioma);
+const fecha=i=>{const d=new Date(st.inicio||lunes());d.setDate(d.getDate()+7*i);return d.toLocaleDateString(LOC(),{day:'numeric',month:'short'})};
 function calc(){const c=z().map((_,i)=>st.filas.filter(f=>f.t==='c').reduce((a,f)=>a+(num(f.v[i])||0),0)),p=z().map((_,i)=>st.filas.filter(f=>f.t==='p').reduce((a,f)=>a+(num(f.v[i])||0),0));let s=num(st.saldo)||0;const fin=c.map((x,i)=>s=s+x-p[i]);return {c,p,fin}}
-function tabla(){const h=['<thead><tr><th>Concepto</th>'+z().map((_,i)=>`<th>S${i+1}<br><span style="font-weight:400;text-transform:none">${fecha(i)}</span></th>`).join('')+'<th>Total</th><th></th></tr></thead><tbody>'];
- for(const t of ['c','p']){h.push(`<tr><td colspan="${S+3}" style="font-weight:600;padding-top:14px">${t==='c'?'Cobros':'Pagos'}</td></tr>`);
-  st.filas.forEach((f,j)=>{if(f.t!==t)return;const tot=f.v.reduce((a,x)=>a+(num(x)||0),0);h.push(`<tr><td><input data-j="${j}" data-k="n" value="${esc(f.n)}" aria-label="Concepto" style="min-width:180px"></td>`+f.v.map((x,i)=>`<td><input class="num" data-j="${j}" data-i="${i}" value="${esc(x)}" inputmode="decimal" aria-label="${esc(f.n)} semana ${i+1}"></td>`).join('')+`<td>${fmtE(tot)}</td><td><button class="min" data-del="${j}" aria-label="Borrar línea ${esc(f.n)}">✕</button></td></tr>`)})}
- const r=calc();h.push('<tr><td><strong>Saldo final</strong></td>'+r.fin.map(v=>`<td class="${v<(num(st.colchon)||0)?'neg':''}"><strong>${fmtN(v)}</strong></td>`).join('')+'<td></td><td></td></tr></tbody>');$('#tabla').innerHTML=h.join('')}
+function tabla(){const h=['<thead><tr><th scope="col">'+L('Concepto','Item')+'</th>'+z().map((_,i)=>`<th scope="col">${L('S','W')}${i+1}<br><span style="font-weight:400;text-transform:none">${fecha(i)}</span></th>`).join('')+'<th scope="col">Total</th><th scope="col"><span class="solo-lector">'+L('Borrar','Delete')+'</span></th></tr></thead><tbody>'];
+ for(const t of ['c','p']){h.push(`<tr><td colspan="${S+3}" style="font-weight:600;padding-top:14px">${t==='c'?L('Cobros','Receipts'):L('Pagos','Payments')}</td></tr>`);
+  st.filas.forEach((f,j)=>{if(f.t!==t)return;const tot=f.v.reduce((a,x)=>a+(num(x)||0),0);h.push(`<tr><td><input data-j="${j}" data-k="n" value="${esc(f.n)}" aria-label="${L('Concepto','Item')} ${j+1}" style="min-width:180px"></td>`+f.v.map((x,i)=>`<td><input class="num" data-j="${j}" data-i="${i}" value="${esc(x)}" inputmode="decimal" aria-label="${esc(f.n)}, ${L('semana','week')} ${i+1}"></td>`).join('')+`<td>${fmtE(tot)}</td><td><button class="min" data-del="${j}" aria-label="${L('Borrar línea','Delete line')} ${esc(f.n)}">✕</button></td></tr>`)})}
+ const r=calc();h.push('<tr><td><strong>'+L('Saldo final','Closing balance')+'</strong></td>'+r.fin.map(v=>v<(num(st.colchon)||0)?`<td class="neg"><strong><span aria-hidden="true">▼ </span>${fmtN(v)}<span class="solo-lector"> ${L('(bajo el colchón)','(below the buffer)')}</span></strong></td>`:`<td><strong>${fmtN(v)}</strong></td>`).join('')+'<td></td><td></td></tr></tbody>');pintarTabla(h.join(''))}
 function resumen(){const r=calc(),col=num(st.colchon)||0,min=Math.min(...r.fin),im=r.fin.indexOf(min),bajo=r.fin.filter(v=>v<col).length,neces=Math.max(0,col-min),fin=r.fin[S-1];
  const cls=min<0?'mal':bajo?'av':'';const k=(v,l,c)=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`;
- const msg=min<0?`Te quedas sin caja en la semana ${r.fin.findIndex(v=>v<0)+1} (${fecha(r.fin.findIndex(v=>v<0))}). Necesitas ${fmtE(neces)} entre adelantar cobros, aplazar pagos o financiación antes de esa fecha.`:bajo?`Bajas del colchón en ${bajo} semana${bajo>1?'s':''}. El peor momento es la semana ${im+1} (${fecha(im)}) con ${fmtE(min)}: prepara ahora ${fmtE(neces)} de margen.`:`La caja aguanta las 13 semanas por encima del colchón. El punto más bajo es la semana ${im+1} con ${fmtE(min)}.`;
- $('#res').innerHTML=`<div class="veredicto ${cls}">${msg}</div><div class="kpis">${k(fmtE(min),'Punto más bajo · semana '+(im+1),min<0?'mal':min<col?'av':'ok')}${k(bajo,'Semanas bajo el colchón',bajo?'av':'ok')}${k(fmtE(neces),'Caja que falta para respetar el colchón',neces?'mal':'ok')}${k(fmtE(fin),'Caja al final de la semana 13')}${k(fmtE(r.c.reduce((a,b)=>a+b,0)-r.p.reduce((a,b)=>a+b,0)),'Flujo neto de las 13 semanas')}</div>`;
- const W=900,H=240,P=40,all=[...r.fin,col,0,num(st.saldo)||0],mx=Math.max(...all),mn=Math.min(...all),y=v=>P/2+(H-P)*(1-(v-mn)/((mx-mn)||1)),x=i=>P+i*(W-P*1.5)/(S-1);
- let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Saldo de caja semana a semana"><line x1="${P}" x2="${W-P/2}" y1="${y(col)}" y2="${y(col)}" stroke="var(--aviso)" stroke-dasharray="5 4"/><text x="${P}" y="${y(col)-4}">colchón ${fmtE(col)}</text>`;
+ const msg=min<0?L(`Te quedas sin caja en la semana ${r.fin.findIndex(v=>v<0)+1} (${fecha(r.fin.findIndex(v=>v<0))}). Necesitas ${fmtE(neces)} entre adelantar cobros, aplazar pagos o financiación antes de esa fecha.`,`You run out of cash in week ${r.fin.findIndex(v=>v<0)+1} (${fecha(r.fin.findIndex(v=>v<0))}). You need ${fmtE(neces)} from earlier receipts, later payments or financing before that date.`):bajo?L(`Bajas del colchón en ${bajo} semana${bajo>1?'s':''}. El peor momento es la semana ${im+1} (${fecha(im)}) con ${fmtE(min)}: prepara ahora ${fmtE(neces)} de margen.`,`You drop below the buffer in ${bajo} week${bajo>1?'s':''}. The worst point is week ${im+1} (${fecha(im)}) with ${fmtE(min)}: line up ${fmtE(neces)} of headroom now.`):L(`La caja aguanta las 13 semanas por encima del colchón. El punto más bajo es la semana ${im+1} con ${fmtE(min)}.`,`Cash stays above the buffer for all 13 weeks. The lowest point is week ${im+1} with ${fmtE(min)}.`);
+ $('#res').innerHTML=`<div class="veredicto ${cls}">${msg}</div><div class="kpis">${k(fmtE(min),L('Punto más bajo · semana ','Lowest point · week ')+(im+1),min<0?'mal':min<col?'av':'ok')}${k(bajo,L('Semanas bajo el colchón','Weeks below the buffer'),bajo?'av':'ok')}${k(fmtE(neces),L('Caja que falta para respetar el colchón','Cash needed to keep the buffer'),neces?'mal':'ok')}${k(fmtE(fin),L('Caja al final de la semana 13','Cash at the end of week 13'))}${k(fmtE(r.c.reduce((a,b)=>a+b,0)-r.p.reduce((a,b)=>a+b,0)),L('Flujo neto de las 13 semanas','Net flow over the 13 weeks'))}</div>`;
+ const W=ancho('#graf',900),H=240,P=W<560?18:40,bw=Math.min(24,(W-P*1.5)/(S-1)*.7),all=[...r.fin,col,0,num(st.saldo)||0],mx=Math.max(...all),mn=Math.min(...all),y=v=>20+(H-40)*(1-(v-mn)/((mx-mn)||1)),x=i=>P+i*(W-P*1.5)/(S-1);
+ let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${L('Saldo de caja semana a semana. Las cifras están en la tabla de abajo.','Cash balance week by week. The figures are in the table below.')}"><line x1="${P}" x2="${W-P/2}" y1="${y(col)}" y2="${y(col)}" stroke="var(--aviso)" stroke-dasharray="5 4"/>`;
  if(mn<0)g+=`<line x1="${P}" x2="${W-P/2}" y1="${y(0)}" y2="${y(0)}" stroke="var(--error)"/>`;
- g+=r.fin.map((v,i)=>`<rect x="${x(i)-12}" y="${Math.min(y(v),y(Math.max(0,mn)))}" width="24" height="${Math.abs(y(v)-y(Math.max(0,mn)))}" fill="${v<0?'var(--error)':v<col?'var(--aviso)':'var(--acento)'}" opacity=".85"><title>Semana ${i+1}: ${fmtE(v)}</title></rect><text x="${x(i)}" y="${H-4}" text-anchor="middle">S${i+1}</text>`).join('')+'</svg>';
+ g+=r.fin.map((v,i)=>`<rect x="${x(i)-bw/2}" y="${Math.min(y(v),y(Math.max(0,mn)))}" width="${bw}" height="${Math.abs(y(v)-y(Math.max(0,mn)))}" fill="${v<0?'var(--error)':v<col?'var(--aviso)':'var(--acento)'}" opacity=".85"><title>${L('Semana','Week')} ${i+1}: ${fmtE(v)}</title></rect><text x="${x(i)}" y="${H-4}" text-anchor="middle">${W<360?'':L('S','W')}${i+1}</text>`).join('')+`<text x="${P}" y="${y(col)-5}" style="fill:var(--texto);paint-order:stroke;stroke:var(--sup);stroke-width:4px">${L('colchón','buffer')} ${fmtE(col)}</text></svg>`;
  $('#graf').innerHTML=g;return {r,min,im,bajo,neces,fin}}
-function todo(){guardar(K,st);tabla();resumen()}
+function todo(){guardarEstado(K,st);tabla();resumen()}
 $('#tabla').addEventListener('change',e=>{const t=e.target;if(t.dataset.j===undefined)return;const f=st.filas[+t.dataset.j];if(t.dataset.k==='n')f.n=t.value;else f.v[+t.dataset.i]=t.value;todo()});
-$('#tabla').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){sustituir({...st,filas:st.filas.filter((_,i)=>i!==+d)},'¿Borrar esta fila?')}});
+$('#tabla').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){sustituir({...st,filas:st.filas.filter((_,i)=>i!==+d)},L('¿Borrar esta fila?','Delete this row?'))}});
 ['inicio','saldo','colchon'].forEach(k=>{$('#'+k).value=st[k]||'';$('#'+k).addEventListener('input',e=>{st[k]=e.target.value;todo()})});
-$('#mas-cobro').onclick=()=>{if(st.filas.length>=1000)return alert('Máximo de 1000 filas');st.filas.push({t:'c',n:'Nuevo cobro',v:z()});todo()};$('#mas-pago').onclick=()=>{if(st.filas.length>=1000)return alert('Máximo de 1000 filas');st.filas.push({t:'p',n:'Nuevo pago',v:z()});todo()};
-let anterior=cargar(K+'-anterior');
+$('#mas-cobro').onclick=()=>{if(st.filas.length>=1000)return alert(L('Máximo de 1000 filas','Maximum 1000 rows'));st.filas.push({t:'c',n:L('Nuevo cobro','New receipt'),v:z()});todo();enfocar(`[data-j="${st.filas.length-1}"][data-k="n"]`)};$('#mas-pago').onclick=()=>{if(st.filas.length>=1000)return alert(L('Máximo de 1000 filas','Maximum 1000 rows'));st.filas.push({t:'p',n:L('Nuevo pago','New payment'),v:z()});todo();enfocar(`[data-j="${st.filas.length-1}"][data-k="n"]`)};
+let anterior=cargarEstado(K+'-anterior');
+const alCambiarIdioma=(conv,elegir)=>{
+  st=conv(st);
+  if(anterior)anterior=conv(anterior);
+  elegir();
+  // Las dos versiones se guardan ya en el idioma nuevo.
+  if(anterior)guardarEstado(K+'-anterior',anterior);
+  for(const k of ['saldo','colchon'])$('#'+k).value=st[k]||'';
+  $('#tabla').innerHTML='';
+  todo();
+};
+alRedimensionar(resumen);
 function valido(o){
   const texto=x=>typeof x==='string';
   return o && texto(o.inicio) && (!o.inicio || (/^\d{4}-\d{2}-\d{2}$/.test(o.inicio) && Number.isFinite(Date.parse(o.inicio))))
     && texto(o.saldo) && texto(o.colchon) && Array.isArray(o.filas) && o.filas.length<=1000
     && o.filas.every(f=>f && ['c','p'].includes(f.t) && texto(f.n) && Array.isArray(f.v) && f.v.length===S && f.v.every(texto));
 }
-function sustituir(nuevo,pregunta='¿Sustituir la previsión actual?'){
-  if(!valido(nuevo))return alert('Copia no válida. Comprueba el formato y el límite de 1000 filas.');
-  if(!confirm(pregunta+' Se conservará una versión anterior.'))return;
+function sustituir(nuevo,pregunta=L('¿Sustituir la previsión actual?','Replace the current forecast?')){
+  if(!valido(nuevo))return alert(L('Copia no válida. Comprueba el formato y el límite de 1000 filas.','Invalid copy. Check the format and the 1000-row limit.'));
+  if(!confirm(pregunta+L(' Se conservará una versión anterior.',' A previous version will be kept.')))return;
   anterior=st;
-  guardar(K+'-anterior',anterior);
+  guardarEstado(K+'-anterior',anterior);
   st=nuevo;
   for(const k of ['inicio','saldo','colchon'])$('#'+k).value=st[k];
   todo();
   validarNumeros();
 }
-$('#backup').onclick=()=>descargar('prevision.json',JSON.stringify(st),'application/json');
+// La copia JSON lleva las cifras en notación española, como siempre, para poder abrirla en cualquiera de los dos idiomas.
+$('#backup').onclick=()=>descargar(L('prevision.json','forecast.json'),JSON.stringify(canonico(st)),'application/json');
 $('#restore').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
   const file=e.target.files[0];
   e.target.value='';
   if(!file)return;
-  try{sustituir(JSON.parse((await file.text()).replace(/^\uFEFF/,'')))}
-  catch{alert('No se pudo leer la copia JSON.')}
+  try{const o=JSON.parse((await file.text()).replace(/^\uFEFF/,''));sustituir(valido(o)?pasarEstado(o,s=>pasar(s,'es',idioma),s=>s):o)}
+  catch{alert(L('No se pudo leer la copia JSON.','Could not read the JSON copy.'))}
 };
-$('#undo').onclick=()=>anterior?sustituir(anterior):alert('Aún no hay versión anterior.');
-$('#ej').onclick=()=>sustituir(EJ());
-$('#vaciar').onclick=()=>sustituir({inicio:lunes(),saldo:'',colchon:'',filas:[{t:'c',n:'Cobros de clientes',v:z()},{t:'p',n:'Nóminas',v:z()},{t:'p',n:'Proveedores',v:z()}]});
-const importeCSV=new Intl.NumberFormat('es-ES',{
+$('#undo').onclick=()=>anterior?sustituir(anterior):alert(L('Aún no hay versión anterior.','There is no previous version yet.'));
+$('#ej').onclick=()=>sustituir(convertir(EJ(),'es',idioma));
+$('#vaciar').onclick=()=>sustituir({inicio:lunes(),saldo:'',colchon:'',filas:[{t:'c',n:L('Cobros de clientes','Customer receipts'),v:z()},{t:'p',n:L('Nóminas','Payroll'),v:z()},{t:'p',n:L('Proveedores','Suppliers'),v:z()}]});
+const [importeES,importeEN]=['es-ES','en-US'].map(l=>new Intl.NumberFormat(l,{
   useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2
-}).format;
+}).format);
+const importeCSV=v=>L(importeES,importeEN)(v);
 // Un nombre importado no puede abrir otra celda con una fórmula, use Excel punto y coma o coma como separador.
 const textoCSV=s=>s.replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/([,;]["'\s]*)(?=[=+@-])/g,"$1'");
 $('#csv').onclick=()=>{
   const filas=st.filas.map(f=>[
-    (f.t==='c'?'Cobro: ':'Pago: ')+textoCSV(f.n),
+    (f.t==='c'?L('Cobro: ','Receipt: '):L('Pago: ','Payment: '))+textoCSV(f.n),
     ...f.v.map(v=>importeCSV(num(v)||0))
   ]);
-  descargar('tesoreria-13-semanas.csv',csv([
-    ['Concepto',...z().map((_,i)=>'S'+(i+1)+' '+fecha(i))],
+  descargar(L('tesoreria-13-semanas.csv','cash-flow-13-weeks.csv'),csv([
+    [L('Concepto','Item'),...z().map((_,i)=>L('S','W')+(i+1)+' '+fecha(i))],
     ...filas,
-    ['Saldo final',...calc().fin.map(importeCSV)]
+    [L('Saldo final','Closing balance'),...calc().fin.map(importeCSV)]
   ]));
 };
-$('#copiar').onclick=e=>{const s=resumen();copiar(`Tesorería 13 semanas (desde ${fecha(0)})\nCaja hoy: ${fmtE(num(st.saldo)||0)}\nPunto más bajo: ${fmtE(s.min)} en la semana ${s.im+1}\nSemanas bajo el colchón: ${s.bajo}\nCaja que falta: ${fmtE(s.neces)}\nCaja en la semana 13: ${fmtE(s.fin)}`,e.target)};
+$('#copiar').onclick=e=>{const s=resumen();copiar(L(`Tesorería 13 semanas (desde ${fecha(0)})\nCaja hoy: ${fmtE(num(st.saldo)||0)}\nPunto más bajo: ${fmtE(s.min)} en la semana ${s.im+1}\nSemanas bajo el colchón: ${s.bajo}\nCaja que falta: ${fmtE(s.neces)}\nCaja en la semana 13: ${fmtE(s.fin)}`,`13-week cash flow (from ${fecha(0)})\nCash today: ${fmtE(num(st.saldo)||0)}\nLowest point: ${fmtE(s.min)} in week ${s.im+1}\nWeeks below the buffer: ${s.bajo}\nCash needed: ${fmtE(s.neces)}\nCash in week 13: ${fmtE(s.fin)}`),e.target)};
 todo();
 
 // Validar también las filas regeneradas y los valores restaurados del navegador.
 function validarNumeros(){
   let error=false;
+  const en=document.documentElement?.lang==='en';
   for(const field of document.querySelectorAll('input.num')){
     const invalid=field.value.trim()!=='' && !Number.isFinite(num(field.value));
     field.setAttribute('aria-invalid',String(invalid));
-    field.setCustomValidity(invalid?'Revisa el formato del número.':'');
+    field.setAttribute('aria-errormessage','error-numero');
+    field.setCustomValidity(invalid?(en?'Check the number format.':'Revisa el formato del número.'):'');
     // Muestra la interpretación junto al campo sin modificar el texto introducido.
     const ambiguous=!invalid && /^[+-]?[1-9]\d{0,2}\.\d{3}\s*[€%]?$/.test(field.value.trim());
     let hint=field.nextElementSibling;
@@ -200,7 +330,7 @@ function validarNumeros(){
         hint.setAttribute('role','status');
         field.after(hint);
       }
-      const message='Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
+      const message=en?'Read as '+num(field.value)+'. For thousands use a comma.':'Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
       if(hint.textContent!==message) hint.textContent=message;
     }else if(hint) hint.remove();
     error ||= invalid;

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- Copyright (c) 2026 NEOWORLD-maker. MIT License. https://github.com/NEOWORLD-maker/portfolio -->
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Unidad económica · NEOSKILLS</title><meta name="description" content="Cuánto vale un cliente, cuánto cuesta conseguirlo, en cuánto lo recuperas y cuántos necesitas para cubrir costes.">
-<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+<title data-en="Unit economics · NEOSKILLS">Unidad económica · NEOSKILLS</title><meta name="description" content="Cuánto vale un cliente, cuánto cuesta conseguirlo, en cuánto lo recuperas y cuántos necesitas para cubrir costes.">
+<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--control:light-dark(#7b847f,#748079);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 var(--cuerpo);font-variant-numeric:tabular-nums}
 header.cab{border-bottom:1px solid var(--borde);background:var(--sup)}
@@ -49,38 +49,65 @@ svg text{fill:var(--suave);font:11px var(--cuerpo)}
 footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
 @media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
 .aviso-miles{display:block;white-space:normal;min-width:9em;font-weight:600}
-input[aria-invalid="true"]{outline:2px solid var(--error,#b42318)}
+input[aria-invalid="true"]{border-color:var(--error);box-shadow:inset 0 0 0 1px var(--error)}
 .datos-invalidos :is(#res,#graf,#ranking,#plan,#eval,#sens){display:none!important}
 .datos-invalidos #tabla td strong,.datos-invalidos #tabla td:nth-last-child(2):not(:has(input,select)){visibility:hidden}
 #error-numero{color:var(--error,#b42318);font-weight:bold}
+.tabla-scroll{position:relative}
+.solo-lector{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.saltar{position:absolute;left:8px;top:-60px;z-index:5;background:var(--sup);color:var(--acento);border:2px solid var(--acento);border-radius:var(--r);padding:8px 14px}
+.saltar:focus{top:8px}
+input,select,textarea,button{border-color:var(--control)}
+a{color:var(--acento)}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+main:focus{outline:none}
+button.min{min-height:28px;min-width:28px}
+fieldset{min-width:0}
+@media(max-width:640px){
+h1{font-size:24px}
+.cab .in{padding:14px 16px 12px}
+main{padding:12px;gap:16px}
+.panel{padding:14px}
+input,select,textarea{font-size:16px}
+button,button.min{min-height:44px;min-width:44px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+.kpi b{font-size:21px;overflow-wrap:anywhere}
+.fija th:first-child,.fija td:first-child{position:sticky;left:0;z-index:1;background:var(--sup)}
+.fija{scroll-padding-left:140px}
+.fija :is(th,td):first-child:not([colspan]){min-width:132px;max-width:132px;white-space:normal}
+.fija td:first-child input{min-width:0!important}
+footer{padding:0 16px 24px}
+}
 </style></head><body>
-<header class="cab"><div class="in"><div><small><a href="../index.html">Herramientas NEOSKILLS</a></small><h1>Unidad económica</h1><p>Cuánto vale un cliente, cuánto cuesta conseguirlo, en cuánto lo recuperas y cuántos necesitas para cubrir costes.</p></div>
-<div class="acciones" id="acciones-cab"></div></div></header>
-<main>
-<p class="nota">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
-<p id="error-numero" role="alert" hidden>Corrige las cifras marcadas para ver o exportar los resultados.</p><div class="rej">
-<section class="panel" aria-labelledby="t-datos"><h2 id="t-datos">Tus datos</h2>
-<div class="campo"><label for="ticket">Ticket medio por compra (€, sin IVA)</label><input class="num" id="ticket" inputmode="decimal"></div>
-<div class="campo"><label for="margen">Margen bruto (%)</label><input class="num" id="margen" inputmode="decimal"><span class="ayuda">Lo que queda tras coste del producto, envío, comisiones de pago y devoluciones.</span></div>
-<div class="campo"><label for="frec">Compras por cliente y año</label><input class="num" id="frec" inputmode="decimal"></div>
-<div class="campo"><label for="baja">Clientes que se pierden cada mes (%)</label><input class="num" id="baja" inputmode="decimal"><span class="ayuda">Si vendes una sola vez, pon 100.</span></div>
-<div class="campo"><label for="gasto">Gasto en captación al mes (€)</label><input class="num" id="gasto" inputmode="decimal"><span class="ayuda">Anuncios, comerciales, comisiones, ferias… todo lo que cuesta conseguir clientes.</span></div>
-<div class="campo"><label for="nuevos">Clientes nuevos al mes</label><input class="num" id="nuevos" inputmode="decimal"></div>
-<div class="campo"><label for="fijos">Costes fijos al mes (€)</label><input class="num" id="fijos" inputmode="decimal"><span class="ayuda">Sueldos, alquiler, software… lo que pagas aunque no vendas.</span></div>
-<div class="acciones"><button id="ej">Cargar ejemplo</button><button id="limpiar">Vaciar</button></div>
+<a class="saltar" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
+<header class="cab"><div class="in"><div><small><a href="../index.html" data-en="NEOSKILLS tools">Herramientas NEOSKILLS</a></small><h1 data-en="Unit economics">Unidad económica</h1><p data-en="What a customer is worth, what it costs to win one, how fast you earn it back and how many you need to cover your costs.">Cuánto vale un cliente, cuánto cuesta conseguirlo, en cuánto lo recuperas y cuántos necesitas para cubrir costes.</p></div>
+<div class="acciones" id="acciones-cab"><button id="idioma" lang="en">English</button></div></div></header>
+<main id="contenido" tabindex="-1">
+<p class="nota" data-en="English number format. 1,500 means 1500 and 1.500 means 1.5. Use a point for decimals. 1.500,00 is also accepted.">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
+<p id="error-numero" role="alert" hidden data-en="Fix the highlighted numbers to see or export the results.">Corrige las cifras marcadas para ver o exportar los resultados.</p><div class="rej">
+<section class="panel" aria-labelledby="t-datos"><h2 id="t-datos" data-en="Your data">Tus datos</h2>
+<div class="campo"><label for="ticket" data-en="Average order value (€, excluding VAT)">Ticket medio por compra (€, sin IVA)</label><input class="num" id="ticket" inputmode="decimal"></div>
+<div class="campo"><label for="margen" data-en="Gross margin (%)">Margen bruto (%)</label><input class="num" id="margen" inputmode="decimal" aria-describedby="a-margen"><span class="ayuda" id="a-margen" data-en="What is left after product cost, shipping, payment fees and returns.">Lo que queda tras coste del producto, envío, comisiones de pago y devoluciones.</span></div>
+<div class="campo"><label for="frec" data-en="Orders per customer per year">Compras por cliente y año</label><input class="num" id="frec" inputmode="decimal"></div>
+<div class="campo"><label for="baja" data-en="Customers lost each month (%)">Clientes que se pierden cada mes (%)</label><input class="num" id="baja" inputmode="decimal" aria-describedby="a-baja"><span class="ayuda" id="a-baja" data-en="If you sell only once, enter 100.">Si vendes una sola vez, pon 100.</span></div>
+<div class="campo"><label for="gasto" data-en="Acquisition spend per month (€)">Gasto en captación al mes (€)</label><input class="num" id="gasto" inputmode="decimal" aria-describedby="a-gasto"><span class="ayuda" id="a-gasto" data-en="Ads, sales staff, commissions, trade fairs… everything it costs to win customers.">Anuncios, comerciales, comisiones, ferias… todo lo que cuesta conseguir clientes.</span></div>
+<div class="campo"><label for="nuevos" data-en="New customers per month">Clientes nuevos al mes</label><input class="num" id="nuevos" inputmode="decimal"></div>
+<div class="campo"><label for="fijos" data-en="Fixed costs per month (€)">Costes fijos al mes (€)</label><input class="num" id="fijos" inputmode="decimal" aria-describedby="a-fijos"><span class="ayuda" id="a-fijos" data-en="Salaries, rent, software… what you pay even if you sell nothing.">Sueldos, alquiler, software… lo que pagas aunque no vendas.</span></div>
+<div class="acciones"><button id="ej" data-en="Load example">Cargar ejemplo</button><button id="limpiar" data-en="Clear">Vaciar</button></div>
 </section>
-<section class="panel" aria-live="polite"><h2>Resultado</h2><div id="res"></div></section>
-</div></main>
+<section class="panel"><h2 data-en="Result">Resultado</h2><div id="res"></div></section>
+</div><p id="anuncio" class="solo-lector" role="status"></p></main>
 
-<footer>Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
+<footer data-en="Works offline and sends no data anywhere: what you type is stored only in this browser. Made by NEOWORLD-maker.">Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
 <script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d})+' %':'—';
-// Formato español por defecto. Un punto entre grupos de tres indica miles.
+const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d})+L(' %','%'):'—';
+// Formato español por defecto. Un punto entre grupos de tres indica miles. En inglés, punto y coma se leen al revés.
 function num(value){
   if(typeof value==='number') return Number.isFinite(value)?value:NaN;
-  let s=String(value??'').trim().replace(/\s*[€%]$/,'').trim();
+  let s=String(value??'').trim().replace(/^€\s*/,'').replace(/\s*[€%]$/,'').trim();
+  if(typeof idioma!=='undefined'&&idioma==='en') s=s.replace(/[.,]/g,c=>c==='.'?',':'.');
   if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/.test(s)){
     s=s.replace(/[ \u00a0\u202f]/g,'');
   }
@@ -98,8 +125,68 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function descargar(nombre,texto,tipo='text/csv;charset=utf-8'){const b=new Blob(['\ufeff'+texto],{type:tipo}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
-const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
-async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado';setTimeout(()=>btn.textContent=o,1500)}}catch(e){prompt('Copia el texto:',t)}}
+const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\r\n]/.test(s)||s.includes(L(";",","))?'"'+s.replace(/"/g,'""')+'"':s}).join(L(';',','))).join('\n');
+async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent=$('#anuncio').textContent=L('Copiado','Copied');setTimeout(()=>btn.textContent=btn.dataset.en?L(btn.dataset.es,btn.dataset.en):o,1500)}}catch(e){prompt(L('Copia el texto:','Copy the text:'),t)}}
+
+// Idioma: español por defecto. Manda ?lang=es|en y, si no está, lo último que se eligió.
+let idioma=(l=>l==='es'||l==='en'?l:cargar('neoskills-idioma')==='en'?'en':'es')(new URLSearchParams(location.search).get('lang'));
+const L=(es,en)=>idioma==='en'?en:es,LOC=()=>L('es-ES','en-GB');
+// Traduce el texto fijo: el español está en el HTML y el inglés en data-en y data-en-aria.
+function traducirFijo(){
+  document.documentElement.lang=idioma;
+  for(const e of $$('[data-en]')){e.dataset.es??=e.textContent;e.textContent=L(e.dataset.es,e.dataset.en)}
+  for(const e of $$('[data-en-aria]')){e.dataset.esAria??=e.getAttribute('aria-label');e.setAttribute('aria-label',L(e.dataset.esAria,e.dataset.enAria))}
+  for(const a of $$('a[href*="index.html"]'))a.setAttribute('href',a.getAttribute('href').split('?')[0]+'?lang='+idioma);
+  const b=$('#idioma');b.textContent=L('English','Español');b.lang=L('en','es');
+}
+function elegirIdioma(){
+  idioma=L('en','es');
+  guardar('neoskills-idioma',idioma);
+  try{const u=new URL(location.href);u.searchParams.set('lang',idioma);history.replaceState(null,'',u)}catch(e){}
+  traducirFijo();
+}
+traducirFijo();
+const NOMBRES=[];
+const pasarEstado=(o,n,t)=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,n(v)]));
+// Pasa una cifra escrita en un idioma a la notación del otro sin cambiar su valor (1.500 en español es 1500 en inglés).
+function pasar(s,de,a){
+  if(de===a||typeof s!=='string'||!/[.,]/.test(s))return s;
+  const v=num(de===idioma?s:s.replace(/[.,]/g,c=>c==='.'?',':'.'));
+  return Number.isFinite(v)?v.toLocaleString(a==='en'?'en-US':'es-ES',{useGrouping:false,maximumFractionDigits:20}):s;
+}
+// Los nombres de ejemplo que nadie ha cambiado se traducen; los escritos por el usuario se respetan.
+const nombre=(s,a)=>{const p=NOMBRES.find(p=>p.includes(s));return p?p[a==='en'?1:0]:s};
+const convertir=(o,de,a)=>pasarEstado(o,s=>pasar(s,de,a),s=>nombre(s,a));
+// Las cifras se guardan siempre en notación española: los datos anteriores siguen valiendo y cambiar de idioma no los altera.
+const canonico=o=>idioma==='es'?o:pasarEstado(o,s=>pasar(s,'en','es'),s=>s);
+function guardarEstado(k,o){guardar(k+'-idioma',idioma);return guardar(k,canonico(o))}
+function cargarEstado(k){
+  const o=cargar(k);
+  if(!o)return o;
+  const de=cargar(k+'-idioma')==='en'?'en':'es';
+  return pasarEstado(o,s=>pasar(s,'es',idioma),s=>de===idioma?s:nombre(s,idioma));
+}
+$('#idioma').onclick=()=>{
+  const de=idioma;
+  // Se convierte antes de cambiar: num() lee siempre en el idioma activo.
+  alCambiarIdioma(o=>convertir(o,de,de==='en'?'es':'en'),elegirIdioma);
+  validarNumeros();
+};
+// Lee en voz alta solo la conclusión, cuando se deja de escribir.
+let espera,ultimo;
+function anunciar(){
+  clearTimeout(espera);
+  espera=setTimeout(()=>{
+    if(document.body.classList.contains('datos-invalidos'))return;
+    const primera=$('#ranking li');
+    const t=primera?L('Primera del ranking: ','Top of the ranking: ')+primera.textContent:$$('.veredicto,.vacio').map(e=>e.textContent).join(' ');
+    if(t!==ultimo)$('#anuncio').textContent=ultimo=t;
+  },700);
+}
+for(const e of ['input','change','click'])document.addEventListener(e,anunciar);
+// Ancho real disponible, para que el texto de los gráficos se lea también en el móvil.
+const ancho=(s,max)=>Math.max(240,Math.min(max,$(s).closest('.panel').clientWidth-28));
+function alRedimensionar(f){let w=innerWidth,t;addEventListener('resize',()=>{if(innerWidth===w)return;w=innerWidth;clearTimeout(t);t=setTimeout(f,150)})}
 
 const K='neoskills-unidad-economica',campos=['ticket','margen','frec','baja','gasto','nuevos','fijos'];
 const EJ={ticket:'45',margen:'55',frec:'4',baja:'6',gasto:'3000',nuevos:'80',fijos:'9000'};
@@ -110,31 +197,34 @@ function calc(d){const t=num(d.ticket),m=num(d.margen)/100,f=num(d.frec),b=Math.
  const clientesActivos=n/b, contribTotal=b>=1?n*t*m:clientesActivos*contribMes, resultado=contribTotal-g-fx, equilibrio=b>=1?(fx+g)/(t*m):(fx+g)/contribMes;
  return {t,m,f,b,g,n,fx,contribMes,vidaMeses,ltv,cac,ratio,payback,clientesActivos,contribTotal,resultado,equilibrio}}
 function sens(d){const r=calc(d),filas=[];const cs=[0.7,0.85,1,1.15,1.3],bs=[0.6,0.8,1,1.2,1.5];
- let h='<table><thead><tr><th>Bajas/mes ↓ · Coste captación →</th>'+cs.map(c=>'<th>'+fmtE(r.cac*c)+'</th>').join('')+'</tr></thead><tbody>';
- bs.forEach(bf=>{h+='<tr><td>'+fmtP(Math.min(1,r.b*bf))+'</td>';cs.forEach(cf=>{const x=calc({...d,baja:String(Math.min(100,r.b*bf*100)),gasto:String(r.g*cf)});const cl=x.ratio>=3?'pos':x.ratio<1?'neg':'';h+=`<td class="${cl}">${fmtN(x.ratio,1)}</td>`});h+='</tr>'});return h+'</tbody></table>'}
-function pintar(){const d=leer();guardar(K,d);const r=calc(d),ok=[r.t,r.m,r.f,r.g,r.n].every(isFinite)&&r.n>0&&r.t>0;
- if(!ok){$('#res').innerHTML='<div class="vacio">Rellena ticket, margen, frecuencia, gasto y clientes nuevos (o pulsa «Cargar ejemplo») para ver el resultado.</div>';return}
+ let h='<table><caption class="solo-lector">'+L('Valor de vida entre coste de captación según las bajas y el coste','Lifetime value to acquisition cost by churn and cost')+'</caption><thead><tr><th scope="col">'+L('Bajas/mes ↓ · Coste captación →','Churn/month ↓ · Acquisition cost →')+'</th>'+cs.map(c=>'<th scope="col">'+fmtE(r.cac*c)+'</th>').join('')+'</tr></thead><tbody>';
+ bs.forEach(bf=>{h+='<tr><th scope="row">'+fmtP(Math.min(1,r.b*bf))+'</th>';cs.forEach(cf=>{const x=calc({...d,baja:Math.min(100,r.b*bf*100),gasto:r.g*cf});const cl=x.ratio>=3?'pos':x.ratio<1?'neg':'';h+=`<td class="${cl}">${fmtN(x.ratio,1)}</td>`});h+='</tr>'});return h+'</tbody></table>'}
+function pintar(){const d=leer();guardarEstado(K,d);const r=calc(d),ok=[r.t,r.m,r.f,r.g,r.n].every(isFinite)&&r.n>0&&r.t>0;
+ if(!ok){$('#res').innerHTML='<div class="vacio">'+L('Rellena ticket, margen, frecuencia, gasto y clientes nuevos (o pulsa «Cargar ejemplo») para ver el resultado.','Fill in order value, margin, frequency, spend and new customers (or press “Load example”) to see the result.')+'</div>';return}
  const cls=r.ratio>=3&&r.payback<=12?'':r.ratio>=1?'av':'mal';
- const msg=r.ratio>=3&&r.payback<=12?'Cada cliente deja al menos 3 veces lo que cuesta conseguirlo y lo recuperas en menos de un año: puedes invertir más en captación.':r.ratio>=1?'Ganas dinero con cada cliente, pero con poco margen de seguridad: mejora retención, margen o coste de captación antes de acelerar.':'Cada cliente cuesta más de lo que deja: crecer ahora destruye caja. Arregla la unidad antes de gastar más en captación.';
- const k=(v,l,c)=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`;
- $('#res').innerHTML=`<div class="veredicto ${cls}"><strong>${cls===''?'Unidad sana':cls==='av'?'Unidad justa':'Unidad que pierde'}.</strong> ${msg}</div>
- ${r.resultado<0?`<p class="veredicto av" style="margin-top:-8px"><strong>Ojo:</strong> con el volumen actual el negocio no cubre todavía los costes fijos. Faltan unos ${fmtN(Math.max(0,Math.ceil(r.equilibrio-(r.b<1?r.clientesActivos:r.n))))} clientes ${r.b<1?'activos':'al mes'}.</p>`:''}<div class="kpis">${k(fmtE(r.ltv),'Valor de vida del cliente (margen)')}${k(fmtE(r.cac),'Coste de captar un cliente')}${k(fmtN(r.ratio,1)+'×','Valor de vida / coste de captación',r.ratio>=3?'ok':r.ratio>=1?'av':'mal')}${k(isFinite(r.payback)?fmtN(r.payback,1)+' meses':'nunca','Meses para recuperar la captación',r.payback<=12?'ok':r.payback<=24?'av':'mal')}${k(fmtN(r.vidaMeses,1)+' meses','Vida media del cliente')}${k(fmtE(r.resultado),'Resultado al mes en régimen estable',r.resultado>=0?'ok':'mal')}</div>
- <h3>¿Cuántos clientes necesitas?</h3><p>Para cubrir ${fmtE(r.fx)} de costes fijos y ${fmtE(r.g)} de captación al mes necesitas <strong>${fmtN(Math.ceil(r.equilibrio))} clientes activos</strong>${r.b<1?` (hoy, al ritmo de ${fmtN(r.n)} nuevos al mes y ${fmtP(r.b)} de bajas, te estabilizas en ${fmtN(Math.round(r.clientesActivos))})`:' vendidos al mes'}.</p>
- <h3>Sensibilidad: valor de vida / coste de captación</h3><div class="tabla-scroll">${sens(d)}</div><p class="nota">Verde: 3 o más (sano). Rojo: menos de 1 (pierdes dinero con cada cliente).</p>
- <details><summary>Cómo se calcula</summary><ul class="nota"><li>Margen por cliente al mes = ticket × margen × compras al año ÷ 12 = ${fmtE(r.contribMes,2)}.</li><li>Vida media = 1 ÷ bajas mensuales = ${fmtN(r.vidaMeses,1)} meses.</li><li>Valor de vida = margen al mes × vida media. Coste de captación = gasto ÷ clientes nuevos.</li><li>Clientes activos estables = nuevos al mes ÷ bajas mensuales. Resultado = margen de los activos − gasto de captación − fijos.</li><li>Referencias habituales: valor de vida / captación ≥ 3 y recuperación ≤ 12 meses.</li></ul></details>
- <div class="acciones" style="margin-top:16px"><button id="copiar">Copiar resumen</button><button onclick="print()">Imprimir</button></div>`;
- $('#copiar').onclick=e=>copiar(`Unidad económica\nValor de vida: ${fmtE(r.ltv)}\nCoste de captación: ${fmtE(r.cac)}\nRatio: ${fmtN(r.ratio,1)}×\nRecuperación: ${isFinite(r.payback)?fmtN(r.payback,1)+' meses':'nunca'}\nClientes para cubrir fijos y captación: ${fmtN(Math.ceil(r.equilibrio))}\nResultado mensual estable: ${fmtE(r.resultado)}`,e.target)}
+ const msg=r.ratio>=3&&r.payback<=12?L('Cada cliente deja al menos 3 veces lo que cuesta conseguirlo y lo recuperas en menos de un año: puedes invertir más en captación.','Each customer brings in at least 3 times what it costs to win them, and you earn it back within a year: you can invest more in acquisition.'):r.ratio>=1?L('Ganas dinero con cada cliente, pero con poco margen de seguridad: mejora retención, margen o coste de captación antes de acelerar.','You make money on each customer, but with little safety margin: improve retention, margin or acquisition cost before speeding up.'):L('Cada cliente cuesta más de lo que deja: crecer ahora destruye caja. Arregla la unidad antes de gastar más en captación.','Each customer costs more than they bring in: growing now burns cash. Fix the unit economics before spending more on acquisition.');
+ const pago=isFinite(r.payback)?fmtN(r.payback,1)+L(' meses',' months'):L('nunca','never'),k=(v,l,c)=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`;
+ $('#res').innerHTML=`<div class="veredicto ${cls}"><strong>${cls===''?L('Unidad sana','Healthy unit'):cls==='av'?L('Unidad justa','Thin unit'):L('Unidad que pierde','Loss-making unit')}.</strong> ${msg}</div>
+ ${r.resultado<0?`<p class="veredicto av" style="margin-top:-8px">${(n=>L(`<strong>Ojo:</strong> con el volumen actual el negocio no cubre todavía los costes fijos. Faltan unos ${n} clientes ${r.b<1?'activos':'al mes'}.`,`<strong>Careful:</strong> at the current volume the business does not cover its fixed costs yet. You are about ${n} ${r.b<1?'active customers':'customers per month'} short.`))(fmtN(Math.max(0,Math.ceil(r.equilibrio-(r.b<1?r.clientesActivos:r.n)))))}</p>`:''}<div class="kpis">${k(fmtE(r.ltv),L('Valor de vida del cliente (margen)','Customer lifetime value (margin)'))}${k(fmtE(r.cac),L('Coste de captar un cliente','Cost of winning a customer'))}${k(fmtN(r.ratio,1)+'×',L('Valor de vida / coste de captación','Lifetime value / acquisition cost'),r.ratio>=3?'ok':r.ratio>=1?'av':'mal')}${k(pago,L('Meses para recuperar la captación','Months to earn back acquisition'),r.payback<=12?'ok':r.payback<=24?'av':'mal')}${k(fmtN(r.vidaMeses,1)+L(' meses',' months'),L('Vida media del cliente','Average customer lifetime'))}${k(fmtE(r.resultado),L('Resultado al mes en régimen estable','Monthly result once stable'),r.resultado>=0?'ok':'mal')}</div>
+ <h3>${L('¿Cuántos clientes necesitas?','How many customers do you need?')}</h3><p>${L(`Para cubrir ${fmtE(r.fx)} de costes fijos y ${fmtE(r.g)} de captación al mes necesitas <strong>${fmtN(Math.ceil(r.equilibrio))} clientes activos</strong>${r.b<1?` (hoy, al ritmo de ${fmtN(r.n)} nuevos al mes y ${fmtP(r.b)} de bajas, te estabilizas en ${fmtN(Math.round(r.clientesActivos))})`:' vendidos al mes'}.`,`To cover ${fmtE(r.fx)} of fixed costs and ${fmtE(r.g)} of acquisition per month you need <strong>${fmtN(Math.ceil(r.equilibrio))} ${r.b<1?'active customers':'customers'}</strong>${r.b<1?` (today, with ${fmtN(r.n)} new ones per month and ${fmtP(r.b)} churn, you level off at ${fmtN(Math.round(r.clientesActivos))})`:' per month'}.`)}</p>
+ <h3 id="t-sens">${L('Sensibilidad: valor de vida / coste de captación','Sensitivity: lifetime value / acquisition cost')}</h3><div class="tabla-scroll fija" tabindex="0" role="region" aria-labelledby="t-sens">${sens(d)}</div><p class="nota">${L('Verde: 3 o más (sano). Rojo: menos de 1 (pierdes dinero con cada cliente).','Green: 3 or more (healthy). Red: less than 1 (you lose money on each customer).')}</p>
+ <details><summary>${L('Cómo se calcula','How it is calculated')}</summary><ul class="nota">${L(`<li>Margen por cliente al mes = ticket × margen × compras al año ÷ 12 = ${fmtE(r.contribMes,2)}.</li><li>Vida media = 1 ÷ bajas mensuales = ${fmtN(r.vidaMeses,1)} meses.</li><li>Valor de vida = margen al mes × vida media. Coste de captación = gasto ÷ clientes nuevos.</li><li>Clientes activos estables = nuevos al mes ÷ bajas mensuales. Resultado = margen de los activos − gasto de captación − fijos.</li><li>Referencias habituales: valor de vida / captación ≥ 3 y recuperación ≤ 12 meses.</li>`,`<li>Margin per customer per month = order value × margin × orders per year ÷ 12 = ${fmtE(r.contribMes,2)}.</li><li>Average lifetime = 1 ÷ monthly churn = ${fmtN(r.vidaMeses,1)} months.</li><li>Lifetime value = monthly margin × average lifetime. Acquisition cost = spend ÷ new customers.</li><li>Stable active customers = new per month ÷ monthly churn. Result = margin from active customers − acquisition spend − fixed costs.</li><li>Usual benchmarks: lifetime value / acquisition cost ≥ 3 and payback ≤ 12 months.</li>`)}</ul></details>
+ <div class="acciones" style="margin-top:16px"><button id="copiar">${L('Copiar resumen','Copy summary')}</button><button onclick="print()">${L('Imprimir','Print')}</button></div>`;
+ $('#copiar').onclick=e=>copiar(L(`Unidad económica\nValor de vida: ${fmtE(r.ltv)}\nCoste de captación: ${fmtE(r.cac)}\nRatio: ${fmtN(r.ratio,1)}×\nRecuperación: ${pago}\nClientes para cubrir fijos y captación: ${fmtN(Math.ceil(r.equilibrio))}\nResultado mensual estable: ${fmtE(r.resultado)}`,`Unit economics\nLifetime value: ${fmtE(r.ltv)}\nAcquisition cost: ${fmtE(r.cac)}\nRatio: ${fmtN(r.ratio,1)}×\nPayback: ${pago}\nCustomers to cover fixed and acquisition costs: ${fmtN(Math.ceil(r.equilibrio))}\nStable monthly result: ${fmtE(r.resultado)}`),e.target)}
 campos.forEach(c=>$('#'+c).addEventListener('input',pintar));
-$('#ej').onclick=()=>{poner(EJ);pintar()};$('#limpiar').onclick=()=>{poner({});pintar()};
-poner(cargar(K)||EJ);pintar();
+$('#ej').onclick=()=>{poner(convertir(EJ,'es',idioma));pintar()};$('#limpiar').onclick=()=>{poner({});pintar()};
+const alCambiarIdioma=(conv,elegir)=>{const d=conv(leer());elegir();poner(d);pintar()};
+poner(cargarEstado(K)||convertir(EJ,'es',idioma));pintar();
 
 // Validar también las filas regeneradas y los valores restaurados del navegador.
 function validarNumeros(){
   let error=false;
+  const en=document.documentElement?.lang==='en';
   for(const field of document.querySelectorAll('input.num')){
     const invalid=field.value.trim()!=='' && !Number.isFinite(num(field.value));
     field.setAttribute('aria-invalid',String(invalid));
-    field.setCustomValidity(invalid?'Revisa el formato del número.':'');
+    field.setAttribute('aria-errormessage','error-numero');
+    field.setCustomValidity(invalid?(en?'Check the number format.':'Revisa el formato del número.'):'');
     // Muestra la interpretación junto al campo sin modificar el texto introducido.
     const ambiguous=!invalid && /^[+-]?[1-9]\d{0,2}\.\d{3}\s*[€%]?$/.test(field.value.trim());
     let hint=field.nextElementSibling;
@@ -146,7 +236,7 @@ function validarNumeros(){
         hint.setAttribute('role','status');
         field.after(hint);
       }
-      const message='Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
+      const message=en?'Read as '+num(field.value)+'. For thousands use a comma.':'Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
       if(hint.textContent!==message) hint.textContent=message;
     }else if(hint) hint.remove();
     error ||= invalid;

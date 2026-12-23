@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- Copyright (c) 2026 NEOWORLD-maker. MIT License. https://github.com/NEOWORLD-maker/portfolio -->
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Calculadora de test A/B · NEOSKILLS</title><meta name="description" content="Calcula cuánto tráfico necesita una prueba A/B y comprueba si la versión nueva gana de verdad o es casualidad.">
-<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+<title data-en="A/B test calculator · NEOSKILLS">Calculadora de test A/B · NEOSKILLS</title><meta name="description" content="Calcula cuánto tráfico necesita una prueba A/B y comprueba si la versión nueva gana de verdad o es casualidad.">
+<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--control:light-dark(#7b847f,#748079);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 var(--cuerpo);font-variant-numeric:tabular-nums}
 header.cab{border-bottom:1px solid var(--borde);background:var(--sup)}
@@ -51,50 +51,77 @@ svg text{fill:var(--suave);font:11px var(--cuerpo)}
 footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
 @media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
 .aviso-miles{display:block;white-space:normal;min-width:9em;font-weight:600}
-input[aria-invalid="true"]{outline:2px solid var(--error,#b42318)}
+input[aria-invalid="true"]{border-color:var(--error);box-shadow:inset 0 0 0 1px var(--error)}
 .datos-invalidos :is(#res,#graf,#ranking,#plan,#eval,#sens){display:none!important}
 .datos-invalidos #tabla td strong,.datos-invalidos #tabla td:nth-last-child(2):not(:has(input,select)){visibility:hidden}
 #error-numero{color:var(--error,#b42318);font-weight:bold}
+.tabla-scroll{position:relative}
+.solo-lector{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.saltar{position:absolute;left:8px;top:-60px;z-index:5;background:var(--sup);color:var(--acento);border:2px solid var(--acento);border-radius:var(--r);padding:8px 14px}
+.saltar:focus{top:8px}
+input,select,textarea,button{border-color:var(--control)}
+a{color:var(--acento)}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+main:focus{outline:none}
+button.min{min-height:28px;min-width:28px}
+fieldset{min-width:0}
+@media(max-width:640px){
+h1{font-size:24px}
+.cab .in{padding:14px 16px 12px}
+main{padding:12px;gap:16px}
+.panel{padding:14px}
+input,select,textarea{font-size:16px}
+button,button.min{min-height:44px;min-width:44px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+.kpi b{font-size:21px;overflow-wrap:anywhere}
+.fija th:first-child,.fija td:first-child{position:sticky;left:0;z-index:1;background:var(--sup)}
+.fija{scroll-padding-left:140px}
+.fija :is(th,td):first-child:not([colspan]){min-width:132px;max-width:132px;white-space:normal}
+.fija td:first-child input{min-width:0!important}
+footer{padding:0 16px 24px}
+}
 </style></head><body>
-<header class="cab"><div class="in"><div><small><a href="../index.html">Herramientas NEOSKILLS</a></small><h1>Calculadora de test A/B</h1><p>Calcula cuánto tráfico necesita una prueba A/B y comprueba si la versión nueva gana de verdad o es casualidad.</p></div>
-<div class="acciones" id="acciones-cab"></div></div></header>
-<main>
-<p class="nota">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
-<p id="error-numero" role="alert" hidden>Corrige las cifras marcadas para ver o exportar los resultados.</p>
+<a class="saltar" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
+<header class="cab"><div class="in"><div><small><a href="../index.html" data-en="NEOSKILLS tools">Herramientas NEOSKILLS</a></small><h1 data-en="A/B test calculator">Calculadora de test A/B</h1><p data-en="Work out how much traffic an A/B test needs and check whether the new version really wins or it is just chance.">Calcula cuánto tráfico necesita una prueba A/B y comprueba si la versión nueva gana de verdad o es casualidad.</p></div>
+<div class="acciones" id="acciones-cab"><button id="idioma" lang="en">English</button></div></div></header>
+<main id="contenido" tabindex="-1">
+<p class="nota" data-en="English number format. 1,500 means 1500 and 1.500 means 1.5. Use a point for decimals. 1.500,00 is also accepted.">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
+<p id="error-numero" role="alert" hidden data-en="Fix the highlighted numbers to see or export the results.">Corrige las cifras marcadas para ver o exportar los resultados.</p>
 <div class="rej dos">
-<section class="panel"><h2>1. Antes de lanzar: ¿cuánto tráfico necesito?</h2>
-<div class="campo"><label for="base">Conversión actual (%)</label><input class="num" id="base" inputmode="decimal"></div>
-<div class="campo"><label for="mde">Mejora mínima que te interesa detectar (% relativo)</label><input class="num" id="mde" inputmode="decimal"><span class="ayuda">Ejemplo: 10 significa pasar de 3,0 % a 3,3 %. Cuanto más pequeña, más tráfico hace falta.</span></div>
-<div class="campo"><label for="dia">Visitas al día que entran en la prueba</label><input class="num" id="dia" inputmode="decimal"></div>
-<div class="campo"><label for="nvar">Número de versiones (incluida la actual)</label><select id="nvar"><option>2</option><option>3</option><option>4</option></select></div>
-<div id="plan" aria-live="polite"></div>
+<section class="panel"><h2 data-en="1. Before launch: how much traffic do I need?">1. Antes de lanzar: ¿cuánto tráfico necesito?</h2>
+<div class="campo"><label for="base" data-en="Current conversion rate (%)">Conversión actual (%)</label><input class="num" id="base" inputmode="decimal"></div>
+<div class="campo"><label for="mde" data-en="Smallest improvement worth detecting (relative %)">Mejora mínima que te interesa detectar (% relativo)</label><input class="num" id="mde" inputmode="decimal" aria-describedby="a-mde"><span class="ayuda" id="a-mde" data-en="Example: 10 means going from 3.0% to 3.3%. The smaller it is, the more traffic you need.">Ejemplo: 10 significa pasar de 3,0 % a 3,3 %. Cuanto más pequeña, más tráfico hace falta.</span></div>
+<div class="campo"><label for="dia" data-en="Visits per day entering the test">Visitas al día que entran en la prueba</label><input class="num" id="dia" inputmode="decimal"></div>
+<div class="campo"><label for="nvar" data-en="Number of versions (including the current one)">Número de versiones (incluida la actual)</label><select id="nvar"><option>2</option><option>3</option><option>4</option></select></div>
+<div id="plan"></div>
 </section>
-<section class="panel"><h2>2. Después: ¿hay ganador?</h2>
-<table><thead><tr><th>Versión</th><th>Visitas</th><th>Conversiones</th></tr></thead><tbody>
-<tr><td>A · actual</td><td><input class="num" id="va" inputmode="numeric" aria-label="Visitas A"></td><td><input class="num" id="ca" inputmode="numeric" aria-label="Conversiones A"></td></tr>
-<tr><td>B · nueva</td><td><input class="num" id="vb" inputmode="numeric" aria-label="Visitas B"></td><td><input class="num" id="cb" inputmode="numeric" aria-label="Conversiones B"></td></tr>
+<section class="panel"><h2 id="t-eval" data-en="2. Afterwards: is there a winner?">2. Después: ¿hay ganador?</h2>
+<table aria-labelledby="t-eval"><thead><tr><th scope="col" data-en="Version">Versión</th><th scope="col" data-en="Visits">Visitas</th><th scope="col" data-en="Conversions">Conversiones</th></tr></thead><tbody>
+<tr><td data-en="A · current">A · actual</td><td><input class="num" id="va" inputmode="numeric" aria-label="Visitas A" data-en-aria="Visits A"></td><td><input class="num" id="ca" inputmode="numeric" aria-label="Conversiones A" data-en-aria="Conversions A"></td></tr>
+<tr><td data-en="B · new">B · nueva</td><td><input class="num" id="vb" inputmode="numeric" aria-label="Visitas B" data-en-aria="Visits B"></td><td><input class="num" id="cb" inputmode="numeric" aria-label="Conversiones B" data-en-aria="Conversions B"></td></tr>
 </tbody></table>
-<div id="eval" aria-live="polite" style="margin-top:16px"></div>
-<div class="acciones"><button id="ej">Cargar ejemplo</button><button id="copiar">Copiar resultado</button></div>
+<div id="eval" style="margin-top:16px"></div>
+<div class="acciones"><button id="ej" data-en="Load example">Cargar ejemplo</button><button id="copiar" data-en="Copy result">Copiar resultado</button></div>
 </section>
 </div>
-<section class="panel"><h2>Reglas para no engañarte</h2><ul class="nota" style="margin:0;padding-left:18px">
-<li>Decide la duración antes de empezar y no pares la prueba en cuanto una versión «gana»: mirar cada día y parar al primer resultado bueno multiplica los falsos ganadores.</li>
-<li>Cubre semanas completas (mínimo 7 días, mejor 14) para incluir días laborables y fin de semana.</li>
-<li>Una sola métrica principal decidida de antemano, mejor ventas o ingresos por visita que clics.</li>
-<li>Si no tienes tráfico para llegar a la muestra en 4 semanas, no hagas prueba A/B: aplica el cambio y compara antes y después, o prueba con entrevistas a usuarios.</li>
+<section class="panel"><h2 data-en="Rules to avoid fooling yourself">Reglas para no engañarte</h2><ul class="nota" style="margin:0;padding-left:18px">
+<li data-en="Set the duration before you start and do not stop as soon as one version “wins”: checking every day and stopping at the first good result multiplies false winners.">Decide la duración antes de empezar y no pares la prueba en cuanto una versión «gana»: mirar cada día y parar al primer resultado bueno multiplica los falsos ganadores.</li>
+<li data-en="Cover full weeks (at least 7 days, ideally 14) to include weekdays and weekends.">Cubre semanas completas (mínimo 7 días, mejor 14) para incluir días laborables y fin de semana.</li>
+<li data-en="Use a single main metric chosen in advance; sales or revenue per visit are better than clicks.">Una sola métrica principal decidida de antemano, mejor ventas o ingresos por visita que clics.</li>
+<li data-en="If you lack the traffic to reach the sample in 4 weeks, do not run an A/B test: make the change and compare before and after, or try user interviews.">Si no tienes tráfico para llegar a la muestra en 4 semanas, no hagas prueba A/B: aplica el cambio y compara antes y después, o prueba con entrevistas a usuarios.</li>
 </ul></section>
-</main>
+<p id="anuncio" class="solo-lector" role="status"></p></main>
 
-<footer>Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
+<footer data-en="Works offline and sends no data anywhere: what you type is stored only in this browser. Made by NEOWORLD-maker.">Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
 <script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d})+' %':'—';
-// Formato español por defecto. Un punto entre grupos de tres indica miles.
+const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d})+L(' %','%'):'—';
+// Formato español por defecto. Un punto entre grupos de tres indica miles. En inglés, punto y coma se leen al revés.
 function num(value){
   if(typeof value==='number') return Number.isFinite(value)?value:NaN;
-  let s=String(value??'').trim().replace(/\s*[€%]$/,'').trim();
+  let s=String(value??'').trim().replace(/^€\s*/,'').replace(/\s*[€%]$/,'').trim();
+  if(typeof idioma!=='undefined'&&idioma==='en') s=s.replace(/[.,]/g,c=>c==='.'?',':'.');
   if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/.test(s)){
     s=s.replace(/[ \u00a0\u202f]/g,'');
   }
@@ -112,8 +139,68 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function descargar(nombre,texto,tipo='text/csv;charset=utf-8'){const b=new Blob(['\ufeff'+texto],{type:tipo}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
-const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
-async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado';setTimeout(()=>btn.textContent=o,1500)}}catch(e){prompt('Copia el texto:',t)}}
+const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\r\n]/.test(s)||s.includes(L(";",","))?'"'+s.replace(/"/g,'""')+'"':s}).join(L(';',','))).join('\n');
+async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent=$('#anuncio').textContent=L('Copiado','Copied');setTimeout(()=>btn.textContent=btn.dataset.en?L(btn.dataset.es,btn.dataset.en):o,1500)}}catch(e){prompt(L('Copia el texto:','Copy the text:'),t)}}
+
+// Idioma: español por defecto. Manda ?lang=es|en y, si no está, lo último que se eligió.
+let idioma=(l=>l==='es'||l==='en'?l:cargar('neoskills-idioma')==='en'?'en':'es')(new URLSearchParams(location.search).get('lang'));
+const L=(es,en)=>idioma==='en'?en:es,LOC=()=>L('es-ES','en-GB');
+// Traduce el texto fijo: el español está en el HTML y el inglés en data-en y data-en-aria.
+function traducirFijo(){
+  document.documentElement.lang=idioma;
+  for(const e of $$('[data-en]')){e.dataset.es??=e.textContent;e.textContent=L(e.dataset.es,e.dataset.en)}
+  for(const e of $$('[data-en-aria]')){e.dataset.esAria??=e.getAttribute('aria-label');e.setAttribute('aria-label',L(e.dataset.esAria,e.dataset.enAria))}
+  for(const a of $$('a[href*="index.html"]'))a.setAttribute('href',a.getAttribute('href').split('?')[0]+'?lang='+idioma);
+  const b=$('#idioma');b.textContent=L('English','Español');b.lang=L('en','es');
+}
+function elegirIdioma(){
+  idioma=L('en','es');
+  guardar('neoskills-idioma',idioma);
+  try{const u=new URL(location.href);u.searchParams.set('lang',idioma);history.replaceState(null,'',u)}catch(e){}
+  traducirFijo();
+}
+traducirFijo();
+const NOMBRES=[];
+const pasarEstado=(o,n,t)=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,k==='nvar'?v:n(v)]));
+// Pasa una cifra escrita en un idioma a la notación del otro sin cambiar su valor (1.500 en español es 1500 en inglés).
+function pasar(s,de,a){
+  if(de===a||typeof s!=='string'||!/[.,]/.test(s))return s;
+  const v=num(de===idioma?s:s.replace(/[.,]/g,c=>c==='.'?',':'.'));
+  return Number.isFinite(v)?v.toLocaleString(a==='en'?'en-US':'es-ES',{useGrouping:false,maximumFractionDigits:20}):s;
+}
+// Los nombres de ejemplo que nadie ha cambiado se traducen; los escritos por el usuario se respetan.
+const nombre=(s,a)=>{const p=NOMBRES.find(p=>p.includes(s));return p?p[a==='en'?1:0]:s};
+const convertir=(o,de,a)=>pasarEstado(o,s=>pasar(s,de,a),s=>nombre(s,a));
+// Las cifras se guardan siempre en notación española: los datos anteriores siguen valiendo y cambiar de idioma no los altera.
+const canonico=o=>idioma==='es'?o:pasarEstado(o,s=>pasar(s,'en','es'),s=>s);
+function guardarEstado(k,o){guardar(k+'-idioma',idioma);return guardar(k,canonico(o))}
+function cargarEstado(k){
+  const o=cargar(k);
+  if(!o)return o;
+  const de=cargar(k+'-idioma')==='en'?'en':'es';
+  return pasarEstado(o,s=>pasar(s,'es',idioma),s=>de===idioma?s:nombre(s,idioma));
+}
+$('#idioma').onclick=()=>{
+  const de=idioma;
+  // Se convierte antes de cambiar: num() lee siempre en el idioma activo.
+  alCambiarIdioma(o=>convertir(o,de,de==='en'?'es':'en'),elegirIdioma);
+  validarNumeros();
+};
+// Lee en voz alta solo la conclusión, cuando se deja de escribir.
+let espera,ultimo;
+function anunciar(){
+  clearTimeout(espera);
+  espera=setTimeout(()=>{
+    if(document.body.classList.contains('datos-invalidos'))return;
+    const primera=$('#ranking li');
+    const t=primera?L('Primera del ranking: ','Top of the ranking: ')+primera.textContent:$$('.veredicto,.vacio').map(e=>e.textContent).join(' ');
+    if(t!==ultimo)$('#anuncio').textContent=ultimo=t;
+  },700);
+}
+for(const e of ['input','change','click'])document.addEventListener(e,anunciar);
+// Ancho real disponible, para que el texto de los gráficos se lea también en el móvil.
+const ancho=(s,max)=>Math.max(240,Math.min(max,$(s).closest('.panel').clientWidth-28));
+function alRedimensionar(f){let w=innerWidth,t;addEventListener('resize',()=>{if(innerWidth===w)return;w=innerWidth;clearTimeout(t);t=setTimeout(f,150)})}
 
 const K='neoskills-test-ab',ids=['base','mde','dia','nvar','va','ca','vb','cb'];
 const EJ={base:'3',mde:'20',dia:'1200',nvar:'2',va:'14520',ca:'436',vb:'14480',cb:'511'};
@@ -123,35 +210,38 @@ function leer(){const o={};ids.forEach(i=>o[i]=$('#'+i).value);return o}
 function poner(o){ids.forEach(i=>{if(o[i]!==undefined)$('#'+i).value=o[i]})}
 let txt='';
 function plan(d){const p1=num(d.base)/100,m=num(d.mde)/100,dia=num(d.dia),k=+d.nvar||2;
- if(!(p1>0&&p1<1&&m>0)){$('#plan').innerHTML='<div class="vacio">Indica la conversión actual y la mejora mínima.</div>';return null}
+ if(!(p1>0&&p1<1&&m>0)){$('#plan').innerHTML='<div class="vacio">'+L('Indica la conversión actual y la mejora mínima.','Enter the current conversion rate and the smallest improvement.')+'</div>';return null}
  const p2=p1*(1+m),alfa=0.05/(k-1),za=zq(1-alfa/2),zb=zq(0.8),pb=(p1+p2)/2;
  const n=Math.ceil((za*Math.sqrt(2*pb*(1-pb))+zb*Math.sqrt(p1*(1-p1)+p2*(1-p2)))**2/(p2-p1)**2),tot=n*k,dias=dia>0?Math.ceil(tot/dia):NaN;
  const cls=!isFinite(dias)?'':dias<=28?'':dias<=56?'av':'mal';
- $('#plan').innerHTML=`<div class="kpis">${`<div class="kpi"><b>${fmtN(n)}</b><span>Visitas por versión</span></div><div class="kpi"><b>${fmtN(tot)}</b><span>Visitas en total</span></div>`}${isFinite(dias)?`<div class="kpi ${cls==='mal'?'mal':cls==='av'?'av':'ok'}"><b>${fmtN(Math.max(dias,7))} días</b><span>Duración (mínimo 7)</span></div>`:''}</div>
- <div class="veredicto ${cls}">${!isFinite(dias)?'Indica las visitas diarias para saber cuánto dura.':dias<=28?`Viable: en unas ${fmtN(Math.ceil(Math.max(dias,7)/7))} semanas puedes saber si la nueva versión sube la conversión de ${fmtP(p1)} a ${fmtP(p2,2)} o más.`:dias<=56?'Largo pero posible. Valora probar un cambio más grande (más fácil de detectar) o juntar tráfico de más páginas.':'No compensa: tardarías más de 2 meses. Prueba cambios más grandes, mide antes y después, o investiga con entrevistas.'}</div>
- <p class="nota">Con 95 % de confianza y 80 % de potencia${k>2?', corregido por comparar '+k+' versiones':''}.</p>`;return {n,dias}}
+ $('#plan').innerHTML=`<div class="kpis">${`<div class="kpi"><b>${fmtN(n)}</b><span>${L('Visitas por versión','Visits per version')}</span></div><div class="kpi"><b>${fmtN(tot)}</b><span>${L('Visitas en total','Total visits')}</span></div>`}${isFinite(dias)?`<div class="kpi ${cls==='mal'?'mal':cls==='av'?'av':'ok'}"><b>${fmtN(Math.max(dias,7))} ${L('días','days')}</b><span>${L('Duración (mínimo 7)','Duration (minimum 7)')}</span></div>`:''}</div>
+ <div class="veredicto ${cls}">${!isFinite(dias)?L('Indica las visitas diarias para saber cuánto dura.','Enter the daily visits to see how long it takes.'):dias<=28?L(`Viable: en unas ${fmtN(Math.ceil(Math.max(dias,7)/7))} semanas puedes saber si la nueva versión sube la conversión de ${fmtP(p1)} a ${fmtP(p2,2)} o más.`,`Feasible: in about ${fmtN(Math.ceil(Math.max(dias,7)/7))} week(s) you can tell whether the new version raises conversion from ${fmtP(p1)} to ${fmtP(p2,2)} or more.`):dias<=56?L('Largo pero posible. Valora probar un cambio más grande (más fácil de detectar) o juntar tráfico de más páginas.','Long but possible. Consider testing a bigger change (easier to detect) or pooling traffic from more pages.'):L('No compensa: tardarías más de 2 meses. Prueba cambios más grandes, mide antes y después, o investiga con entrevistas.','Not worth it: it would take over 2 months. Test bigger changes, measure before and after, or research with interviews.')}</div>
+ <p class="nota">${L('Con 95 % de confianza y 80 % de potencia'+(k>2?', corregido por comparar '+k+' versiones':''),'With 95% confidence and 80% power'+(k>2?', corrected for comparing '+k+' versions':''))}.</p>`;return {n,dias}}
 function evaluar(d,pl){const va=num(d.va),ca=num(d.ca),vb=num(d.vb),cb=num(d.cb);
- if(!(va>0&&vb>0&&ca>=0&&cb>=0&&ca<=va&&cb<=vb)){$('#eval').innerHTML='<div class="vacio">Escribe visitas y conversiones de cada versión.</div>';txt='';return}
+ if(!(va>0&&vb>0&&ca>=0&&cb>=0&&ca<=va&&cb<=vb)){$('#eval').innerHTML='<div class="vacio">'+L('Escribe visitas y conversiones de cada versión.','Enter visits and conversions for each version.')+'</div>';txt='';return}
  const pa=ca/va,pb=cb/vb,dif=pb-pa,rel=pa>0?dif/pa:NaN,pp=(ca+cb)/(va+vb),se0=Math.sqrt(pp*(1-pp)*(1/va+1/vb)),z=se0>0?dif/se0:0,pval=2*(1-Phi(Math.abs(z))),se=Math.sqrt(pa*(1-pa)/va+pb*(1-pb)/vb),lo=dif-1.96*se,hi=dif+1.96*se,pmejor=se>0?Phi(dif/se):0.5;
  const corto=pl&&(va<pl.n||vb<pl.n);
  const cls=pval<0.05&&!corto?(dif>0?'':'mal'):'av';
- const msg=corto&&pval<0.05?`<strong>${dif>0?'B va por delante':'A va por delante'}</strong> (${fmtP(rel)}), pero la muestra aún es corta.`:pval<0.05?(dif>0?`<strong>B gana.</strong> Convierte un ${fmtP(rel)} más que A y es muy improbable que sea casualidad.`:`<strong>B pierde.</strong> Convierte un ${fmtP(-rel)} menos que A. Quédate con A.`):`<strong>Sin ganador claro todavía.</strong> La diferencia (${fmtP(rel)}) puede ser casualidad.`;
- $('#eval').innerHTML=`<div class="veredicto ${cls}">${msg}${corto?` <br>Aún no llegas a las ${fmtN(pl.n)} visitas por versión planificadas; no decidas hasta completarlas.`:''}</div>
- <div class="kpis"><div class="kpi"><b>${fmtP(pa,2)}</b><span>Conversión A</span></div><div class="kpi"><b>${fmtP(pb,2)}</b><span>Conversión B</span></div><div class="kpi ${pmejor>=0.95?'ok':pmejor<=0.05?'mal':'av'}"><b>${fmtP(pmejor,0)}</b><span>Probabilidad de que B sea mejor</span></div><div class="kpi"><b>${pval<0.001?'< 0,001':fmtN(pval,3)}</b><span>Valor p</span></div></div>
- <p class="nota">Con 95 % de confianza, B cambia la conversión entre ${fmtN(lo*100,2)} y ${fmtN(hi*100,2)} puntos porcentuales (${pa>0?fmtP(lo/pa,0)+' y '+fmtP(hi/pa,0)+' relativo':''}). Si el intervalo incluye el 0, no hay prueba de mejora.</p>`;
- txt=`Prueba A/B\nA: ${fmtP(pa,2)} (${fmtN(ca)}/${fmtN(va)})\nB: ${fmtP(pb,2)} (${fmtN(cb)}/${fmtN(vb)})\nMejora relativa: ${fmtP(rel)}\nProbabilidad de que B sea mejor: ${fmtP(pmejor,0)}\nValor p: ${fmtN(pval,3)}`}
-function todo(){const d=leer();guardar(K,d);evaluar(d,plan(d))}
+ const msg=corto&&pval<0.05?L(`<strong>${dif>0?'B':'A'} va por delante</strong> (${fmtP(rel)}), pero la muestra aún es corta.`,`<strong>${dif>0?'B':'A'} is ahead</strong> (${fmtP(rel)}), but the sample is still small.`):pval<0.05?(dif>0?L(`<strong>B gana.</strong> Convierte un ${fmtP(rel)} más que A y es muy improbable que sea casualidad.`,`<strong>B wins.</strong> It converts ${fmtP(rel)} more than A and this is very unlikely to be chance.`):L(`<strong>B pierde.</strong> Convierte un ${fmtP(-rel)} menos que A. Quédate con A.`,`<strong>B loses.</strong> It converts ${fmtP(-rel)} less than A. Stay with A.`)):L(`<strong>Sin ganador claro todavía.</strong> La diferencia (${fmtP(rel)}) puede ser casualidad.`,`<strong>No clear winner yet.</strong> The difference (${fmtP(rel)}) may be chance.`);
+ $('#eval').innerHTML=`<div class="veredicto ${cls}">${msg}${corto?` <br>${L(`Aún no llegas a las ${fmtN(pl.n)} visitas por versión planificadas; no decidas hasta completarlas.`,`You have not reached the planned ${fmtN(pl.n)} visits per version yet; do not decide until you do.`)}`:''}</div>
+ <div class="kpis"><div class="kpi"><b>${fmtP(pa,2)}</b><span>${L('Conversión A','Conversion A')}</span></div><div class="kpi"><b>${fmtP(pb,2)}</b><span>${L('Conversión B','Conversion B')}</span></div><div class="kpi ${pmejor>=0.95?'ok':pmejor<=0.05?'mal':'av'}"><b>${fmtP(pmejor,0)}</b><span>${L('Probabilidad de que B sea mejor','Probability that B is better')}</span></div><div class="kpi"><b>${pval<0.001?L('&lt; 0,001','&lt; 0.001'):fmtN(pval,3)}</b><span>${L('Valor p','p-value')}</span></div></div>
+ <p class="nota">${L(`Con 95 % de confianza, B cambia la conversión entre ${fmtN(lo*100,2)} y ${fmtN(hi*100,2)} puntos porcentuales${pa>0?` (${fmtP(lo/pa,0)} y ${fmtP(hi/pa,0)} relativo)`:''}. Si el intervalo incluye el 0, no hay prueba de mejora.`,`With 95% confidence, B changes conversion by between ${fmtN(lo*100,2)} and ${fmtN(hi*100,2)} percentage points${pa>0?` (${fmtP(lo/pa,0)} and ${fmtP(hi/pa,0)} relative)`:''}. If the range includes 0, there is no proof of improvement.`)}</p>`;
+ txt=`${L('Prueba A/B','A/B test')}\nA: ${fmtP(pa,2)} (${fmtN(ca)}/${fmtN(va)})\nB: ${fmtP(pb,2)} (${fmtN(cb)}/${fmtN(vb)})\n${L('Mejora relativa','Relative improvement')}: ${fmtP(rel)}\n${L('Probabilidad de que B sea mejor','Probability that B is better')}: ${fmtP(pmejor,0)}\n${L('Valor p','p-value')}: ${fmtN(pval,3)}`}
+function todo(){const d=leer();guardarEstado(K,d);evaluar(d,plan(d))}
 ids.forEach(i=>$('#'+i).addEventListener('input',todo));
-$('#ej').onclick=()=>{poner(EJ);todo()};$('#copiar').onclick=e=>{if(txt)copiar(txt,e.target)};
-poner(cargar(K)||EJ);todo();
+$('#ej').onclick=()=>{poner(convertir(EJ,'es',idioma));todo()};$('#copiar').onclick=e=>{if(txt)copiar(txt,e.target)};
+const alCambiarIdioma=(conv,elegir)=>{const d=conv(leer());elegir();poner(d);todo()};
+poner(cargarEstado(K)||convertir(EJ,'es',idioma));todo();
 
 // Validar también las filas regeneradas y los valores restaurados del navegador.
 function validarNumeros(){
   let error=false;
+  const en=document.documentElement?.lang==='en';
   for(const field of document.querySelectorAll('input.num')){
     const invalid=field.value.trim()!=='' && !Number.isFinite(num(field.value));
     field.setAttribute('aria-invalid',String(invalid));
-    field.setCustomValidity(invalid?'Revisa el formato del número.':'');
+    field.setAttribute('aria-errormessage','error-numero');
+    field.setCustomValidity(invalid?(en?'Check the number format.':'Revisa el formato del número.'):'');
     // Muestra la interpretación junto al campo sin modificar el texto introducido.
     const ambiguous=!invalid && /^[+-]?[1-9]\d{0,2}\.\d{3}\s*[€%]?$/.test(field.value.trim());
     let hint=field.nextElementSibling;
@@ -163,7 +253,7 @@ function validarNumeros(){
         hint.setAttribute('role','status');
         field.after(hint);
       }
-      const message='Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
+      const message=en?'Read as '+num(field.value)+'. For thousands use a comma.':'Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
       if(hint.textContent!==message) hint.textContent=message;
     }else if(hint) hint.remove();
     error ||= invalid;
