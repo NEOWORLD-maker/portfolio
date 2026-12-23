@@ -6,7 +6,7 @@ py = sys.executable
 grupos = [
     (".", [py, "tests/catalogo.py"]),
     (".", ["node", "tests/herramientas.cjs"]),
-    (".", ["node", "tests/calculadoras.cjs"]),
+    (".", ["node", "herramientas/pruebas.cjs"]),
     (".", [py, "tests/skills.py"]),
     ("proyectos/neoenterprise", [py, "-m", "unittest", "test_presupuesto", "test_documentos"]),
     ("proyectos/neochat", [py, "pruebas.py"]),

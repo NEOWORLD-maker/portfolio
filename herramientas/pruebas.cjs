@@ -1,4 +1,4 @@
-// Idioma, teclado y móvil de las calculadoras. Ejecutar desde la raíz con node tests/calculadoras.cjs
+// Idioma, teclado y móvil de las calculadoras. Ejecutar desde la raíz con node herramientas/pruebas.cjs
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
