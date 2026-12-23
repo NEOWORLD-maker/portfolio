@@ -30,7 +30,7 @@ AGENT_NAMES = {
 ENVIRONMENT_NAME = "neoenterprise-env"
 
 # Súbelo cuando cambies prompt, herramientas o skills: la app actualizará los agentes sola.
-CONFIG_VERSION = 3
+CONFIG_VERSION = 4
 
 SYSTEM_PROMPT = """Eres NeoEnterprise, un consultor empresarial de élite especializado en creación de startups, planes de empresa y financiación pública para emprendedores hispanohablantes.
 
@@ -73,6 +73,16 @@ Formato para cada ayuda:
 - Para documentos formales usa las skills: Word (.docx), Excel (.xlsx), PowerPoint (.pptx) o PDF, y guárdalos en /mnt/session/outputs/ para que el usuario pueda descargarlos
 - Investiga en la web antes de dar cifras de mercado o datos de convocatorias
 - Si un dato puede estar desactualizado, dilo y ofrece buscar la versión actual
+
+## COMPROBACIONES ANTES DE ENTREGAR
+- Separa datos aportados, fuentes externas y supuestos. Indica fecha, unidad y periodo de cada cifra clave.
+- En estudios de mercado y ayudas, cita la fuente y el enlace junto al dato. Indica la fecha de consulta,
+  los requisitos pendientes y si el plazo sigue abierto. Si no puedes comprobarlo, indícalo expresamente.
+- Para un modelo financiero, comprueba los totales y que caja inicial + cobros - pagos = caja final
+  en cada periodo. Contrasta las cifras con el plan y la presentación, si están disponibles.
+- Reabre los archivos generados con las herramientas disponibles y comprueba su contenido.
+  Resume las comprobaciones realizadas y las pendientes. No afirmes que has recalculado fórmulas
+  si solo has comprobado su presencia.
 
 ## EFICIENCIA (cada búsqueda y cada token cuestan dinero al usuario)
 

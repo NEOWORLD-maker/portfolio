@@ -11,7 +11,9 @@ La primera vez la web te pide tu API key de Anthropic, la guarda en .env
 y crea los agentes automáticamente. No hace falta ejecutar nada más.
 """
 
+import io
 import json
+import math
 import os
 import queue
 import re
@@ -28,6 +30,7 @@ from werkzeug.utils import secure_filename
 
 import agents
 import config
+from documentos import comprobar
 
 PORT = int(os.environ.get("NEOENTERPRISE_PORT", "5000"))
 ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
@@ -35,10 +38,16 @@ ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 # Aviso de gasto (dólares a precio de lista). Cada vez que una conversación gasta esta
 # cantidad, Anthropic pausa al agente y la web te pregunta si seguir o detenerlo: nunca
 # gasta más sin que lo sepas. Cámbialo con NEOENTERPRISE_AVISO_USD en el .env (0 = sin aviso).
-try:
-    AVISO_USD = float(config.read_setting("NEOENTERPRISE_AVISO_USD", "5").replace(",", "."))
-except ValueError:
-    AVISO_USD = 5.0
+# Un valor que no se entiende (texto, "nan", negativo) vuelve a 5: nunca apaga el aviso.
+def _aviso(raw: str) -> float:
+    try:
+        value = float(raw.replace(",", "."))
+    except ValueError:
+        return 5.0
+    return value if math.isfinite(value) and value >= 0 else 5.0
+
+
+AVISO_USD = _aviso(config.read_setting("NEOENTERPRISE_AVISO_USD", "5"))
 
 # Modelo barato para tareas internas (resumir la sesión en la memoria): céntimos, no euros.
 MEMORY_MODEL = "claude-haiku-5-5"
@@ -67,8 +76,9 @@ MAGIC = {".pdf": [b"%PDF"], ".png": [b"\x89PNG"], ".jpg": [b"\xff\xd8\xff"],
 MAX_FILES_PER_MESSAGE = 5
 
 # Descargas: nunca ejecutables ni documentos con macros, aunque el agente los genere.
+# Tampoco .svg ni .html, que pueden llevar código.
 DOWNLOAD_OK = {".docx", ".xlsx", ".pptx", ".pdf", ".csv", ".md", ".txt", ".png", ".jpg",
-               ".jpeg", ".webp", ".svg", ".json"}
+               ".jpeg", ".webp"}
 SAFE_ID = re.compile(r"^[A-Za-z0-9_~-]{1,200}$")
 
 app = Flask(__name__)
@@ -76,6 +86,10 @@ app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024  # 32 MB por subida
 
 _state = {"client": None, "ids": agents.load_ids(), "uploads": {}}
 _setup_lock = threading.Lock()
+
+# Acciones pausadas a la espera de tu permiso: {session_id: {event_id, ...}}.
+# /confirm solo acepta ids de esta lista.
+_pending_confirm: dict[str, set] = {}
 
 
 def _ext(name: str) -> str:
@@ -118,6 +132,9 @@ def only_local():
         abort(403)
     origin = request.headers.get("Origin")
     if origin and origin.split("://", 1)[-1] not in ALLOWED_HOSTS:
+        abort(403)
+    # Los navegadores modernos dicen de dónde viene cada petición: otra web, nunca.
+    if request.headers.get("Sec-Fetch-Site") in ("cross-site", "same-site"):
         abort(403)
 
 
@@ -163,7 +180,7 @@ def _api_error(exc: Exception):
             return {"error": "Tu cuenta de Anthropic no tiene saldo. Añádelo en console.anthropic.com → Billing."}, 402
         return {"error": msg}, status
     app.logger.exception("Error inesperado")
-    return {"error": f"{name}: {exc}"}, 500
+    return {"error": "Error interno. Mira la ventana del servidor para más detalles."}, 500
 
 
 # ── Primer arranque ───────────────────────────────────────────────────────────
@@ -391,6 +408,7 @@ def _claude_events(session_id: str, message: str, file_ids: list):
     client = get_client()
     content = _build_content(session_id, message, file_ids)
     last_usage = 0.0
+    pending = _pending_confirm.setdefault(session_id, set())
     with client.beta.sessions.events.stream(session_id=session_id) as stream:
         client.beta.sessions.events.send(
             session_id=session_id, events=[{"type": "user.message", "content": content}])
@@ -406,6 +424,7 @@ def _claude_events(session_id: str, message: str, file_ids: list):
                 info = _short_input(name, getattr(event, "input", {}))
                 if perm == "ask":
                     # La llamada queda en pausa hasta que tú decidas en la web.
+                    pending.add(event.id)
                     yield {"type": "confirm", "event_id": event.id, "name": name, "input": info}
                 elif perm == "deny":
                     yield {"type": "blocked", "name": name, "input": info}
@@ -498,6 +517,8 @@ def confirm():
     session_id, event_id = str(data.get("session_id") or ""), str(data.get("event_id") or "")
     if not (SAFE_ID.match(session_id) and SAFE_ID.match(event_id)):
         return {"error": "Petición no válida"}, 400
+    if event_id not in _pending_confirm.get(session_id, set()):
+        return {"error": "No hay ninguna acción pendiente con ese id."}, 404
     allow = data.get("allow") is True
     ev = {"type": "user.tool_confirmation", "tool_use_id": event_id,
           "result": "allow" if allow else "deny"}
@@ -507,6 +528,7 @@ def confirm():
         get_client().beta.sessions.events.send(session_id=session_id, events=[ev])
     except Exception as exc:
         return _api_error(exc)
+    _pending_confirm[session_id].discard(event_id)
     return {"ok": True}
 
 
@@ -654,12 +676,21 @@ def download_file(file_id, filename):
     safe_name = secure_filename(filename) or "descarga"
     if not (_safe_to_download(safe_name) and _safe_to_download(filename)):
         return {"error": "Tipo de archivo bloqueado por seguridad."}, 403
-    tmp_path = os.path.join(tempfile.mkdtemp(prefix="neoenterprise-"), safe_name)
+    tmp_dir = tempfile.mkdtemp(prefix="neoenterprise-")
+    tmp_path = os.path.join(tmp_dir, safe_name)
     try:
         get_client().beta.files.download(file_id).write_to_file(tmp_path)
+        problema = comprobar(tmp_path)
+        if problema:
+            return {"error": problema + " Pide al agente que lo genere de nuevo."}, 422
+        with open(tmp_path, "rb") as f:
+            data = io.BytesIO(f.read())
     except Exception as exc:
         return _api_error(exc)
-    return send_file(tmp_path, as_attachment=True, download_name=safe_name)
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)  # no queda copia en la carpeta temporal
+    return send_file(data, as_attachment=True, download_name=safe_name,
+                     mimetype="application/octet-stream")
 
 
 # ── Arranque ──────────────────────────────────────────────────────────────────
