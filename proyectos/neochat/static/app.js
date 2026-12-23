@@ -130,12 +130,29 @@ function openSettings() {
   }));
 }
 
+function costHistory(messages) {
+  const panel = el('details');
+  panel.append(el('summary', { textContent: 'Costes por modelo y decisiones de selección' }));
+  const totals = new Map();
+  for (const [i, m] of messages.entries()) {
+    if (m.role === 'user') continue;
+    const label = m.mode === 'doble' ? 'Doble (conjunto)' : m.served || m.model || 'Otro';
+    const value = Number.isFinite(m.cost) ? m.cost : 0;
+    totals.set(label, (totals.get(label) || 0) + value);
+    panel.append(el('p', { textContent: '#' + (i+1) + ' · ' + label + ' · ' + money(value) + (m.reason ? ' · ' + m.reason : '') }));
+  }
+  for (const [name, total] of totals) panel.append(el('p', { textContent: name + ' · ' + money(total) }));
+  panel.append(el('small', { textContent: 'Solo respuestas actuales. El total del chat puede incluir versiones anteriores y tareas auxiliares.' }));
+  return panel;
+}
+
 function openCap(reason) {
   const spent = chat ? chat.spent : 0;
   const box = numberInput(chat ? chat.cap : app.settings.default_cap, 0.05, 1000, 0.05);
   return new Promise(done => {
     showDialog(reason || 'Tope de gasto de este chat',
       el('p', { textContent: `Llevas ${money(spent)} en este chat. El gasto es una estimación con los precios públicos; la factura exacta está en la web de cada proveedor.` }),
+      costHistory(chat ? chat.messages : []),
       form([field('Tope, en $', '', box)], 'Guardar', async () => {
         if (chat) Object.assign(chat, await api('/conversations/' + chat.id, 'PATCH', { cap: +box.value }));
         else { await api('/settings', 'POST', { default_cap: +box.value }); await loadState(); }

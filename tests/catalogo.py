@@ -4,7 +4,9 @@ import re
 
 indice = Path("skills/README.md").read_text(encoding="utf-8")
 rutas = re.findall(r"\]\(([^)]+SKILL\.md)\)", indice)
-assert len(rutas) == len(set(rutas)) == 38, "Revisa el tamaño del catálogo y los duplicados"
+disco = {p.relative_to("skills").as_posix() for p in Path("skills").rglob("SKILL.md")}
+assert rutas and len(rutas) == len(set(rutas)), "Catálogo vacío o con duplicados"
+assert disco == set(rutas), disco.symmetric_difference(rutas)
 herramientas = set()
 for ruta in rutas:
     fichero = Path("skills") / ruta
@@ -15,5 +17,6 @@ for ruta in rutas:
         destino = (fichero.parent / enlace).resolve()
         assert destino.is_file(), ruta
         herramientas.add(destino)
-assert len(herramientas) == 6, herramientas
+paginas = {p.resolve() for p in Path("herramientas").glob("*/index.html")}
+assert paginas and herramientas == paginas, paginas ^ herramientas
 print(f"{len(rutas)} skills y {len(herramientas)} herramientas enlazadas")

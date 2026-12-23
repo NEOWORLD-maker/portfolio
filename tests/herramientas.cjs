@@ -2,14 +2,8 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const tools = [
-  "herramientas/tesoreria-13-semanas/index.html",
-  "herramientas/unidad-economica/index.html",
-  "herramientas/matriz-de-decision/index.html",
-  "herramientas/simulador-de-escenarios/index.html",
-  "herramientas/priorizador/index.html",
-  "herramientas/test-ab/index.html"
-];
+const tools = fs.readdirSync('herramientas').map(name=>'herramientas/'+name+'/index.html').filter(p=>fs.existsSync(p));
+assert.ok(tools.length);
 for(const path of tools){
   const html = fs.readFileSync(path,'utf8');
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -44,6 +38,11 @@ for(const path of tools){
   validate();
   assert.equal(input.nextElementSibling,null);
   if(path.includes('tesoreria')){
+    const textoCSV=vm.runInNewContext(js.match(/^const textoCSV=.*$/m)[0]+';textoCSV');
+    for(const [nombre,esperado] of [['a\r=1+1','a =1+1'],['a\r\n=1+1','a =1+1'],['a,=1+1',"a,'=1+1"],
+        ['a; =1+1',"a; '=1+1"],['a,"=1+1',"a,\"'=1+1"],['a,\r@x',"a, '@x"],['Alquiler, luz y agua','Alquiler, luz y agua']]){
+      assert.equal(textoCSV(nombre),esperado);
+    }
     const st={saldo:'1.500',filas:[{t:'c',v:['1,500.00']},{t:'p',v:['500,50']}]};
     const calc=vm.runInNewContext(js.match(/^function calc\(\).*$/m)[0]+';calc',
       {num,st,z:()=>Array(13).fill('')});
