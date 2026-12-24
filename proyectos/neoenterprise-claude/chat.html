@@ -414,7 +414,7 @@
 
   // ── Estado ─────────────────────────────────────────────
   let sessionId = null, memoria = {}, busy = false, sendContext = false;
-  let aviso = 0, nextAviso = 0, spent = 0, controller = null;
+  let aviso = 0, nextAviso = 0, enPausa = false, spent = 0, controller = null;
   let selectedModel = 'auto', resolvedModel = null;
   let pendingFiles = [], shownFiles = new Set(), generated = [];
   const transcript = [];   // texto de la conversación, para resumirla barato al guardar
@@ -542,6 +542,7 @@
   // Aviso de gasto: Anthropic ha pausado al agente; tú decides si sigue.
   function budgetWarning(container, ev) {
     showSpend(ev.spent);
+    enPausa = true;  // Anthropic no admite mensajes nuevos hasta que elijas «Seguir»
     const box = document.createElement('div');
     box.className = 'confirm budget';
     box.innerHTML = `<div class="confirm-title">⚠️ Aviso de gasto: esta conversación lleva ${money(ev.spent)}</div>
@@ -554,7 +555,7 @@
       box.querySelectorAll('button').forEach(x => x.disabled = true);
       try {
         const r = await api('/seguir', {session_id: sessionId});
-        nextAviso = r.next; showSpend(r.spent);
+        enPausa = false; nextAviso = r.next; showSpend(r.spent);
         box.classList.add('done');
         box.querySelector('.confirm-actions').outerHTML = `<div class="confirm-result">▶️ Continuando · próximo aviso al llegar a ${money(r.next)}</div>`;
         setStatus('working', 'Trabajando…');
@@ -562,7 +563,7 @@
     };
     box.querySelector('[data-go="0"]').onclick = () => {
       box.classList.add('done');
-      box.querySelector('.confirm-actions').outerHTML = '<div class="confirm-result">⏹ Detenido. Puedes seguir en una conversación nueva.</div>';
+      box.querySelector('.confirm-actions').outerHTML = '<div class="confirm-result">⏹ Detenido. Para continuar, abre una conversación nueva.</div>';
       controller?.abort();
     };
     container.appendChild(box);
@@ -679,6 +680,7 @@
   async function sendMessage(preset) {
     const text = (preset ?? inputEl.value).trim();
     if (!text || busy) return;
+    if (enPausa) { toast('Esta conversación quedó detenida por el aviso de gasto. Abre una nueva para continuar.'); return; }
     inputEl.value = ''; inputEl.style.height = 'auto';
     clearIntro();
     lock();
