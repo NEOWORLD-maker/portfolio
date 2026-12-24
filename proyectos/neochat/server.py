@@ -138,12 +138,15 @@ def state():
         "models": [{"id": m, **{k: d[k] for k in ("provider", "name", "for", "in", "out")}}
                    for m, d in modelos.MODELS.items()],
         "defaults": modelos.DEFAULTS, "pairs": modelos.PAIRS, "settings": config.settings(),
+        "demo": config.DEMO,
     }
 
 
 @app.route("/keys", methods=["POST"])
 def keys():
     """Comprueba cada key con su proveedor (gratis) antes de guardarla."""
+    if config.DEMO:
+        return {"error": "La demo no usa API keys. Abre NeoChat normal para conectar las tuyas."}, 400
     data, saved = body(), []
     for provider, engine in conversar.ENGINES.items():
         key = str(data.get(provider) or "").strip()

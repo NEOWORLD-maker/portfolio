@@ -59,6 +59,9 @@ function toast(text) {
   toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4500);
 }
 const money = n => (n > 0 && n < 0.01 ? 'menos de 0,01' : n.toFixed(2).replace('.', ',')) + ' $';
+const spending = n => money(n) + (app.demo ? ' simulados' : '');
+// En la demo, cada respuesta lleva su etiqueta: no la ha escrito ninguna IA.
+const demoTag = () => (app.demo ? [el('span', { class: 'tag', textContent: 'Respuesta de ejemplo' })] : []);
 const model = id => app.models.find(m => m.id === id) || { name: id, provider: '' };
 const bothReady = () => app.ready.claude && app.ready.gpt;
 const anyReady = () => app.ready.claude || app.ready.gpt;
@@ -122,7 +125,7 @@ function openSettings() {
     field('Máximo por mensaje, en tokens', 'Lo más que se envía de una vez, aunque adjuntes algo grande.', context),
     field('Tope de gasto de cada chat nuevo, en $', 'Al alcanzarlo, el chat se para. Puedes cambiar el de un chat concreto pulsando su gasto, arriba.', cap),
     field('Pedir permiso para seguir cada, en $', 'Escribe 0 si no quieres este aviso.', warn),
-    ...keys.labels,
+    ...(app.demo ? [] : keys.labels),
   ], 'Guardar', async () => {
     if (keys.any()) await api('/keys', 'POST', keys.values());
     await api('/settings', 'POST', { compress_at: +compressAt.value, max_context: +context.value, default_cap: +cap.value, warn_step: +warn.value });
@@ -151,7 +154,8 @@ function openCap(reason) {
   const box = numberInput(chat ? chat.cap : app.settings.default_cap, 0.05, 1000, 0.05);
   return new Promise(done => {
     showDialog(reason || 'Tope de gasto de este chat',
-      el('p', { textContent: `Llevas ${money(spent)} en este chat. El gasto es una estimación con los precios públicos; la factura exacta está en la web de cada proveedor.` }),
+      el('p', { textContent: app.demo ? `Llevas ${spending(spent)} en este chat. En la demo no se paga nada: sirve para ver cómo funciona el tope.`
+        : `Llevas ${money(spent)} en este chat. El gasto es una estimación con los precios públicos; la factura exacta está en la web de cada proveedor.` }),
       costHistory(chat ? chat.messages : []),
       form([field('Tope, en $', '', box)], 'Guardar', async () => {
         if (chat) Object.assign(chat, await api('/conversations/' + chat.id, 'PATCH', { cap: +box.value }));
@@ -165,7 +169,7 @@ function openCap(reason) {
 function askToContinue(data) {
   return new Promise(done => {
     showDialog('¿Sigues con este chat?',
-      el('p', { textContent: `Ya has gastado unos ${money(data.spent)} de un tope de ${money(data.cap)}.` }),
+      el('p', { textContent: `Ya has gastado unos ${spending(data.spent)} de un tope de ${money(data.cap)}.` }),
       el('div', { class: 'buttons' },
         el('button', { class: 'primary', textContent: 'Seguir', onclick: () => { done(true); dialog.close(); } }), closeButton('Parar aquí')));
     dialog.addEventListener('close', () => done(false), { once: true });
@@ -301,7 +305,7 @@ function answerNode(m, { last = false, nested = false } = {}) {
   const who = double ? el('b', { textContent: 'Claude y GPT' }) : el('b', { textContent: info.name });
   const detail = double ? `, juntado por ${info.name}` : m.served ? `, respondido por ${m.served}` : m.reason ? `. ${m.reason}` : '';
   const node = el('article', { class: 'answer ' + (double ? 'doble' : info.provider) },
-    el('div', { class: 'by' }, who, detail),
+    el('div', { class: 'by' }, ...demoTag(), who, detail),
     m.note && el('div', { class: 'warning', textContent: m.note }),
     m.text && markdown(m.text), !nested && fileLinks(m.files),
     m.cut && el('div', { class: 'warning', textContent: 'Respuesta cortada por longitud o por el tope de gasto. Escribe «continúa» para seguir.' }),
@@ -325,7 +329,7 @@ function answerNode(m, { last = false, nested = false } = {}) {
     try { await navigator.clipboard.writeText(m.text); toast('Copiado'); } catch { toast('El navegador no deja copiar. Selecciona el texto.'); }
   } }));
   if (last) actions.append(redoSelect());
-  actions.append(el('span', { textContent: money(m.cost || 0) }));
+  actions.append(el('span', { textContent: spending(m.cost || 0) }));
   node.append(actions);
   return node;
 }
@@ -350,7 +354,7 @@ function drawThread() {
   $('title').textContent = chat ? chat.title : 'Chat nuevo';
   $('title').disabled = !chat;
   drawMeters(); drawSend();
-  thread.scrollTop = thread.scrollHeight;
+  thread.scrollTop = messages.length ? thread.scrollHeight : 0;
 }
 
 const summaryNode = s => el('details', { class: 'divider' }, el('summary', { textContent: 'Lo de arriba está comprimido: los modelos reciben este resumen' }), markdown(s.text));
@@ -367,6 +371,8 @@ function startNode() {
     ['Claude o GPT', 'Hablas con el modelo que tú elijas.']];
   return el('div', { class: 'start' }, el('h2', { textContent: 'Una conversación, dos modelos' }),
     el('dl', {}, ...rows.flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })])),
+    app.demo && el('div', { class: 'examples' }, el('h3', { textContent: 'Prueba con un ejemplo' }), ...app.demo.map(d =>
+      el('button', { onclick: () => { setMode(d.mode); run({ text: d.text, files: [], ...currentMode() }); } }, d.title, el('small', { textContent: d.text })))),
     !anyReady() && el('div', { class: 'buttons' }, el('button', { class: 'primary', textContent: 'Conectar mis modelos', onclick: openSetup })));
 }
 
@@ -543,13 +549,13 @@ function liveView() {
         if (Object.keys(halves).length) status.textContent = `${m.name} está juntando las dos respuestas`;
         else {
           box.className = 'answer ' + m.provider;
-          by.replaceChildren(el('b', { textContent: m.name }), ev.reason ? `. ${ev.reason}` : '');
+          by.replaceChildren(...demoTag(), el('b', { textContent: m.name }), ev.reason ? `. ${ev.reason}` : '');
           status.textContent = 'Pensando';
         }
         status.hidden = false;
       } else if (ev.type === 'double') {
         box.className = 'answer doble';
-        by.replaceChildren(el('b', { textContent: 'Claude y GPT' }));
+        by.replaceChildren(...demoTag(), el('b', { textContent: 'Claude y GPT' }));
         status.textContent = 'Responden los dos a la vez';
         const list = Object.entries(ev.models).map(([who, id]) => {
           halves[who] = { status: el('span', { class: 'waiting', textContent: 'Pensando' }), body: el('div') };
@@ -612,7 +618,7 @@ async function attach(list) {
 
 function grow() { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; }
 function closeMenu() { document.body.classList.remove('menu-open'); $('veil').hidden = true; }
-async function loadState() { app = await api('/state'); drawMode(); drawMeters(); }
+async function loadState() { app = await api('/state'); $('demo').hidden = !app.demo; drawMode(); drawMeters(); }
 
 $('composer').onsubmit = e => { e.preventDefault(); live ? stop() : send(); };
 input.oninput = grow;

@@ -38,9 +38,17 @@ if /i "%~1"=="comprobar" (
 )
 if /i "%~1"=="preparar" exit /b 0
 
+REM "NeoChat.bat demo" abre la app con respuestas de ejemplo: sin keys y sin gasto.
+set "PROGRAMA=server.py"
+set "WEB=http://127.0.0.1:5050"
+if /i "%~1"=="demo" (
+    set "PROGRAMA=demo.py"
+    set "WEB=http://127.0.0.1:5051"
+)
+
 echo ==================================================
 echo   NeoChat
-echo   Abriendo http://127.0.0.1:5050 en el navegador
+echo   Abriendo %WEB% en el navegador
 echo ==================================================
 echo.
 echo   NO CIERRES ESTA VENTANA mientras uses la web.
@@ -48,9 +56,9 @@ echo   Para parar el servidor: Ctrl+C
 echo.
 
 REM Abre el navegador 3 segundos despues, cuando el servidor ya escucha.
-start "" /b cmd /c "timeout /t 3 >nul & start "" http://127.0.0.1:5050"
+start "" /b cmd /c "timeout /t 3 >nul & start "" %WEB%"
 
-"%PY%" server.py
+"%PY%" %PROGRAMA%
 
 echo.
 echo El servidor se ha detenido.

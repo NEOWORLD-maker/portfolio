@@ -6,8 +6,9 @@ pruebas.py: comprueba NeoChat sin API keys y sin gastar nada.
 Usa las librerías reales de Anthropic y OpenAI, pero las respuestas las da un servidor
 simulado. Comprueba la app, no la calidad de los modelos ni sus servidores reales.
 
-Uso:  python pruebas.py            ejecuta las pruebas
-      python pruebas.py --demo     abre la app en el puerto 5050 con respuestas simuladas
+Uso:  python pruebas.py
+
+Para probar la app a mano sin API keys, usa demo.py.
 """
 
 import atexit
@@ -45,9 +46,8 @@ for var in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
     os.environ.pop(var, None)
 
 REQ: list = []          # (proveedor, método, ruta, cuerpo, cabeceras)
-DEMO = "--demo" in sys.argv
 BASE = {"pick": "claude-haiku-5-5", "docs": False, "facts": [], "claude": "ok", "gpt": "ok", "helper": "ok",
-        "delay": 0.04 if DEMO else 0.0, "pauses": 0, "find": []}
+        "delay": 0.0, "pauses": 0, "find": []}
 MODE = dict(BASE)
 TEXT = {
     "claude": "## Respuesta de prueba\n\nEsto lo escribe **Claude** simulado. [Fuente](https://example.com/a)\n\n- Punto uno\n- Punto dos",
@@ -77,10 +77,6 @@ def find_answer(everything: str) -> str:
     """Hace de buscador: cada (trozo, cita) de MODE["find"] devuelve el fragmento que contiene el trozo."""
     found = []
     old = re.findall(r"\[Fragmento (\d+);[^\]]*\]\n(.*?)(?=\n\n\[Fragmento|\n</parte_antigua>)", everything, re.S)
-    if DEMO:      # en la demo no hay ningún modelo que entienda el significado: se imita con palabras
-        asked = everything.split("<mensaje>")[-1]
-        hits = server.conversar.buscador.by_words([{"n": int(n), "text": text} for n, text in old], asked)
-        return json.dumps({"encontrados": [{"fragmento": h["n"], "cita": h["text"][:120].rsplit(" ", 1)[0]} for h in hits]})
     for piece, quote in MODE["find"]:
         for n, text in old:
             if piece in text:
@@ -543,10 +539,5 @@ def run_tests() -> int:
 
 
 if __name__ == "__main__":
-    if DEMO:
-        server._clients.update(fake_clients())
-        MODE["facts"] = ["Prefiere respuestas cortas"]
-        server.app.run(host="127.0.0.1", port=server.PORT, threaded=True)
-    else:
-        threading.excepthook = lambda a: check("hilo sin controlar", False, repr(a.exc_value))
-        sys.exit(run_tests())
+    threading.excepthook = lambda a: check("hilo sin controlar", False, repr(a.exc_value))
+    sys.exit(run_tests())

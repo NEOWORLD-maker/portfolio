@@ -42,7 +42,20 @@ python server.py
 
 Open http://127.0.0.1:5050 and paste your key.
 
-**Try it without a key:** `python pruebas.py --demo` opens the app with simulated answers, at no cost.
+## 🎭 Demo mode: no keys, no cost
+
+**Windows:** double-click `NeoChat-demo.bat`. **Any system:** after installing the libraries, run `python demo.py` and open http://127.0.0.1:5051.
+
+| Automatic mode picks a model | Double mode merges two answers |
+|---|---|
+| ![NeoChat in demo mode: a translation labelled as a sample answer, with the model chosen and the reason](capturas/demo-automatico.png) | ![NeoChat in demo mode: one merged answer, where the two disagree, and both originals](capturas/demo-doble.png) |
+
+*Sample answers written by hand, not produced by Claude or GPT.*
+
+- **There is no AI behind it.** The answers are fixed texts in `demo.py`. A banner stays on screen, every answer is labelled «Respuesta de ejemplo» and costs are marked as simulated. The interface is in Spanish.
+- **Nothing is sent to Anthropic or OpenAI.** The two engines are replaced by a local one, and the demo neither reads nor accepts API keys. As in the normal app, your browser downloads two display libraries from jsDelivr.
+- **Your real chats are not touched.** The demo uses a temporary folder, deleted when you close it with Ctrl+C.
+- The start page has four prepared examples. Any other message gets a text saying that no AI has read it. You can also try memory, compression, merging, spending caps and file creation (a sample text file). Recall search works by words here, not by meaning.
 
 ## 🧩 How it is built
 
@@ -57,7 +70,8 @@ Open http://127.0.0.1:5050 and paste your key.
 | `almacen.py` | Chats, files and memory on your disk |
 | `modelos.py` | Models, prices and pairs |
 | `chat.html`, `static/` | The page |
-| `pruebas.py` | Tests with the real SDKs and simulated servers |
+| `demo.py` | Demo mode: sample answers and a local engine |
+| `pruebas.py`, `test_limites.py`, `test_demo.py` | Tests with the real SDKs and simulated servers, spending limits, and a demo that never uses the network |
 | `comprobar_buscador.py` | Measures with your own key whether the search is right (under 0.05 $ per provider) |
 
 ## 🛡️ Privacy and security
@@ -109,7 +123,11 @@ Created by [NEOWORLD-maker](https://github.com/NEOWORLD-maker). Released under t
 - 📎 **Archivos e internet:** lee imágenes, PDF, TXT, MD y CSV; crea Word, Excel, PowerPoint y PDF; busca en internet con fuentes.
 - 🧬 **Fusionar chats:** junta dos conversaciones en una nueva.
 
-**Cómo usarlo:** en Windows, doble clic en `NeoChat.bat` (instala sus librerías en `.venv`, dentro del proyecto). En otros sistemas, `pip install -r requirements.txt` y `python server.py`. Abre http://127.0.0.1:5050 y pega tu API key de Anthropic, de OpenAI o las dos. Para verlo sin key y sin gastar: `python pruebas.py --demo`.
+**Cómo usarlo:** en Windows, doble clic en `NeoChat.bat` (instala sus librerías en `.venv`, dentro del proyecto). En otros sistemas, `pip install -r requirements.txt` y `python server.py`. Abre http://127.0.0.1:5050 y pega tu API key de Anthropic, de OpenAI o las dos.
+
+**Modo demo, sin claves y sin gasto:** en Windows, doble clic en `NeoChat-demo.bat`. En otros sistemas, `python demo.py` y abre http://127.0.0.1:5051. No hay ninguna IA detrás: son respuestas de ejemplo escritas a mano, cada una con su etiqueta, y el gasto es simulado. No se envía nada a Anthropic ni a OpenAI, no lee tus claves y no toca tus chats: usa una carpeta temporal que se borra al cerrar con Ctrl+C. La página de inicio trae cuatro ejemplos preparados.
+
+![Inicio de NeoChat en modo demo, con cuatro ejemplos para probar](capturas/demo-inicio.png)
 
 **Privacidad:** los chats, la memoria y los archivos se guardan solo en tu ordenador, sin cifrar. Lo que escribes se envía al proveedor que responde; en el chat doble, o si cambias de modelo, **los dos ven la conversación**.
 
