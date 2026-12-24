@@ -28,6 +28,13 @@ PATTERNS=(
   '[A-Za-z]:[\\/]+Users[\\/]+[A-Za-z0-9._-]+'  # Rutas personales de Windows
   '/(Users|home)/[A-Za-z0-9._-]+/'            # Rutas personales de Mac/Linux
   '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'  # Correos electrónicos
+  # Teléfonos españoles: 9 cifras seguidas o en grupos 3-3-3, 3-2-2-2 y 2-3-2-2.
+  # El final opcional abarca el correo sin respuesta de GitHub, que empieza por un número.
+  '\b(0034[ .-]?)?([6-9][0-9]{8}|[6-9][0-9]{2}[ .-][0-9]{3}[ .-][0-9]{3}|[6-9][0-9]{2}([ .-][0-9]{2}){3}|[89][0-9][ .-][0-9]{3}([ .-][0-9]{2}){2})\b([+][A-Za-z0-9-]+@users\.noreply\.github\.com)?'
+  '[+][1-9]([ .()-]{0,2}[0-9]){8,14}\b'   # Teléfonos con prefijo internacional
+  '\b([0-9]{8}|[0-9]{2}\.[0-9]{3}\.[0-9]{3})([ -]?[A-HJ-NP-TV-Z]|-?[g-hj-np-tv-z])\b'   # DNI
+  '\b[XYZxyz][ -]?[0-9]{7}[ -]?[A-Za-z]\b'      # NIE
+  '\b([A-Z]{2}|es)[0-9]{2}([ -]?[A-Z0-9]{4}){3,7}([ -]?[A-Z0-9]{1,3})?\b'   # IBAN
 )
 
 # Valores que no son sensibles y se permiten. Se comparan con CADA coincidencia
@@ -42,6 +49,9 @@ ALLOW=(
   '[^@]+@users\.noreply\.github\.com'
   '[^@]+@([A-Za-z0-9-]+\.)*example\.(com|org)'         # Dominios de ejemplo
   '[^@]+@v[0-9]+(\.[0-9]+)+([.-][A-Za-z0-9.-]+)?'      # Versiones: paquete@v1.2.3-beta.rc
+  '[+]20[0-9]{2}-[0-9]{2}-[0-9]{2}.*'                  # Fecha en una línea añadida de un diff
+  '9{9}'                                               # Número de relleno
+  '[6-9][0-9]{2}([ .]000){2}'                          # Cifras redondas en millones
   "[^:=]*[:=][[:space:]]*[\"']?${MARCADOR}${CIERRE}"   # Marcadores en lugar de la clave
 )
 # Une la lista en una sola expresión; «^número:» es el prefijo que añade grep -n.

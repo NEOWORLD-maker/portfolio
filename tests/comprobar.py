@@ -15,6 +15,7 @@ grupos = [
     ("proyectos/neochat", [py, "-m", "unittest", "test_demo", "test_limites"]),
     (".", ["node", "tests/navegador.cjs"]),
     (".", ["node", "proyectos/neoretail/pruebas.cjs"]),
+    (".", ["node", "proyectos/neoenterprise/pruebas.cjs"]),
 ]
 fallos = []
 for carpeta, orden in grupos:

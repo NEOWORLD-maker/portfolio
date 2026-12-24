@@ -15,7 +15,7 @@ El catálogo comprueba nombres y enlaces. La prueba de automatizaciones busca co
 
 ## En cada PR
 
-GitHub ejecuta en cada PR las pruebas del catálogo, las herramientas, NeoChat, NeoEnterprise y las páginas web ([workflow](../.github/workflows/pruebas.yml)). Las de NeoEnterprise Claude Edition aún no están en ese workflow: pásalas en local.
+GitHub ejecuta en cada PR las pruebas del catálogo, las herramientas, NeoChat, NeoEnterprise, NeoEnterprise Claude Edition y las páginas web ([workflow](../.github/workflows/pruebas.yml)).
 
 ## Suite completa
 

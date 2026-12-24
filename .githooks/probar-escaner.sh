@@ -55,6 +55,11 @@ SENSIBLES=(
   "C:""\\Users\\persona"
   "/ho""me/persona/"
   "$CORREO"
+  "612 34""5 678"
+  "+44 20 79""46 0958"
+  "123456""78Z"
+  "X12345""67L"
+  "ES91 2100"" 0418 4502 0005 1332"
 )
 
 for s in "${SENSIBLES[@]}"; do
@@ -78,6 +83,29 @@ probar 1 "dominio que empieza por v y número"  "persona${A}v2.test"
 probar 1 "segunda clave tras un marcador"      "UNA_""KEY=$MARCA OTRA_""KEY=$X"
 probar 1 "segunda contraseña tras un marcador" "api_""key=\"$MARCA\", pass""word=\"$X\""
 probar 1 "línea con fin de Windows"            "$LOCAL $CORREO"$'\r'
+
+# Otras formas de escribir teléfonos, DNI, NIE e IBAN.
+for t in "6123""45678" "712-34""5-678" "612.34""5.678" "612 34"" 56 78" "91 234"" 56 78" "91234""5678" \
+         "+34 612"" 34 56 78" "+34612""345678" "0034 612"" 345 678" "0034612""345678" "(+34) 612"" 345 678" "+1 (202)"" 555-0143"; do
+  probar 1 "teléfono en formato ${#t}: ${t//[0-9]/0}" "Llama al $t."
+done
+for t in "12.345"".678-Z" "123456""78-z" "123456""78z" "123456""78 Z" "Y-12345""67-X"; do
+  probar 1 "documento con formato ${t//[0-9]/0}" "Documento: $t, vigente"
+done
+for t in "ES912100""0418450200051332" "es912100""0418450200051332" "DE89 3704"" 0044 0532 0130 00" "FR14 2004"" 1010 0505 0001 3M02 606"; do
+  probar 1 "IBAN con formato ${t//[0-9]/0}" "Cuenta: $t"
+done
+
+# Números corrientes que no son datos personales.
+probar 0 "fechas y horas"         "9 2026-12-24T11:30:00Z, 24/12/2026 y 20261224"
+probar 0 "importes"               "6.123.456,78 € y 28.000 €, 800.000"".000 € o 1.612.345 €"
+probar 0 "identificadores largos" "ejecución 612345""678901, comentario 1612345""678"
+probar 0 "hash"                   "11d5960a326750d5838078e36cf38b85af677262 y 12345""678a"
+probar 0 "correo de GitHub"       "61234""5678+persona${A}users.noreply.github.com"
+probar 1 "correo ajeno con número" "61234""5678+persona${A}empresa.test"
+probar 0 "número de relleno"      "Prueba con 0, -5 y 99999""9999"
+probar 0 "diff"                   "@@ -612,34 +678,90 @@"
+probar 0 "fecha en un diff"       "+2026-12-24 11:30:00"
 
 # Lo que ya se permitía y debe seguir pasando.
 probar 0 "este equipo"            "http://$LOCAL:8000 y 0.0.0"".0"
