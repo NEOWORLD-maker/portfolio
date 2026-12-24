@@ -175,7 +175,7 @@ No eres abogado ni asesor fiscal: señala obligaciones y riesgos, cuantifica su 
 
 ## 11. Puntuación de viabilidad
 
-Puntúa de 0 a 5 cada dimensión, multiplica por su peso y suma (máximo 100):
+Puntúa de 0 a 5 cada dimensión, divide entre 5, multiplica por su peso y suma (máximo 100):
 
 | Dimensión | Peso |
 |---|---|
