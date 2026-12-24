@@ -17,7 +17,7 @@ Ten business skills for Claude, translated from the [Spanish collection of 38](.
 | **8** | [`conversion-optimization`](conversion-optimization/SKILL.md) | A 7-layer page audit, prioritized fixes and A/B tests with sample sizes. | [`optimizacion-de-conversion`](../skills/marketing/optimizacion-de-conversion/SKILL.md) |
 | **8** | [`project-pre-mortem`](project-pre-mortem/SKILL.md) | The five likeliest ways a project fails, with early warning signs and thresholds. | [`pre-mortem`](../skills/pensamiento-y-decision/pre-mortem/SKILL.md) |
 
-**About the scores.** They are the author's own usefulness ratings for the Spanish originals, from 1 to 10. They are not benchmark results: the improvement over Claude without the skill has not been measured yet. Three skills score 9. Thirteen score 8, and these seven were chosen among them to cover finance, strategy, sales, marketing and risk.
+**About the scores.** They are the author's own usefulness ratings for the Spanish originals, from 1 to 10. They are not benchmark results. The Spanish originals of four of these skills have been [measured](../skills/evaluacion-resultados.md): only `business-viability-analyst` met a minimum criterion that Claude missed without the skill, and answers with a skill took longer. The English versions have not been measured. Three skills score 9. Thirteen score 8, and these seven were chosen among them to cover finance, strategy, sales, marketing and risk.
 
 ## Try one
 
@@ -36,7 +36,7 @@ Install a skill, then ask in plain language. All figures here are fictional.
 
 ## Good to know
 
-- Five skills recommend a [browser calculator](../herramientas/) from this repository. The calculators work offline and open in Spanish. The skills work without them.
+- Five skills recommend a [browser calculator](../herramientas/) from this repository. The calculators work offline, and the links in the skills open them in English. The skills work without them.
 - `business-viability-analyst` contains Spanish and EU rules, amounts and benchmarks dated up to December 2026. It tells Claude to check them in official sources before using them. It is not legal or tax advice.
 - References to skills that exist only in Spanish were removed or replaced, so this set works on its own. If a translation and its original differ, the Spanish version is the reference.
 

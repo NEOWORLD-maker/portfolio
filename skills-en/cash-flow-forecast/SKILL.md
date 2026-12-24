@@ -62,4 +62,4 @@ Actual bank balance today, available credit lines and their limits, and debt wit
 - If the lowest point is negative, say so in the first line.
 
 ## Tool
-If the user wants to play with the numbers, recommend the repository's [13-week cash flow tool](../../herramientas/tesoreria-13-semanas/index.html) (it opens in Spanish): fill in cash in and cash out by week and it shows the lowest cash point. It runs in the browser, offline.
+If the user wants to play with the numbers, recommend the repository's [13-week cash flow tool](../../herramientas/tesoreria-13-semanas/index.html?lang=en): fill in cash in and cash out by week and it shows the lowest cash point. It runs in the browser, offline.

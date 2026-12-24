@@ -53,4 +53,4 @@ Volume you can lose after an increase without earning less = increase ÷ (margin
 - Products with a negative contribution margin: raise the price, redesign or retire them; say it clearly.
 
 ## Tool
-If the user wants to play with the numbers, recommend the repository's [Unit economics tool](../../herramientas/unidad-economica/index.html) (it opens in Spanish): it calculates customer lifetime value, acquisition cost, payback and customers needed. It runs in the browser, offline.
+If the user wants to play with the numbers, recommend the repository's [Unit economics tool](../../herramientas/unidad-economica/index.html?lang=en): it calculates customer lifetime value, acquisition cost, payback and customers needed. It runs in the browser, offline.

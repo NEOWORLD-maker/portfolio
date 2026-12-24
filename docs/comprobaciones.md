@@ -13,9 +13,19 @@ python -m unittest -v test_presupuesto test_documentos
 
 El catálogo comprueba nombres y enlaces. La prueba de automatizaciones busca conexiones, claves y datos reales en las plantillas de Make y calcula sus fórmulas con datos ficticios, sin conectarse a Make. Node ejecuta las funciones de los seis HTML y simula los controles de validación. Python usa clientes simulados y documentos de prueba. Estas comprobaciones no miden la calidad de las respuestas de un proveedor real.
 
+## En cada PR
+
+GitHub ejecuta en cada PR las pruebas del catálogo, las herramientas, NeoChat, NeoEnterprise y las páginas web ([workflow](../.github/workflows/pruebas.yml)). Las de NeoEnterprise Claude Edition aún no están en ese workflow: pásalas en local.
+
 ## Suite completa
 
-Desde la raíz, ejecuta `python tests/comprobar.py` con las dependencias de NeoChat instaladas en un entorno virtual y Playwright para Node con Chromium. Para instalar el navegador de pruebas sin modificar el manifiesto del proyecto, usa `npm install --no-save --package-lock=false playwright` y `npx playwright install chromium`. También puedes definir CHROME_BIN con la ruta del ejecutable de Chrome.
+Desde la raíz, ejecuta `python tests/comprobar.py` con Node.js 22+, Playwright para Node con Chromium y las dependencias de los tres asistentes en un entorno virtual:
+
+```sh
+pip install -r proyectos/neochat/requirements.txt -r proyectos/neoenterprise/requirements.txt -r proyectos/neoenterprise-claude/requirements.txt
+```
+
+Incluye las pruebas de los modos demo de NeoChat y NeoEnterprise, las de NeoEnterprise Claude Edition y las de NeoRetail, sin claves ni gasto. Para instalar el navegador de pruebas sin modificar el manifiesto del proyecto, usa `npm install --no-save --package-lock=false playwright` y `npx playwright install chromium`. También puedes definir CHROME_BIN con la ruta del ejecutable de Chrome.
 
 El navegador usa ejemplos locales, bloquea solicitudes HTTP y comprueba la importación, la recuperación, los céntimos del CSV y los componentes de escenarios y costes de forma aislada. Para probarlos en la app abre «Comparar escenarios» en NeoEnterprise o el tope de gasto de NeoChat. Los costes de respuestas visibles no incluyen necesariamente las tareas auxiliares.
 

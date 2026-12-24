@@ -58,4 +58,4 @@ Score each change with **PIE**: Potential (how much it can improve), Importance 
 - Don't promise improvement percentages: give ranges and say that data will confirm them.
 
 ## Tool
-If the user wants to play with the numbers, recommend the repository's [A/B test calculator](../../herramientas/test-ab/index.html) (it opens in Spanish): it calculates the sample and duration of the test and whether there is a winner. It runs in the browser, offline.
+If the user wants to play with the numbers, recommend the repository's [A/B test calculator](../../herramientas/test-ab/index.html?lang=en): it calculates the sample and duration of the test and whether there is a winner. It runs in the browser, offline.

@@ -47,4 +47,4 @@ Ask for or infer: who decides, what exactly is being requested (amount, timeline
 - Before it is sent, suggest stress-testing the recommendation with its strongest objections and thinking through its second-order effects.
 
 ## Tool
-If the user wants to play with the numbers, recommend the repository's [Decision matrix](../../herramientas/matriz-de-decision/index.html) (it opens in Spanish): it compares options against weighted criteria and checks whether the decision is robust. It runs in the browser, offline.
+If the user wants to play with the numbers, recommend the repository's [Decision matrix](../../herramientas/matriz-de-decision/index.html?lang=en): it compares options against weighted criteria and checks whether the decision is robust. It runs in the browser, offline.

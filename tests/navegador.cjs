@@ -17,7 +17,6 @@ async function run(){
   assert.match(await page.innerText('#kpi'),/84[. ]?000/);
   assert.match(await page.innerText('#accion'),/Sur/);
   assert.equal(await page.locator('tbody tr:first-child td:last-child').innerText(),'-1.500 €');
-  if(process.env.CAPTURA)await page.screenshot({path:'assets/neoretail.png'});
   await page.click('#editar');
   const head=(await page.inputValue('#datos')).split('\n')[0];
   await page.fill('#datos',head+'\nLocal;12,50;0;0;0;0;5;15');

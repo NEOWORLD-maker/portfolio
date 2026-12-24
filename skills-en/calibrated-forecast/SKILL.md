@@ -58,4 +58,4 @@ What you would do if the real value lands at the low end, and what if it lands a
 Feeds `decision-memo`, `business-viability-analyst` and `project-pre-mortem` with honest estimates.
 
 ## Tool
-If the user wants to play with the numbers, recommend the repository's [Scenario simulator](../../herramientas/simulador-de-escenarios/index.html) (it opens in Spanish): it turns assumptions into ranges and gives the probability of making money and which assumption matters most. It runs in the browser, offline.
+If the user wants to play with the numbers, recommend the repository's [Scenario simulator](../../herramientas/simulador-de-escenarios/index.html?lang=en): it turns assumptions into ranges and gives the probability of making money and which assumption matters most. It runs in the browser, offline.
