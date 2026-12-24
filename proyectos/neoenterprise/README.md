@@ -16,6 +16,27 @@ NeoEnterprise is a web app that turns Claude **or GPT** into a startup consultan
 
 ---
 
+## 🎬 Try the demo (no keys, no cost)
+
+```bash
+pip install -r requirements.txt
+python demo.py                # open http://127.0.0.1:5001
+```
+
+On Windows, double-click `NeoEnterprise-demo.bat`. The interface is in Spanish.
+
+The demo runs the real interface with **prepared answers about Brotes Nimbo, a fictional company**. There is no AI behind it and every figure is invented. You can download a sample business plan (Word) and a financial model (Excel with live formulas), try the *Allow / Deny* prompt and merge two chats.
+
+![Demo start screen with the fictional company Brotes Nimbo](capturas/inicio.png)
+
+| Business plan in Word | Permission prompt |
+|---|---|
+| ![Sample business plan for a fictional company, with three scenarios](capturas/plan-de-empresa.png) | ![Allow or deny prompt before creating the Excel file](capturas/permiso.png) |
+
+- **Isolated:** it never reads your `.env`, keys, memory or chats. It works in a temporary folder that is deleted when you stop it with Ctrl+C.
+- **No API calls:** the Anthropic and OpenAI clients are replaced by simulated ones, and the demo process blocks any connection outside your computer. As in the real app, your browser downloads two display libraries from a public CDN.
+- **Limits:** other questions get a notice instead of an answer, and uploads are disabled.
+
 ## ✨ Features
 
 | Feature | How it works |
@@ -60,8 +81,11 @@ flowchart LR
 | `setup.py` | Optional: create the agents from the terminal instead of the web |
 | `update_agents.py` | Applies changes made in `agents.py` to your existing agents (the server also does it on start) |
 | `comprobar_gpt.py` | Real end-to-end check of the GPT tab with your key (a few cents, asks first) |
+| `demo.py` | Demo mode: the same server with simulated engines, no keys and no network |
+| `demo_ejemplo.py` | Demo content: the fictional company, its figures, answers, Word and Excel |
+| `test_demo.py` | Demo tests: `python -m unittest -v test_demo` |
 | `make_icon.py` | Generates the app icon |
-| `NeoEnterprise.bat` | One-click launcher for Windows |
+| `NeoEnterprise.bat` / `NeoEnterprise-demo.bat` | One-click launchers for Windows (app / demo) |
 
 ## 🚀 Run it
 
@@ -106,6 +130,8 @@ Created by [NEOWORLD-maker](https://github.com/NEOWORLD-maker). Released under t
 ## 🇪🇸 Español
 
 **NeoEnterprise** es una aplicación web que convierte a Claude **o a GPT** en un consultor de startups: valida ideas de negocio, investiga mercados, busca financiación pública y **genera documentos reales** (planes de empresa en Word, modelos financieros en Excel, presentaciones para inversores en PowerPoint e informes en PDF).
+
+**🎬 Pruébalo sin claves ni gasto:** `pip install -r requirements.txt` y `python demo.py`, o doble clic en `NeoEnterprise-demo.bat` en Windows. Abre `http://127.0.0.1:5001` y pulsa las preguntas de ejemplo ([capturas](#-try-the-demo-no-keys-no-cost)). Verás la web real con respuestas preparadas sobre **Brotes Nimbo, una empresa ficticia**: no hay IA detrás y todas las cifras son inventadas. Puedes descargar un plan de empresa en Word y un modelo financiero en Excel con fórmulas, probar los botones *Permitir / Denegar* y fusionar dos chats. La demo no lee tu `.env`, tus claves ni tus conversaciones, y su proceso bloquea cualquier conexión fuera de tu ordenador. Como en la app normal, el navegador descarga dos librerías de presentación de un CDN público.
 
 **Lo más destacado:**
 - 🔀 **Dos chats en pestañas, Claude y GPT:** cada uno con sus conversaciones y sus archivos. Puedes usar una key o las dos.

@@ -79,7 +79,8 @@ _pending_confirm: dict[str, set] = {}
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024  # 32 MB por subida
 
-_state = {"sync_notice": None, "claude": None, "gpt": None, "ids": agents.load_ids()}
+_state = {"sync_notice": None, "claude": None, "gpt": None, "ids": agents.load_ids(),
+          "demo": None}   # solo lo rellena demo.py
 _setup_lock = threading.Lock()
 
 
@@ -197,6 +198,7 @@ def _api_error(exc: Exception):
 @app.route("/status")
 def status():
     return {
+        "demo": _state["demo"],
         "has_key": claude_client() is not None,
         "sync_notice": _state["sync_notice"],
         "provisioned": _state["ids"] is not None,

@@ -508,6 +508,13 @@
     .setup-card button:disabled { opacity: .6; cursor: wait; }
     .setup-error { color: #fc8181; font-size: 13px; margin-top: 10px; min-height: 18px; }
     .setup-note { color: var(--c-text-muted); font-size: 12px; margin-top: 14px; line-height: 1.5; }
+    /* ── Modo demo (python demo.py) ───────────────────────── */
+    .demo-banner { padding: 8px 20px; background: var(--c-amber); color: #1a1205; font-size: 13px; line-height: 1.4; }
+    .demo-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .demo-ideas button { padding: 6px 12px; border-radius: 14px; border: 1px solid var(--c-amber); cursor: pointer;
+                         background: transparent; color: var(--c-text); font-size: 12px; }
+    .demo-ideas button:hover, .demo-ideas button:focus-visible { background: rgba(245,158,11,0.15); }
+    .demo-banner[hidden], .demo-ideas[hidden] { display: none; }
     .setup-card select {
       width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px;
       background: var(--c-deepest); border: 1px solid var(--c-border-md); color: var(--c-text); font-size: 13px;
@@ -559,7 +566,7 @@
       <button type="submit" id="mergeGo">Fusionar</button>
       <button type="button" class="setup-skip" id="mergeCancel">Cancelar</button>
       <div class="setup-error" id="mergeError"></div>
-      <div class="setup-note">Se usa el modelo potente y cuesta como un mensaje largo: lee las dos conversaciones enteras (o el principio y el final si son muy largas). Los archivos generados no se copian; se citan por su nombre.</div>
+      <div class="setup-note" id="mergeNote">Se usa el modelo potente y cuesta como un mensaje largo: lee las dos conversaciones enteras (o el principio y el final si son muy largas). Los archivos generados no se copian; se citan por su nombre.</div>
     </form>
   </div>
 
@@ -591,6 +598,8 @@
     <!-- Chat column -->
     <div class="chat-column">
 
+      <div class="demo-banner" id="demoBanner" role="note" hidden><strong>MODO DEMO</strong> · Empresa ficticia y respuestas preparadas. Sin IA, sin claves y sin coste.</div>
+
       <!-- Chat header -->
       <div class="chat-header">
         <div class="chat-title" id="chatTitle">Nueva conversación</div>
@@ -618,6 +627,7 @@
 
       <!-- Input bar -->
       <div class="input-bar">
+        <div class="demo-ideas" id="demoIdeas" hidden></div>
         <div class="attachments" id="attachments"></div>
         <div class="input-row">
           <button class="attach-btn" id="attachBtn" title="Adjuntar archivo" disabled>📎</button>
@@ -1578,11 +1588,30 @@ Devuelve ÚNICAMENTE el JSON. Sin texto antes ni después. Sin bloques de códig
     await streamMessage('', false, [], `🔀 Fusionar «${ta}» + «${tb}»`, {merge: [a, b]});
   }
 
+  // ── Modo demo: aviso fijo y preguntas de ejemplo ───────
+  function setupDemo(demo) {
+    if (!demo) return;
+    document.title = 'NeoEnterprise — Modo demo';
+    document.getElementById('demoBanner').hidden = false;
+    document.getElementById('mergeNote').textContent = 'En el modo demo la fusión es una respuesta preparada, sea cual sea la pareja que elijas. No cuesta nada.';
+    attachBtn.style.display = 'none';
+    const row = document.getElementById('demoIdeas');
+    for (const s of demo.sugerencias) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = s.titulo;
+      b.onclick = () => { if (busy) return; inputEl.value = s.mensaje; sendMessage(); };
+      row.appendChild(b);
+    }
+    row.hidden = false;
+  }
+
   // ── Init ───────────────────────────────────────────────
   (async function init() {
     setStatus('', 'Cargando…');
     try {
       await refreshStatus();
+      setupDemo(appStatus.demo);
       if (!engineReady('claude') && !engineReady('gpt')) await showSetup('both');
       const memRes = await fetch('/memoria');
       memoria = await memRes.json();
