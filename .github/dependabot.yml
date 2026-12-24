@@ -18,3 +18,9 @@ updates:
     directory: "/proyectos/neochat"
     schedule:
       interval: "weekly"
+
+  # Lo mismo para flask y anthropic de NeoEnterprise Claude Edition.
+  - package-ecosystem: "pip"
+    directory: "/proyectos/neoenterprise-claude"
+    schedule:
+      interval: "weekly"

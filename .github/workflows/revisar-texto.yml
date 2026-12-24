@@ -30,7 +30,7 @@ jobs:
       # Siempre el escáner de la rama principal: una PR no puede debilitarlo
       # para su propia revisión.
       - name: Descargar el escáner de main
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: .githooks

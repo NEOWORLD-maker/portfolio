@@ -34,7 +34,7 @@ The demo runs the real interface with **prepared answers about Brotes Nimbo, a f
 | ![Sample business plan for a fictional company, with three scenarios](capturas/plan-de-empresa.png) | ![Allow or deny prompt before creating the Excel file](capturas/permiso.png) |
 
 - **Isolated:** it never reads your `.env`, keys, memory or chats. It works in a temporary folder that is deleted when you stop it with Ctrl+C.
-- **No API calls:** the Anthropic and OpenAI clients are replaced by simulated ones, and the demo process blocks any connection outside your computer. As in the real app, your browser downloads two display libraries from a public CDN.
+- **No API calls:** the Anthropic and OpenAI clients are replaced by simulated ones, and the demo process blocks any connection outside your computer. As in the real app, your browser downloads two display libraries from a public CDN. Without them, answers appear as plain text.
 - **Limits:** other questions get a notice instead of an answer, and uploads are disabled.
 
 ## ✨ Features
@@ -84,6 +84,7 @@ flowchart LR
 | `demo.py` | Demo mode: the same server with simulated engines, no keys and no network |
 | `demo_ejemplo.py` | Demo content: the fictional company, its figures, answers, Word and Excel |
 | `test_demo.py` | Demo tests: `python -m unittest -v test_demo` |
+| `pruebas.cjs` | Browser tests for phone layout and missing libraries: `node proyectos/neoenterprise/pruebas.cjs` from the repository root |
 | `make_icon.py` | Generates the app icon |
 | `NeoEnterprise.bat` / `NeoEnterprise-demo.bat` | One-click launchers for Windows (app / demo) |
 
