@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- Copyright (c) 2026 NEOWORLD-maker. MIT License. https://github.com/NEOWORLD-maker/portfolio -->
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Matriz de decisión · NEOSKILLS</title><meta name="description" content="Compara opciones con criterios ponderados y mínimos, y comprueba si la ganadora aguanta cambios en los pesos.">
-<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+<title data-en="Decision matrix · NEOSKILLS">Matriz de decisión · NEOSKILLS</title><meta name="description" content="Compara opciones con criterios ponderados y mínimos, y comprueba si la ganadora aguanta cambios en los pesos.">
+<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--control:light-dark(#7b847f,#748079);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 var(--cuerpo);font-variant-numeric:tabular-nums}
 header.cab{border-bottom:1px solid var(--borde);background:var(--sup)}
@@ -51,35 +51,62 @@ svg text{fill:var(--suave);font:11px var(--cuerpo)}
 footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
 @media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
 .aviso-miles{display:block;white-space:normal;min-width:9em;font-weight:600}
-input[aria-invalid="true"]{outline:2px solid var(--error,#b42318)}
+input[aria-invalid="true"]{border-color:var(--error);box-shadow:inset 0 0 0 1px var(--error)}
 .datos-invalidos :is(#res,#graf,#ranking,#plan,#eval,#sens){display:none!important}
 .datos-invalidos #tabla td strong,.datos-invalidos #tabla td:nth-last-child(2):not(:has(input,select)){visibility:hidden}
 #error-numero{color:var(--error,#b42318);font-weight:bold}
+.tabla-scroll{position:relative}
+.solo-lector{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.saltar{position:absolute;left:8px;top:-60px;z-index:5;background:var(--sup);color:var(--acento);border:2px solid var(--acento);border-radius:var(--r);padding:8px 14px}
+.saltar:focus{top:8px}
+input,select,textarea,button{border-color:var(--control)}
+a{color:var(--acento)}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+main:focus{outline:none}
+button.min{min-height:28px;min-width:28px}
+fieldset{min-width:0}
+@media(max-width:640px){
+h1{font-size:24px}
+.cab .in{padding:14px 16px 12px}
+main{padding:12px;gap:16px}
+.panel{padding:14px}
+input,select,textarea{font-size:16px}
+button,button.min{min-height:44px;min-width:44px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+.kpi b{font-size:21px;overflow-wrap:anywhere}
+.fija th:first-child,.fija td:first-child{position:sticky;left:0;z-index:1;background:var(--sup)}
+.fija{scroll-padding-left:140px}
+.fija :is(th,td):first-child:not([colspan]){min-width:132px;max-width:132px;white-space:normal}
+.fija td:first-child input{min-width:0!important}
+footer{padding:0 16px 24px}
+}
 </style></head><body>
-<header class="cab"><div class="in"><div><small><a href="../index.html">Herramientas NEOSKILLS</a></small><h1>Matriz de decisión</h1><p>Compara opciones con criterios ponderados y mínimos, y comprueba si la ganadora aguanta cambios en los pesos.</p></div>
-<div class="acciones" id="acciones-cab"></div></div></header>
-<main>
-<p class="nota">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
-<p id="error-numero" role="alert" hidden>Corrige las cifras marcadas para ver o exportar los resultados.</p>
-<section class="panel"><h2>Opciones y criterios</h2>
-<p class="nota">Pon cada criterio con su peso (1 a 10) y puntúa cada opción del 1 (muy mal) al 5 (muy bien). Si un criterio es imprescindible, indica la nota mínima: la opción que no llegue queda descartada.</p>
-<div class="tabla-scroll"><table id="tabla"></table></div>
-<div class="acciones" style="margin-top:12px"><button class="min" id="mas-c">+ Criterio</button><button class="min" id="mas-o">+ Opción</button><button class="min" id="ej">Cargar ejemplo</button><button class="min" id="vaciar">Vaciar</button><button class="min" id="csv">Descargar CSV</button><button class="min" id="copiar">Copiar resultado</button></div>
+<a class="saltar" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
+<header class="cab"><div class="in"><div><small><a href="../index.html" data-en="NEOSKILLS tools">Herramientas NEOSKILLS</a></small><h1 data-en="Decision matrix">Matriz de decisión</h1><p data-en="Compare options with weighted criteria and minimums, and check whether the winner holds up when the weights change.">Compara opciones con criterios ponderados y mínimos, y comprueba si la ganadora aguanta cambios en los pesos.</p></div>
+<div class="acciones" id="acciones-cab"><button id="idioma" lang="en">English</button></div></div></header>
+<main id="contenido" tabindex="-1">
+<p class="nota" data-en="English number format. 1,500 means 1500 and 1.500 means 1.5. Use a point for decimals. 1.500,00 is also accepted.">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
+<p id="error-numero" role="alert" hidden data-en="Fix the highlighted numbers to see or export the results.">Corrige las cifras marcadas para ver o exportar los resultados.</p>
+<section class="panel"><h2 data-en="Options and criteria">Opciones y criterios</h2>
+<p class="nota" data-en="Give each criterion a weight (1 to 10) and score each option from 1 (very poor) to 5 (very good). If a criterion is essential, set a minimum score: any option below it is ruled out.">Pon cada criterio con su peso (1 a 10) y puntúa cada opción del 1 (muy mal) al 5 (muy bien). Si un criterio es imprescindible, indica la nota mínima: la opción que no llegue queda descartada.</p>
+<div class="tabla-scroll fija"><table id="tabla" aria-label="Opciones y criterios" data-en-aria="Options and criteria"></table></div>
+<div class="acciones" style="margin-top:12px"><button class="min" id="mas-c" data-en="+ Criterion">+ Criterio</button><button class="min" id="mas-o" data-en="+ Option">+ Opción</button><button class="min" id="ej" data-en="Load example">Cargar ejemplo</button><button class="min" id="vaciar" data-en="Clear">Vaciar</button><button class="min" id="csv" data-en="Download CSV">Descargar CSV</button><button class="min" id="copiar" data-en="Copy result">Copiar resultado</button></div>
 </section>
 <div class="rej dos">
-<section class="panel" aria-live="polite"><h2>Resultado</h2><div id="res"></div></section>
-<section class="panel"><h2>¿Es una decisión robusta?</h2><div id="sens"></div></section>
-</div></main>
+<section class="panel"><h2 data-en="Result">Resultado</h2><div id="res"></div></section>
+<section class="panel"><h2 data-en="Is it a robust decision?">¿Es una decisión robusta?</h2><div id="sens"></div></section>
+</div><p id="anuncio" class="solo-lector" role="status"></p></main>
 
-<footer>Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
+<footer data-en="Works offline and sends no data anywhere: what you type is stored only in this browser. Made by NEOWORLD-maker.">Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
 <script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d})+' %':'—';
-// Formato español por defecto. Un punto entre grupos de tres indica miles.
+const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d})+L(' %','%'):'—';
+// Formato español por defecto. Un punto entre grupos de tres indica miles. En inglés, punto y coma se leen al revés.
 function num(value){
   if(typeof value==='number') return Number.isFinite(value)?value:NaN;
-  let s=String(value??'').trim().replace(/\s*[€%]$/,'').trim();
+  let s=String(value??'').trim().replace(/^€\s*/,'').replace(/\s*[€%]$/,'').trim();
+  if(typeof idioma!=='undefined'&&idioma==='en') s=s.replace(/[.,]/g,c=>c==='.'?',':'.');
   if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/.test(s)){
     s=s.replace(/[ \u00a0\u202f]/g,'');
   }
@@ -97,42 +124,133 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function descargar(nombre,texto,tipo='text/csv;charset=utf-8'){const b=new Blob(['\ufeff'+texto],{type:tipo}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
-const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
-async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado';setTimeout(()=>btn.textContent=o,1500)}}catch(e){prompt('Copia el texto:',t)}}
+const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\r\n]/.test(s)||s.includes(L(";",","))?'"'+s.replace(/"/g,'""')+'"':s}).join(L(';',','))).join('\n');
+async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent=$('#anuncio').textContent=L('Copiado','Copied');setTimeout(()=>btn.textContent=btn.dataset.en?L(btn.dataset.es,btn.dataset.en):o,1500)}}catch(e){prompt(L('Copia el texto:','Copy the text:'),t)}}
+
+// Idioma: español por defecto. Manda ?lang=es|en y, si no está, lo último que se eligió.
+let idioma=(l=>l==='es'||l==='en'?l:cargar('neoskills-idioma')==='en'?'en':'es')(new URLSearchParams(location.search).get('lang'));
+const L=(es,en)=>idioma==='en'?en:es,LOC=()=>L('es-ES','en-GB');
+// Traduce el texto fijo: el español está en el HTML y el inglés en data-en y data-en-aria.
+function traducirFijo(){
+  document.documentElement.lang=idioma;
+  for(const e of $$('[data-en]')){e.dataset.es??=e.textContent;e.textContent=L(e.dataset.es,e.dataset.en)}
+  for(const e of $$('[data-en-aria]')){e.dataset.esAria??=e.getAttribute('aria-label');e.setAttribute('aria-label',L(e.dataset.esAria,e.dataset.enAria))}
+  for(const a of $$('a[href*="index.html"]'))a.setAttribute('href',a.getAttribute('href').split('?')[0]+'?lang='+idioma);
+  const b=$('#idioma');b.textContent=L('English','Español');b.lang=L('en','es');
+}
+function elegirIdioma(){
+  idioma=L('en','es');
+  guardar('neoskills-idioma',idioma);
+  try{const u=new URL(location.href);u.searchParams.set('lang',idioma);history.replaceState(null,'',u)}catch(e){}
+  traducirFijo();
+}
+traducirFijo();
+const NOMBRES=[['Proveedor A','Supplier A'],['Proveedor B','Supplier B'],['Proveedor C','Supplier C'],['Coste total a 3 años','Total cost over 3 years'],['Calidad y fiabilidad','Quality and reliability'],['Plazo de entrega','Delivery time'],['Soporte y servicio','Support and service'],['Riesgo financiero del proveedor','Supplier financial risk'],['Nuevo criterio','New criterion'],['Criterio 1','Criterion 1'],...[1,2,3,4,5,6,7,8,9].map(i=>['Opción '+i,'Option '+i])];
+const pasarEstado=(o,n,t)=>({...o,ops:o.ops.map(t),cri:o.cri.map(c=>({...c,n:t(c.n),p:n(c.p),m:n(c.m),s:c.s.map(n)}))});
+// Pasa una cifra escrita en un idioma a la notación del otro sin cambiar su valor (1.500 en español es 1500 en inglés).
+function pasar(s,de,a){
+  if(de===a||typeof s!=='string'||!/[.,]/.test(s))return s;
+  const v=num(de===idioma?s:s.replace(/[.,]/g,c=>c==='.'?',':'.'));
+  return Number.isFinite(v)?v.toLocaleString(a==='en'?'en-US':'es-ES',{useGrouping:false,maximumFractionDigits:20}):s;
+}
+// Los nombres de ejemplo que nadie ha cambiado se traducen; los escritos por el usuario se respetan.
+const nombre=(s,a)=>{const p=NOMBRES.find(p=>p.includes(s));return p?p[a==='en'?1:0]:s};
+const convertir=(o,de,a)=>pasarEstado(o,s=>pasar(s,de,a),s=>nombre(s,a));
+// Las cifras se guardan siempre en notación española: los datos anteriores siguen valiendo y cambiar de idioma no los altera.
+const canonico=o=>idioma==='es'?o:pasarEstado(o,s=>pasar(s,'en','es'),s=>s);
+function guardarEstado(k,o){guardar(k+'-idioma',idioma);return guardar(k,canonico(o))}
+function cargarEstado(k){
+  const o=cargar(k);
+  if(!o)return o;
+  const de=cargar(k+'-idioma')==='en'?'en':'es';
+  return pasarEstado(o,s=>pasar(s,'es',idioma),s=>de===idioma?s:nombre(s,idioma));
+}
+$('#idioma').onclick=()=>{
+  const de=idioma;
+  // Se convierte antes de cambiar: num() lee siempre en el idioma activo.
+  alCambiarIdioma(o=>convertir(o,de,de==='en'?'es':'en'),elegirIdioma);
+  validarNumeros();
+};
+// Lee en voz alta solo la conclusión, cuando se deja de escribir.
+let espera,ultimo;
+function anunciar(){
+  clearTimeout(espera);
+  espera=setTimeout(()=>{
+    if(document.body.classList.contains('datos-invalidos'))return;
+    const primera=$('#ranking li');
+    const t=primera?L('Primera del ranking: ','Top of the ranking: ')+primera.textContent:$$('.veredicto,.vacio').map(e=>e.textContent).join(' ');
+    if(t!==ultimo)$('#anuncio').textContent=ultimo=t;
+  },700);
+}
+for(const e of ['input','change','click'])document.addEventListener(e,anunciar);
+// Ancho real disponible, para que el texto de los gráficos se lea también en el móvil.
+const ancho=(s,max)=>Math.max(240,Math.min(max,$(s).closest('.panel').clientWidth-28));
+function alRedimensionar(f){let w=innerWidth,t;addEventListener('resize',()=>{if(innerWidth===w)return;w=innerWidth;clearTimeout(t);t=setTimeout(f,150)})}
+// Actualiza la tabla sin perder el foco: si no cambian filas ni columnas, solo toca lo que es distinto.
+function pintarTabla(html){
+  const t=$('#tabla'),n=document.createElement('table'),ctl='input,select,button';
+  n.innerHTML=html;
+  const celdas=x=>[...x.rows].flatMap(r=>[...r.cells]);
+  const forma=x=>[...x.rows].map(r=>[...r.cells].map(c=>c.colSpan+[...c.querySelectorAll(ctl)].map(e=>JSON.stringify(e.dataset)).join()).join('|')).join('\n');
+  if(forma(t)===forma(n)){
+    const nuevas=celdas(n);
+    celdas(t).forEach((c,i)=>{
+      const d=nuevas[i],viejos=[...c.querySelectorAll(ctl)];
+      c.className=d.className;
+      if(!viejos.length){if(c.innerHTML!==d.innerHTML)c.innerHTML=d.innerHTML;return}
+      [...d.querySelectorAll(ctl)].forEach((e,j)=>{
+        const v=viejos[j];
+        if(v.value!==e.value)v.value=e.value;
+        if(e.hasAttribute('aria-label'))v.setAttribute('aria-label',e.getAttribute('aria-label'));
+      });
+    });
+    return;
+  }
+  const foco=t.contains(document.activeElement)?{...document.activeElement.dataset}:null;
+  t.innerHTML=n.innerHTML;
+  if(!foco)return;
+  // Tras borrar, el foco pasa a la fila que ocupa el hueco, a la última o al primer botón del panel.
+  const claves=Object.keys(foco),iguales=[...t.querySelectorAll(ctl)].filter(e=>claves.every(k=>k in e.dataset));
+  (iguales.find(e=>claves.every(k=>e.dataset[k]===foco[k]))||iguales.at(-1)||t.closest('.panel').querySelector('button')).focus();
+}
+function enfocar(s){const e=$(s);if(e){e.focus();e.select()}}
 
 const K='neoskills-matriz-decision';
 const EJ=()=>({ops:['Proveedor A','Proveedor B','Proveedor C'],cri:[
 {n:'Coste total a 3 años',p:'9',m:'',s:['3','5','4']},{n:'Calidad y fiabilidad',p:'8',m:'3',s:['5','2','4']},{n:'Plazo de entrega',p:'6',m:'',s:['4','3','5']},{n:'Soporte y servicio',p:'5',m:'',s:['5','3','3']},{n:'Riesgo financiero del proveedor',p:'4',m:'2',s:['4','4','2']}]});
-let st=cargar(K)||EJ();
+let st=cargarEstado(K)||convertir(EJ(),'es',idioma);
+const alCambiarIdioma=(conv,elegir)=>{st=conv(st);elegir();$('#tabla').innerHTML='';todo()};
 function calc(pesos){const P=pesos||st.cri.map(c=>num(c.p)||0),tp=P.reduce((a,b)=>a+b,0)||1;return st.ops.map((o,j)=>{let t=0,fuera=[];st.cri.forEach((c,i)=>{const s=num(c.s[j])||0;t+=P[i]*s;if(num(c.m)&&s<num(c.m))fuera.push(c.n)});return {o,j,nota:100*t/(5*tp),fuera}})}
 const gan=r=>r.filter(x=>!x.fuera.length).sort((a,b)=>b.nota-a.nota)[0];
-function tabla(){let h='<thead><tr><th>Criterio</th><th>Peso</th><th>Mínimo</th>'+st.ops.map((o,j)=>`<th><input data-o="${j}" value="${esc(o)}" aria-label="Opción ${j+1}" style="min-width:110px;text-align:right"></th>`).join('')+'<th></th></tr></thead><tbody>';
- st.cri.forEach((c,i)=>{h+=`<tr><td><input data-i="${i}" data-k="n" value="${esc(c.n)}" aria-label="Criterio" style="min-width:200px"></td><td><input class="num" data-i="${i}" data-k="p" value="${esc(c.p)}" aria-label="Peso de ${esc(c.n)}" style="min-width:50px"></td><td><input class="num" data-i="${i}" data-k="m" value="${esc(c.m)}" placeholder="—" aria-label="Mínimo de ${esc(c.n)}" style="min-width:50px"></td>`+st.ops.map((o,j)=>`<td><input class="num" data-i="${i}" data-j="${j}" value="${esc(c.s[j]??'')}" aria-label="${esc(o)} en ${esc(c.n)}" style="min-width:50px"></td>`).join('')+`<td><button class="min" data-del-c="${i}" aria-label="Borrar criterio">✕</button></td></tr>`});
- h+='<tr><td><strong>Nota sobre 100</strong></td><td></td><td></td>'+calc().map(x=>`<td><strong class="${x.fuera.length?'neg':''}">${x.fuera.length?'descartada':fmtN(x.nota,0)}</strong></td>`).join('')+'<td></td></tr>';
- h+='<tr><td></td><td></td><td></td>'+st.ops.map((o,j)=>`<td><button class="min" data-del-o="${j}" aria-label="Borrar ${esc(o)}">Quitar</button></td>`).join('')+'<td></td></tr>';$('#tabla').innerHTML=h+'</tbody>'}
+function tabla(){let h='<thead><tr><th scope="col">'+L('Criterio','Criterion')+'</th><th scope="col">'+L('Peso','Weight')+'</th><th scope="col">'+L('Mínimo','Minimum')+'</th>'+st.ops.map((o,j)=>`<th scope="col"><input data-o="${j}" value="${esc(o)}" aria-label="${L('Opción','Option')} ${j+1}" style="min-width:110px;text-align:right"></th>`).join('')+'<th scope="col"><span class="solo-lector">'+L('Borrar','Delete')+'</span></th></tr></thead><tbody>';
+ st.cri.forEach((c,i)=>{h+=`<tr><td><input data-i="${i}" data-k="n" value="${esc(c.n)}" aria-label="${L('Criterio','Criterion')} ${i+1}" style="min-width:200px"></td><td><input class="num" data-i="${i}" data-k="p" value="${esc(c.p)}" inputmode="decimal" aria-label="${L('Peso de','Weight of')} ${esc(c.n)}" style="min-width:50px"></td><td><input class="num" data-i="${i}" data-k="m" value="${esc(c.m)}" placeholder="—" inputmode="decimal" aria-label="${L('Mínimo de','Minimum for')} ${esc(c.n)}" style="min-width:50px"></td>`+st.ops.map((o,j)=>`<td><input class="num" data-i="${i}" data-j="${j}" value="${esc(c.s[j]??'')}" inputmode="decimal" aria-label="${esc(o)}, ${esc(c.n)}" style="min-width:50px"></td>`).join('')+`<td><button class="min" data-del-c="${i}" aria-label="${L('Borrar criterio','Delete criterion')} ${esc(c.n)}">✕</button></td></tr>`});
+ h+='<tr><td><strong>'+L('Nota sobre 100','Score out of 100')+'</strong></td><td></td><td></td>'+calc().map(x=>`<td><strong class="${x.fuera.length?'neg':''}">${x.fuera.length?L('descartada','ruled out'):fmtN(x.nota,0)}</strong></td>`).join('')+'<td></td></tr>';
+ h+='<tr><td></td><td></td><td></td>'+st.ops.map((o,j)=>`<td><button class="min" data-del-o="${j}" aria-label="${L('Quitar','Remove')} ${esc(o)}">${L('Quitar','Remove')}</button></td>`).join('')+'<td></td></tr>';pintarTabla(h+'</tbody>')}
 function sensibilidad(){const P=st.cri.map(c=>num(c.p)||0),g=gan(calc(P));if(!g)return [];const out=[];
  st.cri.forEach((c,i)=>{for(const f of [0,0.25,0.5,0.75,1.25,1.5,2,2.5,3]){const Q=[...P];Q[i]=P[i]*f;const g2=gan(calc(Q));if(g2&&g2.j!==g.j){out.push({c:c.n,f,o:g2.o});break}}});return out}
-function res(){const r=calc(),g=gan(r);if(!st.ops.length||!st.cri.length){$('#res').innerHTML='<div class="vacio">Añade al menos una opción y un criterio.</div>';$('#sens').innerHTML='';return}
+function res(){const r=calc(),g=gan(r);if(!st.ops.length||!st.cri.length){$('#res').innerHTML='<div class="vacio">'+L('Añade al menos una opción y un criterio.','Add at least one option and one criterion.')+'</div>';$('#sens').innerHTML='';return}
  const ord=[...r].sort((a,b)=>(a.fuera.length-b.fuera.length)||(b.nota-a.nota));const seg=ord.filter(x=>!x.fuera.length)[1];const dif=g&&seg?g.nota-seg.nota:NaN;
- $('#res').innerHTML=(g?`<div class="veredicto ${dif<5?'av':''}"><strong>Gana ${esc(g.o)}</strong> con ${fmtN(g.nota,0)} sobre 100${seg?`, ${fmtN(dif,0)} puntos por delante de ${esc(seg.o)}`:''}.${dif<5?' La ventaja es pequeña: decide por el criterio más importante o busca más información.':''}</div>`:'<div class="veredicto mal">Ninguna opción cumple todos los mínimos. Rebaja un mínimo o busca otra opción.</div>')+
- ord.map(x=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>${esc(x.o)}${x.fuera.length?` <span class="neg nota">· no llega en ${x.fuera.map(esc).join(', ')}</span>`:''}</span><strong>${x.fuera.length?'—':fmtN(x.nota,0)}</strong></div><div style="height:8px;background:var(--acento-f);border-radius:4px"><div style="height:8px;width:${x.nota}%;background:${x.fuera.length?'var(--borde)':g&&x.j===g.j?'var(--acento)':'var(--suave)'};border-radius:4px"></div></div></div>`).join('');
- const s=sensibilidad();$('#sens').innerHTML=!g?'<div class="vacio">Sin ganadora no hay nada que comprobar.</div>':!s.length?`<div class="veredicto">Muy robusta: aunque cualquier criterio pese entre 0 y 3 veces lo que le has dado, sigue ganando ${esc(g.o)}.</div>`:`<p>La decisión cambia si:</p><ul>${s.map(x=>`<li>${esc(x.c)} pesa ${x.f===0?'nada':x.f<1?'un '+fmtN((1-x.f)*100)+' % menos':'un '+fmtN((x.f-1)*100)+' % más'}: gana <strong>${esc(x.o)}</strong>.</li>`).join('')}</ul><p class="nota">Si alguno de esos cambios de peso es razonable, la decisión es frágil: habla de esos criterios antes de decidir.</p>`;return {g,ord,s}}
-function todo(){guardar(K,st);tabla();res()}
+ $('#res').innerHTML=(g?`<div class="veredicto ${dif<5?'av':''}">${L(`<strong>Gana ${esc(g.o)}</strong> con ${fmtN(g.nota,0)} sobre 100${seg?`, ${fmtN(dif,0)} puntos por delante de ${esc(seg.o)}`:''}.${dif<5?' La ventaja es pequeña: decide por el criterio más importante o busca más información.':''}`,`<strong>${esc(g.o)} wins</strong> with ${fmtN(g.nota,0)} out of 100${seg?`, ${fmtN(dif,0)} points ahead of ${esc(seg.o)}`:''}.${dif<5?' The lead is small: decide on the most important criterion or gather more information.':''}`)}</div>`:'<div class="veredicto mal">'+L('Ninguna opción cumple todos los mínimos. Rebaja un mínimo o busca otra opción.','No option meets every minimum. Lower a minimum or look for another option.')+'</div>')+
+ ord.map(x=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>${esc(x.o)}${x.fuera.length?` <span class="neg nota">· ${L('no llega en','falls short on')} ${x.fuera.map(esc).join(', ')}</span>`:''}</span><strong>${x.fuera.length?'—':fmtN(x.nota,0)}</strong></div><div style="height:8px;background:var(--acento-f);border-radius:4px"><div style="height:8px;width:${x.nota}%;background:${x.fuera.length?'var(--borde)':g&&x.j===g.j?'var(--acento)':'var(--suave)'};border-radius:4px"></div></div></div>`).join('');
+ const s=sensibilidad();$('#sens').innerHTML=!g?'<div class="vacio">'+L('Sin ganadora no hay nada que comprobar.','With no winner there is nothing to check.')+'</div>':!s.length?`<div class="veredicto">${L('Muy robusta: aunque cualquier criterio pese entre 0 y 3 veces lo que le has dado, sigue ganando','Very robust: even if any one criterion weighs 0 to 3 times what you gave it, the winner is still')} ${esc(g.o)}.</div>`:`<p>${L('La decisión cambia si:','The decision changes if:')}</p><ul>${s.map(x=>`<li>${L(`${esc(x.c)} pesa ${x.f===0?'nada':x.f<1?'un '+fmtN((1-x.f)*100)+' % menos':'un '+fmtN((x.f-1)*100)+' % más'}: gana <strong>${esc(x.o)}</strong>.`,`${esc(x.c)} has ${x.f===0?'no weight':x.f<1?fmtN((1-x.f)*100)+'% less weight':fmtN((x.f-1)*100)+'% more weight'}: <strong>${esc(x.o)}</strong> wins.`)}</li>`).join('')}</ul><p class="nota">${L('Si alguno de esos cambios de peso es razonable, la decisión es frágil: habla de esos criterios antes de decidir.','If any of those weight changes is reasonable, the decision is fragile: discuss those criteria before deciding.')}</p>`;return {g,ord,s}}
+function todo(){guardarEstado(K,st);tabla();res()}
 $('#tabla').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.o!==undefined)st.ops[+d.o]=t.value;else if(d.j!==undefined)st.cri[+d.i].s[+d.j]=t.value;else if(d.i!==undefined)st.cri[+d.i][d.k]=t.value;todo()});
 $('#tabla').addEventListener('click',e=>{const d=e.target.dataset;if(d.delC!==undefined){st.cri.splice(+d.delC,1);todo()}if(d.delO!==undefined){st.ops.splice(+d.delO,1);st.cri.forEach(c=>c.s.splice(+d.delO,1));todo()}});
-$('#mas-c').onclick=()=>{st.cri.push({n:'Nuevo criterio',p:'5',m:'',s:st.ops.map(()=>'')});todo()};$('#mas-o').onclick=()=>{st.ops.push('Opción '+(st.ops.length+1));st.cri.forEach(c=>c.s.push(''));todo()};
-$('#ej').onclick=()=>{st=EJ();todo()};$('#vaciar').onclick=()=>{st={ops:['Opción 1','Opción 2'],cri:[{n:'Criterio 1',p:'5',m:'',s:['','']}]};todo()};
-$('#csv').onclick=()=>descargar('matriz-de-decision.csv',csv([['Criterio','Peso','Mínimo',...st.ops],...st.cri.map(c=>[c.n,c.p,c.m,...c.s]),['Nota sobre 100','','',...calc().map(x=>x.fuera.length?'descartada':Math.round(x.nota))]]));
-$('#copiar').onclick=e=>{const r=res();copiar('Matriz de decisión\n'+r.ord.map(x=>`${x.o}: ${x.fuera.length?'descartada':Math.round(x.nota)+'/100'}`).join('\n')+(r.s.length?'\nCambia si: '+r.s.map(x=>x.c).join(', '):'\nDecisión robusta'),e.target)};
+$('#mas-c').onclick=()=>{st.cri.push({n:L('Nuevo criterio','New criterion'),p:'5',m:'',s:st.ops.map(()=>'')});todo();enfocar(`[data-i="${st.cri.length-1}"][data-k="n"]`)};$('#mas-o').onclick=()=>{st.ops.push(L('Opción ','Option ')+(st.ops.length+1));st.cri.forEach(c=>c.s.push(''));todo();enfocar(`[data-o="${st.ops.length-1}"]`)};
+$('#ej').onclick=()=>{st=convertir(EJ(),'es',idioma);todo()};$('#vaciar').onclick=()=>{st={ops:[L('Opción 1','Option 1'),L('Opción 2','Option 2')],cri:[{n:L('Criterio 1','Criterion 1'),p:'5',m:'',s:['','']}]};todo()};
+$('#csv').onclick=()=>descargar(L('matriz-de-decision.csv','decision-matrix.csv'),csv([[...L(['Criterio','Peso','Mínimo'],['Criterion','Weight','Minimum']),...st.ops],...st.cri.map(c=>[c.n,c.p,c.m,...c.s]),[L('Nota sobre 100','Score out of 100'),'','',...calc().map(x=>x.fuera.length?L('descartada','ruled out'):Math.round(x.nota))]]));
+$('#copiar').onclick=e=>{const r=res();copiar(L('Matriz de decisión\n','Decision matrix\n')+r.ord.map(x=>`${x.o}: ${x.fuera.length?L('descartada','ruled out'):Math.round(x.nota)+'/100'}`).join('\n')+(r.s.length?L('\nCambia si: ','\nChanges with: ')+r.s.map(x=>x.c).join(', '):L('\nDecisión robusta','\nRobust decision')),e.target)};
 todo();
 
 // Validar también las filas regeneradas y los valores restaurados del navegador.
 function validarNumeros(){
   let error=false;
+  const en=document.documentElement?.lang==='en';
   for(const field of document.querySelectorAll('input.num')){
     const invalid=field.value.trim()!=='' && !Number.isFinite(num(field.value));
     field.setAttribute('aria-invalid',String(invalid));
-    field.setCustomValidity(invalid?'Revisa el formato del número.':'');
+    field.setAttribute('aria-errormessage','error-numero');
+    field.setCustomValidity(invalid?(en?'Check the number format.':'Revisa el formato del número.'):'');
     // Muestra la interpretación junto al campo sin modificar el texto introducido.
     const ambiguous=!invalid && /^[+-]?[1-9]\d{0,2}\.\d{3}\s*[€%]?$/.test(field.value.trim());
     let hint=field.nextElementSibling;
@@ -144,7 +262,7 @@ function validarNumeros(){
         hint.setAttribute('role','status');
         field.after(hint);
       }
-      const message='Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
+      const message=en?'Read as '+num(field.value)+'. For thousands use a comma.':'Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
       if(hint.textContent!==message) hint.textContent=message;
     }else if(hint) hint.remove();
     error ||= invalid;

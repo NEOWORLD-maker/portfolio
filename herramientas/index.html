@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- Copyright (c) 2026 NEOWORLD-maker. MIT License. https://github.com/NEOWORLD-maker/portfolio -->
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Herramientas · NEOSKILLS</title><meta name="description" content="Herramientas de decisión de NEOSKILLS: funcionan sin conexión y sin enviar datos.">
-<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+<title data-en="Tools · NEOSKILLS">Herramientas · NEOSKILLS</title><meta name="description" content="Herramientas de decisión de NEOSKILLS: funcionan sin conexión y sin enviar datos.">
+<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--control:light-dark(#7b847f,#748079);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 var(--cuerpo);font-variant-numeric:tabular-nums}
 header.cab{border-bottom:1px solid var(--borde);background:var(--sup)}
@@ -51,12 +51,61 @@ svg text{fill:var(--suave);font:11px var(--cuerpo)}
 footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
 @media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
 
-.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .tarjeta{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;background:var(--sup);border:1px solid var(--borde);border-radius:var(--r);padding:20px;transition:border-color .15s}
-.tarjeta:hover,.tarjeta:focus-visible{border-color:var(--acento);outline:none}
+.tarjeta:hover,.tarjeta:focus-visible{border-color:var(--acento)}
 .tarjeta h2{margin:0;color:var(--acento)}.tarjeta p{margin:0;flex:1}
+.tabla-scroll{position:relative}
+.solo-lector{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.saltar{position:absolute;left:8px;top:-60px;z-index:5;background:var(--sup);color:var(--acento);border:2px solid var(--acento);border-radius:var(--r);padding:8px 14px}
+.saltar:focus{top:8px}
+input,select,textarea,button{border-color:var(--control)}
+a{color:var(--acento)}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+main:focus{outline:none}
+button.min{min-height:28px;min-width:28px}
+fieldset{min-width:0}
+@media(max-width:640px){
+h1{font-size:24px}
+.cab .in{padding:14px 16px 12px}
+main{padding:12px;gap:16px}
+.panel{padding:14px}
+input,select,textarea{font-size:16px}
+button,button.min{min-height:44px;min-width:44px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+.kpi b{font-size:21px;overflow-wrap:anywhere}
+.fija th:first-child,.fija td:first-child{position:sticky;left:0;z-index:1;background:var(--sup)}
+.fija{scroll-padding-left:140px}
+.fija :is(th,td):first-child:not([colspan]){min-width:132px;max-width:132px;white-space:normal}
+.fija td:first-child input{min-width:0!important}
+footer{padding:0 16px 24px}
+}
 </style></head><body>
-<header class="cab"><div class="in"><div><small>NEOSKILLS</small><h1>Herramientas de decisión</h1><p>Siete herramientas para decidir con números: abren en el navegador, funcionan sin conexión y no envían tus datos a ningún sitio. Cada una acompaña a una o varias skills del repositorio.</p></div></div></header>
-<main><div class="tarjetas"><a class="tarjeta" href="unidad-economica/index.html"><h2>Unidad económica</h2><p>Cuánto vale un cliente, cuánto cuesta conseguirlo, en cuánto lo recuperas y cuántos necesitas para cubrir costes.</p><span class="nota">Skills que la usan: precios-y-margenes, rentabilidad-de-canales, analista-viabilidad-comercializacion</span></a><a class="tarjeta" href="tesoreria-13-semanas/index.html"><h2>Tesorería a 13 semanas</h2><p>Previsión de caja semana a semana con el punto más bajo, las semanas bajo el colchón y la caja que falta.</p><span class="nota">Skills que la usan: prevision-de-tesoreria, gestion-de-cobros</span></a><a class="tarjeta" href="simulador-de-escenarios/index.html"><h2>Simulador de escenarios</h2><p>10.000 escenarios con tus supuestos en rango: probabilidad de ganar dinero, P10/P50/P90 y qué supuesto pesa más.</p><span class="nota">Skills que la usan: pronostico-calibrado, detector-de-supuestos, pre-mortem</span></a><a class="tarjeta" href="priorizador/index.html"><h2>Priorizador de iniciativas</h2><p>Ordena proyectos o ideas con RICE o ICE y míralos en un mapa de valor frente a esfuerzo.</p><span class="nota">Skills que la usan: plan-estrategico, recortador</span></a><a class="tarjeta" href="matriz-de-decision/index.html"><h2>Matriz de decisión</h2><p>Opciones con criterios ponderados y mínimos, y prueba de si la ganadora aguanta cambios de peso.</p><span class="nota">Skills que la usan: memo-de-decision</span></a><a class="tarjeta" href="test-ab/index.html"><h2>Calculadora de test A/B</h2><p>Tráfico y duración necesarios antes de la prueba, y si hay ganador de verdad al terminarla.</p><span class="nota">Skills que la usan: optimizacion-de-conversion</span></a></div></main>
-<footer>Hecho por NEOWORLD-maker. Lo que escribes en cada herramienta se guarda solo en este navegador.</footer>
+<a class="saltar" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
+<header class="cab"><div class="in"><div><small>NEOSKILLS</small><h1 data-en="Decision tools">Herramientas de decisión</h1><p data-en="Six tools for deciding with numbers: they open in the browser, work offline and send your data nowhere. Each one goes with one or more skills in the repository.">Seis herramientas para decidir con números: abren en el navegador, funcionan sin conexión y no envían tus datos a ningún sitio. Cada una acompaña a una o varias skills del repositorio.</p></div><div class="acciones"><button id="idioma" lang="en">English</button></div></div></header>
+<main id="contenido" tabindex="-1"><div class="tarjetas"><a class="tarjeta" href="unidad-economica/index.html"><h2 data-en="Unit economics">Unidad económica</h2><p data-en="What a customer is worth, what it costs to win one, how fast you earn it back and how many you need to cover your costs.">Cuánto vale un cliente, cuánto cuesta conseguirlo, en cuánto lo recuperas y cuántos necesitas para cubrir costes.</p><span class="nota" data-en="Used by these skills: precios-y-margenes, rentabilidad-de-canales, analista-viabilidad-comercializacion">Skills que la usan: precios-y-margenes, rentabilidad-de-canales, analista-viabilidad-comercializacion</span></a><a class="tarjeta" href="tesoreria-13-semanas/index.html"><h2 data-en="13-week cash flow">Tesorería a 13 semanas</h2><p data-en="Week-by-week cash forecast with the lowest point, the weeks below your buffer and the cash you are missing.">Previsión de caja semana a semana con el punto más bajo, las semanas bajo el colchón y la caja que falta.</p><span class="nota" data-en="Used by these skills: prevision-de-tesoreria, gestion-de-cobros">Skills que la usan: prevision-de-tesoreria, gestion-de-cobros</span></a><a class="tarjeta" href="simulador-de-escenarios/index.html"><h2 data-en="Scenario simulator">Simulador de escenarios</h2><p data-en="10,000 scenarios with your assumptions as ranges: probability of making money, P10/P50/P90 and which assumption matters most.">10.000 escenarios con tus supuestos en rango: probabilidad de ganar dinero, P10/P50/P90 y qué supuesto pesa más.</p><span class="nota" data-en="Used by these skills: pronostico-calibrado, detector-de-supuestos, pre-mortem">Skills que la usan: pronostico-calibrado, detector-de-supuestos, pre-mortem</span></a><a class="tarjeta" href="priorizador/index.html"><h2 data-en="Initiative prioritiser">Priorizador de iniciativas</h2><p data-en="Rank projects or ideas with RICE or ICE and see them on a map of value versus effort.">Ordena proyectos o ideas con RICE o ICE y míralos en un mapa de valor frente a esfuerzo.</p><span class="nota" data-en="Used by these skills: plan-estrategico, recortador">Skills que la usan: plan-estrategico, recortador</span></a><a class="tarjeta" href="matriz-de-decision/index.html"><h2 data-en="Decision matrix">Matriz de decisión</h2><p data-en="Options with weighted criteria and minimums, plus a check on whether the winner survives weight changes.">Opciones con criterios ponderados y mínimos, y prueba de si la ganadora aguanta cambios de peso.</p><span class="nota" data-en="Used by these skills: memo-de-decision">Skills que la usan: memo-de-decision</span></a><a class="tarjeta" href="test-ab/index.html"><h2 data-en="A/B test calculator">Calculadora de test A/B</h2><p data-en="The traffic and time you need before the test, and whether there is a real winner once it ends.">Tráfico y duración necesarios antes de la prueba, y si hay ganador de verdad al terminarla.</p><span class="nota" data-en="Used by these skills: optimizacion-de-conversion">Skills que la usan: optimizacion-de-conversion</span></a></div></main>
+<footer data-en="Made by NEOWORLD-maker. What you type in each tool is stored only in this browser.">Hecho por NEOWORLD-maker. Lo que escribes en cada herramienta se guarda solo en este navegador.</footer>
+<script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+// Idioma: español por defecto. Manda ?lang=es|en y, si no está, lo último que se eligió.
+let idioma=(l=>l==='es'||l==='en'?l:cargar('neoskills-idioma')==='en'?'en':'es')(new URLSearchParams(location.search).get('lang'));
+const L=(es,en)=>idioma==='en'?en:es,LOC=()=>L('es-ES','en-GB');
+// Traduce el texto fijo: el español está en el HTML y el inglés en data-en y data-en-aria.
+function traducirFijo(){
+  document.documentElement.lang=idioma;
+  for(const e of $$('[data-en]')){e.dataset.es??=e.textContent;e.textContent=L(e.dataset.es,e.dataset.en)}
+  for(const e of $$('[data-en-aria]')){e.dataset.esAria??=e.getAttribute('aria-label');e.setAttribute('aria-label',L(e.dataset.esAria,e.dataset.enAria))}
+  for(const a of $$('a[href*="index.html"]'))a.setAttribute('href',a.getAttribute('href').split('?')[0]+'?lang='+idioma);
+  const b=$('#idioma');b.textContent=L('English','Español');b.lang=L('en','es');
+}
+function elegirIdioma(){
+  idioma=L('en','es');
+  guardar('neoskills-idioma',idioma);
+  try{const u=new URL(location.href);u.searchParams.set('lang',idioma);history.replaceState(null,'',u)}catch(e){}
+  traducirFijo();
+}
+$('#idioma').onclick=elegirIdioma;
+traducirFijo();
+</script>
 </body></html>

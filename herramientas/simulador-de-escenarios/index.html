@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- Copyright (c) 2026 NEOWORLD-maker. MIT License. https://github.com/NEOWORLD-maker/portfolio -->
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulador de escenarios · NEOSKILLS</title><meta name="description" content="Pon cada supuesto como rango y descubre la probabilidad real de ganar dinero y qué supuesto conviene validar primero.">
-<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+<title data-en="Scenario simulator · NEOSKILLS">Simulador de escenarios · NEOSKILLS</title><meta name="description" content="Pon cada supuesto como rango y descubre la probabilidad real de ganar dinero y qué supuesto conviene validar primero.">
+<style>:root{color-scheme:light dark;--fondo:light-dark(#f6f4ee,#101412);--sup:light-dark(#fffdf8,#171c19);--texto:light-dark(#1b1f1d,#e8ece9);--suave:light-dark(#5d6661,#9aa59f);--borde:light-dark(#dcd8cc,#2a322e);--control:light-dark(#7b847f,#748079);--acento:light-dark(#0e6b57,#4fc7a5);--acento-f:light-dark(#e3f1ec,#173029);--exito:light-dark(#1d7a3a,#6fd08c);--aviso:light-dark(#9a6200,#f0b45a);--error:light-dark(#b3261e,#ff8a80);--r:6px;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--cuerpo:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.5 var(--cuerpo);font-variant-numeric:tabular-nums}
 header.cab{border-bottom:1px solid var(--borde);background:var(--sup)}
@@ -51,35 +51,62 @@ svg text{fill:var(--suave);font:11px var(--cuerpo)}
 footer{max-width:1180px;margin:auto;padding:0 24px 32px;color:var(--suave);font-size:12px}
 @media print{header.cab,.acciones,button{display:none!important}.panel{border:0}body{background:#fff;color:#000}}
 .aviso-miles{display:block;white-space:normal;min-width:9em;font-weight:600}
-input[aria-invalid="true"]{outline:2px solid var(--error,#b42318)}
+input[aria-invalid="true"]{border-color:var(--error);box-shadow:inset 0 0 0 1px var(--error)}
 .datos-invalidos :is(#res,#graf,#ranking,#plan,#eval,#sens){display:none!important}
 .datos-invalidos #tabla td strong,.datos-invalidos #tabla td:nth-last-child(2):not(:has(input,select)){visibility:hidden}
 #error-numero{color:var(--error,#b42318);font-weight:bold}
+.tabla-scroll{position:relative}
+.solo-lector{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.saltar{position:absolute;left:8px;top:-60px;z-index:5;background:var(--sup);color:var(--acento);border:2px solid var(--acento);border-radius:var(--r);padding:8px 14px}
+.saltar:focus{top:8px}
+input,select,textarea,button{border-color:var(--control)}
+a{color:var(--acento)}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+main:focus{outline:none}
+button.min{min-height:28px;min-width:28px}
+fieldset{min-width:0}
+@media(max-width:640px){
+h1{font-size:24px}
+.cab .in{padding:14px 16px 12px}
+main{padding:12px;gap:16px}
+.panel{padding:14px}
+input,select,textarea{font-size:16px}
+button,button.min{min-height:44px;min-width:44px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+.kpi b{font-size:21px;overflow-wrap:anywhere}
+.fija th:first-child,.fija td:first-child{position:sticky;left:0;z-index:1;background:var(--sup)}
+.fija{scroll-padding-left:140px}
+.fija :is(th,td):first-child:not([colspan]){min-width:132px;max-width:132px;white-space:normal}
+.fija td:first-child input{min-width:0!important}
+footer{padding:0 16px 24px}
+}
 </style></head><body>
-<header class="cab"><div class="in"><div><small><a href="../index.html">Herramientas NEOSKILLS</a></small><h1>Simulador de escenarios</h1><p>Pon cada supuesto como rango y descubre la probabilidad real de ganar dinero y qué supuesto conviene validar primero.</p></div>
-<div class="acciones" id="acciones-cab"></div></div></header>
-<main>
-<p class="nota">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
-<p id="error-numero" role="alert" hidden>Corrige las cifras marcadas para ver o exportar los resultados.</p><div class="rej">
-<section class="panel"><h2>Supuestos con rango</h2>
-<p class="nota">Para cada dato pon el valor pesimista, el más probable y el optimista. La herramienta prueba 10.000 combinaciones y te dice qué probabilidad tienes de ganar dinero.</p>
+<a class="saltar" href="#contenido" data-en="Skip to content">Saltar al contenido</a>
+<header class="cab"><div class="in"><div><small><a href="../index.html" data-en="NEOSKILLS tools">Herramientas NEOSKILLS</a></small><h1 data-en="Scenario simulator">Simulador de escenarios</h1><p data-en="Enter each assumption as a range and find out the real probability of making money and which assumption to validate first.">Pon cada supuesto como rango y descubre la probabilidad real de ganar dinero y qué supuesto conviene validar primero.</p></div>
+<div class="acciones" id="acciones-cab"><button id="idioma" lang="en">English</button></div></div></header>
+<main id="contenido" tabindex="-1">
+<p class="nota" data-en="English number format. 1,500 means 1500 and 1.500 means 1.5. Use a point for decimals. 1.500,00 is also accepted.">Formato español. 1.500 equivale a 1500 y 1,500 equivale a 1,5. Para decimales usa coma. También se admite 1,500.00.</p>
+<p id="error-numero" role="alert" hidden data-en="Fix the highlighted numbers to see or export the results.">Corrige las cifras marcadas para ver o exportar los resultados.</p><div class="rej">
+<section class="panel"><h2 data-en="Assumptions as ranges">Supuestos con rango</h2>
+<p class="nota" data-en="For each figure enter the pessimistic, most likely and optimistic value. The tool tries 10,000 combinations and tells you how likely you are to make money.">Para cada dato pon el valor pesimista, el más probable y el optimista. La herramienta prueba 10.000 combinaciones y te dice qué probabilidad tienes de ganar dinero.</p>
 <div id="vars"></div>
-<div class="campo"><label for="meses">Horizonte (meses)</label><input class="num" id="meses" inputmode="numeric"></div>
-<div class="campo"><label for="inv">Inversión inicial (€)</label><input class="num" id="inv" inputmode="decimal"></div>
-<div class="acciones"><button class="pri" id="sim">Simular de nuevo</button><button id="ej">Cargar ejemplo</button><button id="copiar">Copiar resumen</button></div>
+<div class="campo"><label for="meses" data-en="Time horizon (months)">Horizonte (meses)</label><input class="num" id="meses" inputmode="numeric"></div>
+<div class="campo"><label for="inv" data-en="Initial investment (€)">Inversión inicial (€)</label><input class="num" id="inv" inputmode="decimal"></div>
+<div class="acciones"><button class="pri" id="sim" data-en="Simulate again">Simular de nuevo</button><button id="ej" data-en="Load example">Cargar ejemplo</button><button id="copiar" data-en="Copy summary">Copiar resumen</button></div>
 </section>
-<section class="panel" aria-live="polite"><h2>Resultado acumulado</h2><div id="res"></div></section>
-</div></main>
+<section class="panel"><h2 data-en="Cumulative result">Resultado acumulado</h2><div id="res"></div></section>
+</div><p id="anuncio" class="solo-lector" role="status"></p></main>
 
-<footer>Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
+<footer data-en="Works offline and sends no data anywhere: what you type is stored only in this browser. Made by NEOWORLD-maker.">Funciona sin conexión y no envía datos a ningún sitio: lo que escribes se guarda solo en este navegador. Hecho por NEOWORLD-maker.</footer>
 <script>const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
-const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d})+' %':'—';
-// Formato español por defecto. Un punto entre grupos de tres indica miles.
+const fmtE=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtN=(v,d=0)=>isFinite(v)?v.toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+const fmtP=(v,d=1)=>isFinite(v)?(v*100).toLocaleString(LOC(),{maximumFractionDigits:d,minimumFractionDigits:d})+L(' %','%'):'—';
+// Formato español por defecto. Un punto entre grupos de tres indica miles. En inglés, punto y coma se leen al revés.
 function num(value){
   if(typeof value==='number') return Number.isFinite(value)?value:NaN;
-  let s=String(value??'').trim().replace(/\s*[€%]$/,'').trim();
+  let s=String(value??'').trim().replace(/^€\s*/,'').replace(/\s*[€%]$/,'').trim();
+  if(typeof idioma!=='undefined'&&idioma==='en') s=s.replace(/[.,]/g,c=>c==='.'?',':'.');
   if(/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/.test(s)){
     s=s.replace(/[ \u00a0\u202f]/g,'');
   }
@@ -97,14 +124,77 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function cargar(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function descargar(nombre,texto,tipo='text/csv;charset=utf-8'){const b=new Blob(['\ufeff'+texto],{type:tipo}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
-const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\n');
-async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent='Copiado';setTimeout(()=>btn.textContent=o,1500)}}catch(e){prompt('Copia el texto:',t)}}
+const csv=filas=>filas.map(f=>f.map(c=>{const s=String(c??'');return /[;"\r\n]/.test(s)||s.includes(L(";",","))?'"'+s.replace(/"/g,'""')+'"':s}).join(L(';',','))).join('\n');
+async function copiar(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent=$('#anuncio').textContent=L('Copiado','Copied');setTimeout(()=>btn.textContent=btn.dataset.en?L(btn.dataset.es,btn.dataset.en):o,1500)}}catch(e){prompt(L('Copia el texto:','Copy the text:'),t)}}
+
+// Idioma: español por defecto. Manda ?lang=es|en y, si no está, lo último que se eligió.
+let idioma=(l=>l==='es'||l==='en'?l:cargar('neoskills-idioma')==='en'?'en':'es')(new URLSearchParams(location.search).get('lang'));
+const L=(es,en)=>idioma==='en'?en:es,LOC=()=>L('es-ES','en-GB');
+// Traduce el texto fijo: el español está en el HTML y el inglés en data-en y data-en-aria.
+function traducirFijo(){
+  document.documentElement.lang=idioma;
+  for(const e of $$('[data-en]')){e.dataset.es??=e.textContent;e.textContent=L(e.dataset.es,e.dataset.en)}
+  for(const e of $$('[data-en-aria]')){e.dataset.esAria??=e.getAttribute('aria-label');e.setAttribute('aria-label',L(e.dataset.esAria,e.dataset.enAria))}
+  for(const a of $$('a[href*="index.html"]'))a.setAttribute('href',a.getAttribute('href').split('?')[0]+'?lang='+idioma);
+  const b=$('#idioma');b.textContent=L('English','Español');b.lang=L('en','es');
+}
+function elegirIdioma(){
+  idioma=L('en','es');
+  guardar('neoskills-idioma',idioma);
+  try{const u=new URL(location.href);u.searchParams.set('lang',idioma);history.replaceState(null,'',u)}catch(e){}
+  traducirFijo();
+}
+traducirFijo();
+const NOMBRES=[];
+const pasarEstado=(o,n,t)=>({...o,...Object.fromEntries(V.map(([k])=>[k,o[k].map(n)])),meses:n(o.meses),inv:n(o.inv)});
+// Pasa una cifra escrita en un idioma a la notación del otro sin cambiar su valor (1.500 en español es 1500 en inglés).
+function pasar(s,de,a){
+  if(de===a||typeof s!=='string'||!/[.,]/.test(s))return s;
+  const v=num(de===idioma?s:s.replace(/[.,]/g,c=>c==='.'?',':'.'));
+  return Number.isFinite(v)?v.toLocaleString(a==='en'?'en-US':'es-ES',{useGrouping:false,maximumFractionDigits:20}):s;
+}
+// Los nombres de ejemplo que nadie ha cambiado se traducen; los escritos por el usuario se respetan.
+const nombre=(s,a)=>{const p=NOMBRES.find(p=>p.includes(s));return p?p[a==='en'?1:0]:s};
+const convertir=(o,de,a)=>pasarEstado(o,s=>pasar(s,de,a),s=>nombre(s,a));
+// Las cifras se guardan siempre en notación española: los datos anteriores siguen valiendo y cambiar de idioma no los altera.
+const canonico=o=>idioma==='es'?o:pasarEstado(o,s=>pasar(s,'en','es'),s=>s);
+function guardarEstado(k,o){guardar(k+'-idioma',idioma);return guardar(k,canonico(o))}
+function cargarEstado(k){
+  const o=cargar(k);
+  if(!o)return o;
+  const de=cargar(k+'-idioma')==='en'?'en':'es';
+  return pasarEstado(o,s=>pasar(s,'es',idioma),s=>de===idioma?s:nombre(s,idioma));
+}
+$('#idioma').onclick=()=>{
+  const de=idioma;
+  // Se convierte antes de cambiar: num() lee siempre en el idioma activo.
+  alCambiarIdioma(o=>convertir(o,de,de==='en'?'es':'en'),elegirIdioma);
+  validarNumeros();
+};
+// Lee en voz alta solo la conclusión, cuando se deja de escribir.
+let espera,ultimo;
+function anunciar(){
+  clearTimeout(espera);
+  espera=setTimeout(()=>{
+    if(document.body.classList.contains('datos-invalidos'))return;
+    const primera=$('#ranking li');
+    const t=primera?L('Primera del ranking: ','Top of the ranking: ')+primera.textContent:$$('.veredicto,.vacio').map(e=>e.textContent).join(' ');
+    if(t!==ultimo)$('#anuncio').textContent=ultimo=t;
+  },700);
+}
+for(const e of ['input','change','click'])document.addEventListener(e,anunciar);
+// Ancho real disponible, para que el texto de los gráficos se lea también en el móvil.
+const ancho=(s,max)=>Math.max(240,Math.min(max,$(s).closest('.panel').clientWidth-28));
+function alRedimensionar(f){let w=innerWidth,t;addEventListener('resize',()=>{if(innerWidth===w)return;w=innerWidth;clearTimeout(t);t=setTimeout(f,150)})}
 
 const K='neoskills-escenarios',N=10000;
-const V=[['alc','Personas alcanzadas al mes'],['conv','Conversión a compra (%)'],['tic','Ticket medio (€)'],['mar','Margen bruto (%)'],['fij','Costes fijos al mes (€)']];
+const V=[['alc','Personas alcanzadas al mes','People reached per month'],['conv','Conversión a compra (%)','Conversion to purchase (%)'],['tic','Ticket medio (€)','Average order value (€)'],['mar','Margen bruto (%)','Gross margin (%)'],['fij','Costes fijos al mes (€)','Fixed costs per month (€)']];
+const texto=v=>L(v[1],v[2]);
 const EJ={alc:['15000','25000','40000'],conv:['0,8','1,5','2,5'],tic:['35','45','55'],mar:['40','50','58'],fij:['6000','8000','10000'],meses:'12',inv:'20000'};
-let st=cargar(K)||JSON.parse(JSON.stringify(EJ));
-$('#vars').innerHTML=V.map(([k,l])=>`<fieldset style="border:1px solid var(--borde);border-radius:var(--r);margin:0 0 12px;padding:8px 12px"><legend style="font-size:13px;color:var(--suave)">${l}</legend><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${['Pesimista','Probable','Optimista'].map((t,i)=>`<label style="font-size:11px;color:var(--suave)">${t}<input class="num" data-k="${k}" data-i="${i}" inputmode="decimal"></label>`).join('')}</div></fieldset>`).join('');
+let st=cargarEstado(K)||convertir(EJ,'es',idioma);
+const alCambiarIdioma=(conv,elegir)=>{st=conv(st);elegir();pintarVars();rellenar();pintar()};
+alRedimensionar(()=>ult&&!ult.error&&mostrar(ult));
+function pintarVars(){$('#vars').innerHTML=V.map(v=>[v[0],texto(v)]).map(([k,l])=>`<fieldset style="border:1px solid var(--borde);border-radius:var(--r);margin:0 0 12px;padding:8px 12px"><legend style="font-size:13px;color:var(--suave)">${l}</legend><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${L(['Pesimista','Probable','Optimista'],['Pessimistic','Likely','Optimistic']).map((t,i)=>`<label style="font-size:11px;color:var(--suave)">${t}<input class="num" data-k="${k}" data-i="${i}" inputmode="decimal"></label>`).join('')}</div></fieldset>`).join('')}
 function rellenar(){document.querySelectorAll('#vars input').forEach(e=>e.value=st[e.dataset.k][+e.dataset.i]);$('#meses').value=st.meses;$('#inv').value=st.inv}
 function tri(a,m,b){if(!(b>a))return m;const u=Math.random(),c=(m-a)/(b-a);return u<c?a+Math.sqrt(u*(b-a)*(m-a)):b-Math.sqrt((1-u)*(b-a)*(b-m))}
 const rng=k=>{let [a,m,b]=st[k].map(num);if(k==='conv'||k==='mar'){a/=100;m/=100;b/=100}return [a,m,b]};
@@ -116,40 +206,43 @@ function simular(){const me=num(st.meses),inv=num(st.inv)||0,R={};
  for(let n=0;n<N;n++){const x={};for(const [k] of V)x[k]=tri(...R[k]);res[n]=mod(x,me,inv);uds[n]=me*x.alc*x.conv}
  const s=Float64Array.from(res).sort(),q=p=>s[Math.min(N-1,Math.floor(p*N))],us=Float64Array.from(uds).sort(),uq=p=>us[Math.floor(p*N)];
  const base={};for(const [k] of V)base[k]=R[k][1];
- const torn=V.map(([k,l])=>{const a=mod({...base,[k]:R[k][0]},me,inv),b=mod({...base,[k]:R[k][2]},me,inv);return {l,a,b,amp:Math.abs(b-a)}}).sort((x,y)=>y.amp-x.amp);
+ const torn=V.map(v=>{const k=v[0],l=texto(v);const a=mod({...base,[k]:R[k][0]},me,inv),b=mod({...base,[k]:R[k][2]},me,inv);return {l,a,b,amp:Math.abs(b-a)}}).sort((x,y)=>y.amp-x.amp);
  let corte=null;for(let m=1;m<=me;m++){if(m*(base.alc*base.conv*base.tic*base.mar-base.fij)-inv>=0){corte=m;break}}
  let pos=0;for(const v of res)if(v>0)pos++;
  return {s,q,pg:pos/N,uq,torn,me,inv,corte,prob:mod(base,me,inv)}}
-function hist(r){const W=620,H=200,B=40,mn=r.q(0.005),mx=r.q(0.995),w=(mx-mn)/B||1,c=Array(B).fill(0);
+function hist(r){const W=ancho('#res',620),H=200,B=40,mn=r.q(0.005),mx=r.q(0.995),w=(mx-mn)/B||1,c=Array(B).fill(0);
  r.s.forEach(v=>{const i=Math.floor((v-mn)/w);if(i>=0&&i<B)c[i]++});const cm=Math.max(...c)||1,bw=W/B,x=v=>Math.max(0,Math.min(W,(v-mn)/w*bw));
- let g=`<svg viewBox="0 0 ${W} ${H+24}" width="100%" role="img" aria-label="Distribución del resultado">`+c.map((n,i)=>{const v=mn+(i+.5)*w;return `<rect x="${i*bw+1}" y="${H-H*n/cm}" width="${bw-2}" height="${H*n/cm}" fill="${v<0?'var(--error)':'var(--acento)'}" opacity=".8"><title>${fmtE(mn+i*w)} a ${fmtE(mn+(i+1)*w)}: ${n} escenarios</title></rect>`}).join('');
+ let g=`<svg viewBox="0 0 ${W} ${H+24}" width="100%" role="img" aria-label="${L('Distribución del resultado. Los valores P10, P50 y P90 están arriba.','Distribution of the result. The P10, P50 and P90 values are above.')}">`+c.map((n,i)=>{const v=mn+(i+.5)*w;return `<rect x="${i*bw+1}" y="${H-H*n/cm}" width="${bw-2}" height="${H*n/cm}" fill="${v<0?'var(--error)':'var(--acento)'}" opacity=".8"><title>${fmtE(mn+i*w)} ${L('a','to')} ${fmtE(mn+(i+1)*w)}: ${n} ${L('escenarios','scenarios')}</title></rect>`}).join('');
  for(const [p,l] of [[0.1,'P10'],[0.5,'P50'],[0.9,'P90']])g+=`<line x1="${x(r.q(p))}" x2="${x(r.q(p))}" y1="0" y2="${H}" stroke="var(--texto)" stroke-dasharray="3 3"/><text x="${x(r.q(p))}" y="${H+16}" text-anchor="middle" style="fill:var(--texto)">${l}</text>`;
  return g+'</svg>'}
-function tornado(r){const W=620,rowH=30,L=180,vals=r.torn.flatMap(t=>[t.a,t.b,r.prob]),mn=Math.min(...vals),mx=Math.max(...vals),X=v=>L+(W-L-10)*(v-mn)/((mx-mn)||1),h=r.torn.length*rowH+6;
- return `<svg viewBox="0 0 ${W} ${h+4}" width="100%" role="img" aria-label="Qué supuesto pesa más">`+r.torn.map((t,i)=>{const a=Math.min(t.a,t.b),b=Math.max(t.a,t.b);return `<text x="0" y="${i*rowH+19}" style="fill:var(--texto)">${esc(t.l.replace(/ \(.*\)/,''))}</text><rect x="${X(a)}" y="${i*rowH+6}" width="${Math.max(2,X(b)-X(a))}" height="18" fill="var(--acento)" opacity="${1-i*0.12}"><title>${fmtE(a)} a ${fmtE(b)}</title></rect>`}).join('')+`<line x1="${X(r.prob)}" x2="${X(r.prob)}" y1="0" y2="${h}" stroke="var(--texto)"/>${mn<0&&mx>0?`<line x1="${X(0)}" x2="${X(0)}" y1="0" y2="${h}" stroke="var(--error)" stroke-dasharray="3 3"/><text x="${X(0)+4}" y="${h}" style="fill:var(--error)">0 €</text>`:''}</svg>`}
+function tornado(r){const W=ancho('#res',620),rowH=30,I=W<460?150:180,vals=r.torn.flatMap(t=>[t.a,t.b,r.prob]),mn=Math.min(...vals),mx=Math.max(...vals),X=v=>I+(W-I-10)*(v-mn)/((mx-mn)||1),h=r.torn.length*rowH+6;
+ return `<ul class="solo-lector">${r.torn.map(t=>`<li>${esc(t.l)}: ${fmtE(t.a)} ${L('a','to')} ${fmtE(t.b)}</li>`).join('')}</ul><svg viewBox="0 0 ${W} ${h+4}" width="100%" aria-hidden="true">`+r.torn.map((t,i)=>{const a=Math.min(t.a,t.b),b=Math.max(t.a,t.b);return `<text x="0" y="${i*rowH+19}" style="fill:var(--texto)">${esc(t.l.replace(/ \(.*\)/,''))}</text><rect x="${X(a)}" y="${i*rowH+6}" width="${Math.max(2,X(b)-X(a))}" height="18" fill="var(--acento)" opacity="${1-i*0.12}"><title>${fmtE(a)} ${L('a','to')} ${fmtE(b)}</title></rect>`}).join('')+`<line x1="${X(r.prob)}" x2="${X(r.prob)}" y1="0" y2="${h}" stroke="var(--texto)"/>${mn<0&&mx>0?`<line x1="${X(0)}" x2="${X(0)}" y1="0" y2="${h}" stroke="var(--error)" stroke-dasharray="3 3"/><text x="${X(0)+4}" y="${h}" style="fill:var(--error)">${fmtE(0)}</text>`:''}</svg>`}
 let ult=null;
-function pintar(){guardar(K,st);const r=simular();ult=r;
- if(!r){$('#res').innerHTML='<div class="vacio">Rellena los tres valores de cada supuesto y el horizonte.</div>';return}
- if(r.error){$('#res').innerHTML=`<div class="veredicto mal">En «${V.find(v=>v[0]===r.error)[1]}» el pesimista debe ser menor o igual que el probable, y este menor o igual que el optimista.</div>`;return}
- const cls=r.pg>=0.8?'':r.pg>=0.5?'av':'mal',k=(v,l,c)=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`;
- $('#res').innerHTML=`<div class="veredicto ${cls}"><strong>${fmtP(r.pg,0)} de probabilidad de ganar dinero</strong> en ${r.me} meses, contando la inversión inicial. ${r.pg>=0.8?'Plan con buen margen de seguridad.':r.pg>=0.5?'Es más probable ganar que perder, pero con riesgo serio: ataca primero el supuesto de arriba del gráfico de sensibilidad.':'Lo más probable es perder dinero con estos supuestos: cambia el plan o valida antes los supuestos clave.'}</div>
- <div class="kpis">${k(fmtE(r.q(0.1)),'Pesimista realista (P10)',r.q(0.1)<0?'mal':'ok')}${k(fmtE(r.q(0.5)),'Mediana (P50)',r.q(0.5)<0?'mal':'ok')}${k(fmtE(r.q(0.9)),'Optimista realista (P90)')}${k(fmtN(r.uq(0.5)),'Ventas en el periodo (mediana)')}${k(r.corte?'mes '+r.corte:'no llega','Recuperas la inversión (caso probable)',r.corte?'ok':'mal')}</div>
- <h3>Cómo se reparten los 10.000 escenarios</h3>${hist(r)}<p class="nota">En rojo, los escenarios con pérdidas. P10: solo 1 de cada 10 escenarios sale peor. P90: solo 1 de cada 10 sale mejor.</p>
- <h3>¿Qué supuesto pesa más?</h3>${tornado(r)}<p class="nota">Cada barra muestra el resultado si ese supuesto va de pesimista a optimista y el resto se queda en lo probable. La línea negra es el caso probable. El supuesto de arriba es el que más conviene validar.</p>
- <details><summary>Cómo se calcula</summary><p class="nota">Resultado = meses × (personas × conversión × ticket × margen − costes fijos) − inversión. Cada supuesto se sortea con una distribución triangular entre pesimista, probable y optimista, de forma independiente. Si en tu negocio dos supuestos van juntos (por ejemplo, más precio y menos conversión), abre más los rangos.</p></details>`}
+function pintar(){guardarEstado(K,st);const r=simular();ult=r;
+ if(!r){$('#res').innerHTML='<div class="vacio">'+L('Rellena los tres valores de cada supuesto y el horizonte.','Fill in the three values of each assumption and the time horizon.')+'</div>';return}
+ if(r.error){$('#res').innerHTML=`<div class="veredicto mal">${(x=>L(`En «${x}» el pesimista debe ser menor o igual que el probable, y este menor o igual que el optimista.`,`In “${x}” the pessimistic value must be less than or equal to the likely one, and the likely one less than or equal to the optimistic one.`))(texto(V.find(v=>v[0]===r.error)))}</div>`;return}
+ mostrar(r)}
+function mostrar(r){const cls=r.pg>=0.8?'':r.pg>=0.5?'av':'mal',k=(v,l,c)=>`<div class="kpi ${c||''}"><b>${v}</b><span>${l}</span></div>`;
+ $('#res').innerHTML=`<div class="veredicto ${cls}">${L(`<strong>${fmtP(r.pg,0)} de probabilidad de ganar dinero</strong> en ${r.me} meses, contando la inversión inicial.`,`<strong>${fmtP(r.pg,0)} probability of making money</strong> in ${r.me} months, including the initial investment.`)} ${r.pg>=0.8?L('Plan con buen margen de seguridad.','The plan has a good safety margin.'):r.pg>=0.5?L('Es más probable ganar que perder, pero con riesgo serio: ataca primero el supuesto de arriba del gráfico de sensibilidad.','You are more likely to gain than lose, but the risk is serious: tackle the top assumption in the sensitivity chart first.'):L('Lo más probable es perder dinero con estos supuestos: cambia el plan o valida antes los supuestos clave.','With these assumptions you will most likely lose money: change the plan or validate the key assumptions first.')}</div>
+ <div class="kpis">${k(fmtE(r.q(0.1)),L('Pesimista realista (P10)','Realistic low (P10)'),r.q(0.1)<0?'mal':'ok')}${k(fmtE(r.q(0.5)),L('Mediana (P50)','Median (P50)'),r.q(0.5)<0?'mal':'ok')}${k(fmtE(r.q(0.9)),L('Optimista realista (P90)','Realistic high (P90)'))}${k(fmtN(r.uq(0.5)),L('Ventas en el periodo (mediana)','Sales in the period (median)'))}${k(r.corte?L('mes ','month ')+r.corte:L('no llega','not reached'),L('Recuperas la inversión (caso probable)','You recover the investment (likely case)'),r.corte?'ok':'mal')}</div>
+ <h3>${L('Cómo se reparten los 10.000 escenarios','How the 10,000 scenarios are spread')}</h3>${hist(r)}<p class="nota">${L('En rojo, los escenarios con pérdidas. P10: solo 1 de cada 10 escenarios sale peor. P90: solo 1 de cada 10 sale mejor.','Loss-making scenarios are in red. P10: only 1 in 10 scenarios turns out worse. P90: only 1 in 10 turns out better.')}</p>
+ <h3>${L('¿Qué supuesto pesa más?','Which assumption matters most?')}</h3>${tornado(r)}<p class="nota">${L('Cada barra muestra el resultado si ese supuesto va de pesimista a optimista y el resto se queda en lo probable. La línea vertical continua es el caso probable. El supuesto de arriba es el que más conviene validar.','Each bar shows the result if that assumption goes from pessimistic to optimistic while the rest stay at the likely value. The solid vertical line is the likely case. The top assumption is the one most worth validating.')}</p>
+ <details><summary>${L('Cómo se calcula','How it is calculated')}</summary><p class="nota">${L('Resultado = meses × (personas × conversión × ticket × margen − costes fijos) − inversión. Cada supuesto se sortea con una distribución triangular entre pesimista, probable y optimista, de forma independiente. Si en tu negocio dos supuestos van juntos (por ejemplo, más precio y menos conversión), abre más los rangos.','Result = months × (people × conversion × order value × margin − fixed costs) − investment. Each assumption is drawn independently from a triangular distribution between pessimistic, likely and optimistic. If two assumptions move together in your business (for example, higher price and lower conversion), widen the ranges.')}</p></details>`}
 $('#vars').addEventListener('input',e=>{const d=e.target.dataset;st[d.k][+d.i]=e.target.value;pintar()});
 $('#meses').oninput=e=>{st.meses=e.target.value;pintar()};$('#inv').oninput=e=>{st.inv=e.target.value;pintar()};
-$('#sim').onclick=pintar;$('#ej').onclick=()=>{st=JSON.parse(JSON.stringify(EJ));rellenar();pintar()};
-$('#copiar').onclick=e=>{const r=ult;if(!r||r.error)return;copiar(`Simulación (${N} escenarios, ${r.me} meses)\nProbabilidad de ganar: ${fmtP(r.pg,0)}\nP10: ${fmtE(r.q(.1))} · P50: ${fmtE(r.q(.5))} · P90: ${fmtE(r.q(.9))}\nSupuesto que más pesa: ${r.torn[0].l}`,e.target)};
-rellenar();pintar();
+$('#sim').onclick=pintar;$('#ej').onclick=()=>{st=convertir(EJ,'es',idioma);rellenar();pintar()};
+$('#copiar').onclick=e=>{const r=ult;if(!r||r.error)return;const p=`P10: ${fmtE(r.q(.1))} · P50: ${fmtE(r.q(.5))} · P90: ${fmtE(r.q(.9))}`;copiar(L(`Simulación (${N} escenarios, ${r.me} meses)\nProbabilidad de ganar: ${fmtP(r.pg,0)}\n${p}\nSupuesto que más pesa: ${r.torn[0].l}`,`Simulation (${N} scenarios, ${r.me} months)\nProbability of making money: ${fmtP(r.pg,0)}\n${p}\nAssumption that matters most: ${r.torn[0].l}`),e.target)};
+pintarVars();rellenar();pintar();
 
 // Validar también las filas regeneradas y los valores restaurados del navegador.
 function validarNumeros(){
   let error=false;
+  const en=document.documentElement?.lang==='en';
   for(const field of document.querySelectorAll('input.num')){
     const invalid=field.value.trim()!=='' && !Number.isFinite(num(field.value));
     field.setAttribute('aria-invalid',String(invalid));
-    field.setCustomValidity(invalid?'Revisa el formato del número.':'');
+    field.setAttribute('aria-errormessage','error-numero');
+    field.setCustomValidity(invalid?(en?'Check the number format.':'Revisa el formato del número.'):'');
     // Muestra la interpretación junto al campo sin modificar el texto introducido.
     const ambiguous=!invalid && /^[+-]?[1-9]\d{0,2}\.\d{3}\s*[€%]?$/.test(field.value.trim());
     let hint=field.nextElementSibling;
@@ -161,7 +254,7 @@ function validarNumeros(){
         hint.setAttribute('role','status');
         field.after(hint);
       }
-      const message='Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
+      const message=en?'Read as '+num(field.value)+'. For thousands use a comma.':'Se interpreta como '+num(field.value)+'. Para decimales usa coma.';
       if(hint.textContent!==message) hint.textContent=message;
     }else if(hint) hint.remove();
     error ||= invalid;
