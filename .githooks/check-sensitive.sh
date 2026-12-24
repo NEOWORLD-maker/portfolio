@@ -30,38 +30,66 @@ PATTERNS=(
   '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'  # Correos electrónicos
 )
 
-# Valores que no son sensibles y se permiten
-ALLOW='127\.0\.0\.1|0\.0\.0\.0|255\.255\.255\.|noreply@|users\.noreply\.github\.com|example\.(com|org)|@v[0-9]|tu-clave-aqui|your-key-here|sk-ant-api03-\.\.\.'
+# Valores que no son sensibles y se permiten. Se comparan con CADA coincidencia
+# completa, nunca con la línea: un valor permitido no oculta lo que tenga al lado.
+MARCADOR='(tu-clave-aqui|your-key-here|sk-ant-api03-\.\.\.)'
+CIERRE='["'"'"'`,;.)]*'
+ALLOW=(
+  '127\.0\.0\.1'                                       # Este mismo equipo
+  '0\.0\.0\.0'
+  '255\.255\.255\.[0-9]{1,3}'                          # Máscaras de red
+  'noreply@[A-Za-z0-9.-]+'                             # Correos que no reciben
+  '[^@]+@users\.noreply\.github\.com'
+  '[^@]+@([A-Za-z0-9-]+\.)*example\.(com|org)'         # Dominios de ejemplo
+  '[^@]+@v[0-9]+(\.[0-9]+)+([.-][A-Za-z0-9.-]+)?'      # Versiones: paquete@v1.2.3-beta.rc
+  "[^:=]*[:=][[:space:]]*[\"']?${MARCADOR}${CIERRE}"   # Marcadores en lugar de la clave
+)
+# Une la lista en una sola expresión; «^número:» es el prefijo que añade grep -n.
+ALLOW_RE="^[0-9]+:($(IFS='|'; echo "${ALLOW[*]}"))\$"
+
+# Quita del principio de cada línea las asignaciones con marcador, para revisar
+# también las que vayan detrás en la misma línea.
+quitar_marcadores() {
+  sed -E -e ':a' \
+    -e "s/^[[:space:]]*[A-Z0-9_]+[[:space:]]*=[[:space:]]*[\"']?${MARCADOR}${CIERRE}([[:space:]]+|\$)//" \
+    -e 'ta' -- "$1" || cat -- "$1"   # Si sed falla, se revisa el texto tal cual
+}
 
 SKIP_HOOKS=1
 HIDE=0
 [ "${CI:-}" = "true" ] && HIDE=1
 if [ "${1:-}" = "--all" ]; then
-  FILES=$(git ls-files)
+  listar() { git ls-files -z; }
 elif [ "${1:-}" = "--text" ]; then
   shift
-  FILES="$*"
+  TEXTOS=("$@")
+  listar() { [ "${#TEXTOS[@]}" -eq 0 ] || printf '%s\0' "${TEXTOS[@]}"; }
   SKIP_HOOKS=0
   HIDE=1
 else
-  FILES=$(git diff --cached --name-only --diff-filter=ACM)
+  listar() { git diff --cached --name-only --diff-filter=ACM -z; }
 fi
 
 found=0
-for f in $FILES; do
+# Los nombres llegan separados por un byte nulo: así se revisan también los
+# archivos con espacios, tildes o eñes en el nombre.
+while IFS= read -r -d '' f; do
   if [ "$SKIP_HOOKS" -eq 1 ]; then
     case "$f" in
       .githooks/*) continue ;;   # Este propio script contiene los patrones
     esac
   fi
   [ -f "$f" ] || continue
+  nombre=${f//[[:cntrl:]]/?}   # Para mostrarlo sin saltos de línea ni códigos
   for p in "${PATTERNS[@]}"; do
-    hits=$(grep -nIE -- "$p" "$f" 2>/dev/null | grep -vE "$ALLOW")
+    grep -qIE -- "$p" "$f" 2>/dev/null || continue
+    # -o separa cada coincidencia para valorarla por su cuenta.
+    hits=$(quitar_marcadores "$f" | grep -naoE -- "$p" | grep -avE "$ALLOW_RE")
     if [ -n "$hits" ]; then
-      echo "⚠️  Posible dato sensible en $f:"
+      echo "⚠️  Posible dato sensible en $nombre:"
       if [ "$HIDE" -eq 1 ]; then
         # En GitHub los registros son públicos: se muestra la línea, no el valor.
-        echo "$hits" | cut -d: -f1 | sed 's/^/    línea /'
+        echo "$hits" | cut -d: -f1 | sort -nu | sed 's/^/    línea /'
       else
         echo "$hits" | sed 's/^/    línea /' | cut -c1-120
       fi
@@ -70,9 +98,9 @@ for f in $FILES; do
   done
   case "$f" in
     *.env|.env*|*.pem|*.key|*memoria*.json|*_ids.json)
-      echo "⛔ Archivo prohibido: $f"; found=1 ;;
+      echo "⛔ Archivo prohibido: $nombre"; found=1 ;;
   esac
-done
+done < <(listar)
 
 if [ "$found" -ne 0 ]; then
   echo ""
