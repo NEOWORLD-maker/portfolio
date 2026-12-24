@@ -4,13 +4,14 @@ Desde la raíz, con Python 3.10+ y Node.js 22+, sin claves ni paquetes externos.
 
 ```sh
 python tests/catalogo.py
+python tests/automatizaciones.py
 node tests/herramientas.cjs
 cd proyectos/neoenterprise
 python -m py_compile server.py
 python -m unittest -v test_presupuesto test_documentos
 ```
 
-El catálogo comprueba nombres y enlaces. Node ejecuta las funciones de los seis HTML y simula los controles de validación. Python usa clientes simulados y documentos de prueba. Estas comprobaciones no miden la calidad de las respuestas de un proveedor real.
+El catálogo comprueba nombres y enlaces. La prueba de automatizaciones busca conexiones, claves y datos reales en las plantillas de Make y calcula sus fórmulas con datos ficticios, sin conectarse a Make. Node ejecuta las funciones de los seis HTML y simula los controles de validación. Python usa clientes simulados y documentos de prueba. Estas comprobaciones no miden la calidad de las respuestas de un proveedor real.
 
 ## Suite completa
 

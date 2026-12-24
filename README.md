@@ -35,6 +35,7 @@ Download the repository and open `index.html` locally. Descarga el repositorio y
 | 🚀 [`proyectos/`](proyectos/) | Complete projects: AI agents, apps and games | ✅ 3 projects |
 | 🧩 [`skills/`](skills/) | Reusable Claude Skills for business tasks, by department | ✅ 38 skills |
 | 🧮 [`herramientas/`](herramientas/) | Offline browser tools that some skills recommend | ✅ 6 tools |
+| ⚙️ [`automatizaciones/`](automatizaciones/) | Make templates: lead response, incoming invoices, payment reminders and error alerts (guides in Spanish) | ✅ 4 templates |
 | 📚 [`docs/`](docs/) | Guides and documentation | [Run checks](docs/comprobaciones.md) |
 
 ## 🚀 Projects
@@ -64,6 +65,7 @@ Colección en crecimiento de **proyectos de IA, Claude Skills y automatizaciones
 | 🚀 [`proyectos/`](proyectos/) | Proyectos completos: agentes de IA, apps y juegos | ✅ 3 proyectos: [NeoRetail](proyectos/neoretail/), [NeoEnterprise](proyectos/neoenterprise/) y [NeoChat](proyectos/neochat/) |
 | 🧩 [`skills/`](skills/) | Claude Skills reutilizables para tareas de empresa, por departamento | ✅ 38 skills |
 | 🧮 [`herramientas/`](herramientas/) | Herramientas de navegador, sin conexión, que recomiendan algunas skills | ✅ 6 herramientas |
+| ⚙️ [`automatizaciones/`](automatizaciones/) | Plantillas de Make: respuesta a contactos, facturas recibidas, cobros y aviso de errores | ✅ 4 plantillas |
 | 📚 [`docs/`](docs/) | Guías y documentación | [Comprobaciones](docs/comprobaciones.md) |
 
 **Seguridad:** las comprobaciones reducen el riesgo de publicar datos privados. Revisa los cambios antes de subirlos. Más información en [SECURITY.md](SECURITY.md).

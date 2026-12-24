@@ -1,0 +1,6 @@
+Factura	Cliente	Correo	Importe	Moneda	Vencimiento	Estado	Último nivel	Último aviso
+EJ-001	Cliente Ejemplo Uno	uno@example.com	1210	EUR	2026-01-20	Pendiente	0	
+EJ-002	Cliente Ejemplo Dos	dos@example.com	484.5	EUR	2025-12-01	Pendiente	0	
+EJ-003	Cliente Ejemplo Tres	tres@example.com	300	EUR	2026-02-10	Pendiente	0	
+EJ-004	Cliente Ejemplo Cuatro	cuatro@example.com	950	EUR	2026-01-05	Cobrada	1	2026-01-10
+EJ-005	Cliente sin correo		75	EUR	2026-01-05	Pendiente	0	

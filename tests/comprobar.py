@@ -5,6 +5,7 @@ import sys
 py = sys.executable
 grupos = [
     (".", [py, "tests/catalogo.py"]),
+    (".", [py, "tests/automatizaciones.py"]),
     (".", ["node", "tests/herramientas.cjs"]),
     (".", ["node", "herramientas/pruebas.cjs"]),
     (".", [py, "tests/skills.py"]),
